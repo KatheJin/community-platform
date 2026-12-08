@@ -104,7 +104,8 @@ jobs:
           npm run test:e2e
       - name: Generate visual review contact sheet
         if: success()
-        run: python3 ops/contact_sheet.py
+        working-directory: frontend
+        run: node scripts/contact-sheet.mjs
       - name: Save browser screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
