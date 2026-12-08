@@ -18,3 +18,17 @@ The baseline is main at e940e2f. Delivery branch: chore/project-foundation. Chec
 ## After the foundation
 
 Obtain owner decisions on community visibility, authentication, tenant isolation and permission precedence. Then design the first vertical slice (create a community and establish its first owner) with concurrent writes, rollback and cross-community denial tests. Moderate content and add search only after membership and access boundaries are exercised.
+
+## Functional MVP experiment
+
+Base aa60834. Delivery branch experiment/forum-mvp targets chore/project-foundation. ADR 0006 records the reversible decisions authorized for this experiment.
+
+| Checkpoint | Acceptance |
+| --- | --- |
+| Identity | Real registration, duplicate rejection, login, session invalidation and CSRF |
+| Communities | Atomic owner creation, private admission, tenant-bound membership and delegation |
+| Forum | Visible boards, threads, replies, filters and moderation tested via browser |
+| Governance | Scoped full-text search, reports, decisions, bans, audit and independent appeals |
+| Review | PostgreSQL integrity, concurrency, denial, browser tests, final CI and Chinese handoff |
+
+Recovery: inspect the branch commits, PR checks and the latest progress entry before continuing.

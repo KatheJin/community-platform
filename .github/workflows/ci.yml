@@ -1,8 +1,8 @@
-name: Foundation CI
+name: Forum MVP CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, chore/project-foundation]
   push:
     branches: [main]
 
