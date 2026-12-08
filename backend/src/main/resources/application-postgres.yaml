@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:${COMMUNITY_DB_PORT:55432}/communityplatform_dev
+    username: communityplatform_dev
+    password: ${COMMUNITY_DB_PASSWORD}
+  flyway:
+    clean-disabled: true
+    validate-on-migrate: true
