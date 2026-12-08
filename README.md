@@ -8,9 +8,9 @@ A modular monolith for independently governed communities. One platform account 
 | --- | --- |
 | backend/ | Java 25, Spring Boot 4.2.0, Maven Wrapper |
 | frontend/ | React, TypeScript, Vite and Ant Design |
-| docs/product.md | Requirements, MVP and open product questions |
-| docs/architecture.md and docs/adr/ | Module contracts and decision records |
-| docs/development.md | Local startup, shutdown and verification |
-| PLANS.md | Milestones, acceptance criteria and next steps |
+| [docs/product.md](docs/product.md) | Requirements, MVP and open product questions |
+| [docs/architecture.md](docs/architecture.md) and docs/adr/ | Module contracts and decision records |
+| [docs/development.md](docs/development.md) | Local startup, shutdown and verification |
+| [PLANS.md](PLANS.md) | Milestones, acceptance criteria and next steps |
 
-Phase 0/1 establishes a development environment and a health dashboard. Product workflows depend on the decisions listed in the product requirements. See the engineering report for verification status.
+Phase 0/1 establishes a development environment and a health dashboard. Product workflows depend on the decisions listed in the product requirements. See the [Chinese engineering report](docs/phase-0-1-report.zh-CN.md) for verification status.
