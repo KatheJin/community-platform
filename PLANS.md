@@ -1,3 +1,7 @@
+# Multilingual search experiment
+
+Base c216f9e. Milestones: pin and exercise the offline encoder; migrate scoped vectors and recoverable jobs; implement four retrieval modes and discovery UI; validate current permissions; freeze and run the IR corpus, scale experiments and the full beta regression. Retain raw evidence and record failures in the Chinese report.
+
 # Product beta checkpoint
 
 Base `0e741fe`, branch `experiment/forum-beta`, draft PR #3. Run 48108237175 passed all four jobs and all 47 tests. It produced 11 real screenshots, a verified HTTPS backup/restore and PostgreSQL plans. The visual review removed the empty pagination bar. See the [beta report](docs/forum-beta-report.zh-CN.md) for results and follow-ups. Run the same CI workflow for subsequent changes.

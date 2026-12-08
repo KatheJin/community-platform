@@ -20,3 +20,8 @@ Thumbs.db
 .beta-tls/
 .beta-evidence/
 *.dump
+
+.search-model/
+.search-results/
+__pycache__/
+.search-venv/
