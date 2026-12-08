@@ -13,12 +13,16 @@ export function ManagePage({id}:{id:string}) {
   const [rev,refresh]=useState(0)
   const c=useLoad<Community>(api(id),rev)
   return <Result state={c}>{community=><><CommunityNav id={id} c={community}/><h1>{t("Manage community")}</h1>
+    {['OWNER','ADMINISTRATOR'].includes(community.role) && <nav className="subnav" aria-label={t('Manage community')}>
+      <a href="#members">{t('Members')}</a><a href="#admissions">{t('Pending admissions')}</a>
+      {community.role==='OWNER' && <a href="#permissions">{t('Custom roles')}</a>}<a href="#audit">{t('Recent management activity')}</a>
+    </nav>}
     {['OWNER','ADMINISTRATOR'].includes(community.role)?<Members id={id} owner={community.role==='OWNER'} rev={rev} changed={()=>refresh(v=>v+1)}/>:<p role="alert">{t("Management permission required.")}</p>}</>}</Result>
 }
 
 function Members({id,owner,rev,changed}:{id:string;owner:boolean;rev:number;changed:()=>void}) {
   const base=api(id), members=useLoad<Member[]>(base+'/members',rev)
-  return <><section className="panel"><h2>{t("Members")}</h2><Action label={t("Add member")} run={async d=>{
+  return <><section className="panel" id="members"><h2>{t("Members")}</h2><Action label={t("Add member")} run={async d=>{
     await request(base+'/members','POST',{handle:value(d,'handle')});changed()
   }}><Field label={t("Existing account handle")} name="handle" maxLength={32}/></Action>
   <Result state={members}>{list=><ul className="rows">{list.map(m=><li key={m.handle}><strong>{m.handle}</strong> · {term(m.role)}
@@ -40,7 +44,7 @@ function Roles({id,rev,changed}:{id:string;rev:number;changed:()=>void}) {
       await request(api(id)+'/boards/'+value(d,'board')+'/moderators/'+encodeURIComponent(value(d,'target')),value(d,'operation'));changed()
     }}><Field label={t("Moderator handle")} name="target"/><label>{t("Moderated board")}<select name="board" required>{boards.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
       <label>{t("Duty")}<select name="operation"><option value="PUT">{t("Delegate")}</option><option value="DELETE">{t("Revoke")}</option></select></label></Action>
-    <h2>{t("Custom roles")}</h2><Action label={t("Create role")} run={async d=>{
+    <h2 id="permissions">{t("Custom roles")}</h2><Action label={t("Create role")} run={async d=>{
     await request(base,'POST',{name:value(d,'name'),boardId:Number(value(d,'board'))||null,capability:value(d,'capability')});changed()
   }}><Field label={t("Role name")} name="name" maxLength={60}/><label>{t("Permission")}<select name="capability"><option value="READ">{term('READ')}</option><option value="WRITE">{term('WRITE')}</option><option value="MODERATE">{term('MODERATE')}</option></select></label>
   <label>{t("Role scope")}<select name="board" required defaultValue=""><option value="" disabled>{t("Select scope")}</option><option value="all">{t("Community public boards")}</option>{boards.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label></Action>
@@ -60,5 +64,5 @@ function Roles({id,rev,changed}:{id:string;rev:number;changed:()=>void}) {
 
 function Audit({id,rev}:{id:string;rev:number}) {
   const events=useLoad<{id:number;actor:string;action:string;target:string;occurred_at:string}[]>(api(id)+'/audit',rev)
-  return <section><h2>{t("Recent management activity")}</h2><Result state={events}>{list=><ol className="rows">{list.map(e=><li key={e.id}>{term(e.action)} · {e.actor}<small>{e.target} · {dateTime(e.occurred_at)}</small></li>)}</ol>}</Result></section>
+  return <section id="audit"><h2>{t("Recent management activity")}</h2><Result state={events}>{list=><ol className="rows">{list.map(e=><li key={e.id}>{term(e.action)} · {e.actor}<small>{e.target} · {dateTime(e.occurred_at)}</small></li>)}</ol>}</Result></section>
 }

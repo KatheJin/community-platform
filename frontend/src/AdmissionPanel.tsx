@@ -6,7 +6,7 @@ import { confirmAction } from './Confirmation'
 interface Intent {id:number; kind:'REQUEST'|'INVITE'; recipient:string; expires_at:string}
 export function AdmissionPanel({id,owner,rev,changed}:{id:string;owner:boolean;rev:number;changed:()=>void}) {
   const pending=useLoad<Intent[]>(api(id)+'/intents',rev)
-  return <section className="panel"><h2>{t('Pending admissions')}</h2>
+  return <section className="panel" id="admissions"><h2>{t('Pending admissions')}</h2>
     <Action label={t('Invite member')} run={async d=>{
       await request(api(id)+'/invitations','POST',{handle:value(d,'target')});changed()
     }}><Field label={t('Handle')} name="target" maxLength={32}/></Action>

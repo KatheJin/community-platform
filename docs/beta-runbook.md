@@ -38,11 +38,11 @@ umask 077
 mkdir -p .beta-tls
 # Generate in a fresh directory. Keep any existing pair.
 test ! -e .beta-tls/key.pem && test ! -e .beta-tls/cert.pem && \
-openssl req -x509 -newkey rsa:2048 -nodes -days 7 -subj '//CN=localhost' \
+MSYS2_ARG_CONV_EXCL='*' openssl req -x509 -newkey rsa:2048 -nodes -days 7 -subj '/CN=localhost' \
   -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -out .beta-tls/cert.pem -keyout .beta-tls/key.pem
 ```
 
-In a POSIX shell use /CN=localhost for the subject. On Windows restrict the private key to your account. Supply passwords through process environment and run from the repository root:
+On Windows restrict the private key to your account. Supply passwords through process environment and run from the repository root:
 
 ```sh
 docker compose -p communityplatform-beta -f compose.beta.yaml up --build -d --wait

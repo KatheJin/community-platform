@@ -49,6 +49,11 @@ def verify_https():
     cid = post("/api/communities", {"name":"Restore acceptance","restricted":True})["id"]
     board = post(f"/api/communities/{cid}/boards", {"name":"Archive","restricted":True})["id"]
     post(f"/api/communities/{cid}/boards/{board}/posts", {"title":"Recovery marker","body":"Restored discussion"})
+    invited = "test_" + secrets.token_hex(6)
+    post("/api/auth/register", {"handle":invited,"password":secrets.token_urlsafe(24)})
+    post(f"/api/communities/{cid}/invitations", {"handle":invited})
+    assert sql(LIVE,"select rolsuper or rolcreaterole or rolcreatedb from pg_roles where rolname='forum_app'") == "f"
+    assert int(sql(LIVE,"select count(*) from notification where kind='INVITATION'")) > 0
 
 def fingerprint(database):
     # Compare every public table including Flyway history without logging row contents.

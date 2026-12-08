@@ -48,7 +48,9 @@ class WebSecurity {
             @org.springframework.beans.factory.annotation.Value("${community.auth.logins-per-minute:30}") int logins) throws Exception {
         return http.authorizeHttpRequests(r -> r
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/api/health", "/actuator/**", "/api/auth/csrf", "/api/auth/register").permitAll()
+                .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness", "/actuator/health/liveness").permitAll()
+                .requestMatchers("/actuator","/actuator/**").denyAll()
+                .requestMatchers("/api/health", "/api/auth/csrf", "/api/auth/register").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/communities", "/api/communities/*",
                         "/api/communities/*/boards", "/api/communities/*/posts",
                         "/api/communities/*/posts/*").permitAll()
@@ -61,16 +63,21 @@ class WebSecurity {
                     .failureHandler((request, response, failure) -> problem(response, 401)))
             .logout(c -> c.logoutUrl("/api/auth/logout").deleteCookies("JSESSIONID")
                     .logoutSuccessHandler((request, response, auth) -> response.setStatus(204)))
-            .exceptionHandling(c -> c.authenticationEntryPoint((req, res, ex) -> problem(res, 401))
-                    .accessDeniedHandler((req, res, ex) -> problem(res, 403)))
+            .exceptionHandling(c -> c.authenticationEntryPoint((req, res, ex) -> problem(res, managementPath(req) ? 404 : 401))
+                    .accessDeniedHandler((req, res, ex) -> problem(res, managementPath(req) ? 404 : 403)))
             .build();
+    }
+
+    private static boolean managementPath(jakarta.servlet.http.HttpServletRequest request) {
+        String path=request.getServletPath();
+        return path.equals("/actuator") || path.startsWith("/actuator/");
     }
 
     private static void problem(HttpServletResponse response, int status) throws IOException {
         response.setStatus(status);
         response.setContentType("application/problem+json");
-        String code = status == 401 ? "UNAUTHENTICATED" : "FORBIDDEN";
-        String title = status == 401 ? "Authentication required" : "Access denied";
+        String code = status == 404 ? "NOT_FOUND" : status == 401 ? "UNAUTHENTICATED" : "FORBIDDEN";
+        String title = status == 404 ? "Resource unavailable" : status == 401 ? "Authentication required" : "Access denied";
         response.getWriter().write("{\"status\":" + status + ",\"title\":\"" + title + "\",\"code\":\"" + code + "\"}");
     }
 }

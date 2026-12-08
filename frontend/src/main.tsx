@@ -42,7 +42,7 @@ function Discover({user}:{user?:string}) {
       <span aria-hidden="true" className={'monogram tone-'+(c.id%4)}>{Array.from(c.name)[0]}</span><div><a href={home(c.id)}>{c.name}</a><small>{c.restricted?t("Private"):t("Public")}</small></div></li>)}</ul> :
       <p className="empty">{t("No communities are visible yet.")}</p>}}</Result></section>
     <aside className="panel">{user && location.pathname==='/' && <Result state={communities}>{all=>{
-      const joined=all.filter(c=>c.role!=='GUEST')
+      const joined=all.filter(c=>c.role!=='GUEST').slice(0,6)
       return joined.length>0 && <><h2>{t('Your spaces')}</h2><ul>{joined.map(c=><li key={c.id}><a href={home(c.id)}>{c.name}</a></li>)}</ul></>
     }}</Result>}<h2>{t("Start a community")}</h2>{user ? <>
       {!expanded && <button onClick={()=>setExpanded(true)}>{t("New community")}</button>}

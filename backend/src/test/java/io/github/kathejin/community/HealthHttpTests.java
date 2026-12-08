@@ -13,7 +13,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "management.endpoints.web.exposure.include=health,info")
 class HealthHttpTests {
     @LocalServerPort
     int port;
@@ -48,6 +49,13 @@ class HealthHttpTests {
     void internalActuatorEndpointsAreUnavailable() throws Exception {
         var response = client.send(request("/actuator/env").GET().build(), HttpResponse.BodyHandlers.ofString());
         assertThat(response.statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void enablingAnAdditionalActuatorEndpointDoesNotPublishIt() throws Exception {
+        var response=client.send(request("/actuator/info").GET().build(),HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(404);
+        assertThat(json.readTree(response.body()).path("code").asString()).isEqualTo("NOT_FOUND");
     }
 
     @Test

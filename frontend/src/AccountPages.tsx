@@ -10,7 +10,7 @@ interface Invitation {id:number;community_id:number;name:string;expires_at:strin
 
 export function PublicProfile({handle}:{handle:string}) {
   const profile=useLoad<Bio>('/api/profiles/'+encodeURIComponent(handle))
-  return <Result state={profile}>{p=><section className="panel"><h1>{p.handle}</h1><p className="prose">{p.bio}</p></section>}</Result>
+  return <Result state={profile}>{p=><section className="panel"><div className="profile-heading"><span className="monogram tone-1" aria-hidden="true">{p.handle[0].toUpperCase()}</span><h1>{p.handle}</h1></div><p className="prose">{p.bio}</p></section>}</Result>
 }
 export function ProfileDetails({handle}:{handle:string}) {
   const [revision,refresh]=useState(0)
