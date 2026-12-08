@@ -10,7 +10,7 @@ def main():
     if os.environ.get("SEARCH_EXPERIMENT") != "1":
         raise SystemExit("Expected isolated experiment")
     directory = Path(".search-results")
-    names = ("documents", "qrels", "rankings", "groups", "failures", "ir", "scale")
+    names = ("documents", "qrels", "rankings", "groups", "failures", "ir", "scale", "restore")
     data = {name: json.loads((directory/(name+".json")).read_text(encoding="utf8")) for name in names}
     # Do not capture application logs, database exports, environment or arbitrary files.
     archive = gzip.compress(json.dumps(data,ensure_ascii=False,separators=(",",":")).encode(),mtime=0)

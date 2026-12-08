@@ -38,6 +38,14 @@ public class IndexWorker {
     @Scheduled(fixedDelayString="${search.index.poll-ms:1000}")
     public void poll() {
         if (!enabled) return;
+        try { processBatch(); }
+        catch (org.springframework.dao.DataAccessException failure) {
+            // The lease recovers the job. JDBC exception details may include parameter values.
+            metrics.counter("forum.search.index.database.errors").increment();
+        }
+    }
+
+    private void processBatch() {
         for(int i=0;i<8;i++){
             var next=claim();
             if(next.isEmpty()) return;

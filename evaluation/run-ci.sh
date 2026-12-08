@@ -15,6 +15,7 @@ if ! curl --retry 40 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:1
   tail -100 "$RUNNER_TEMP/search-api.log"; exit 1
 fi
 python evaluation/measure.py
+python evaluation/restore.py
 python evaluation/scale.py
 python evaluation/evidence.py
 (cd frontend && SEARCH_REAL=1 npm run test:e2e -- search.spec.ts)
