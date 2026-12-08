@@ -130,6 +130,25 @@ class SearchIntegrityIT {
     }
 
     @Test
+    void aMemberOfAnotherTenantCannotDiscoverPrivatePosts() {
+        var privateTenant=fixture(true);
+        var separateTenant=fixture(false);
+        Principal reader=()->separateTenant.owner;
+        long privatePost=post(privateTenant,"Workshop");
+        drain();
+        for(var mode:SearchApi.Mode.values()) {
+            assertThatThrownBy(()->api.search(privateTenant.tenant,query(mode),reader))
+                .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                    failure->assertThat(failure.getStatusCode().value()).isEqualTo(404));
+        }
+        assertThatThrownBy(()->api.related(separateTenant.tenant,privatePost,reader))
+            .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        assertThatThrownBy(()->api.duplicates(separateTenant.tenant,
+            new SearchApi.Draft("Workshop","Private subject",privateTenant.board),reader))
+            .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+    }
+
+    @Test
     void hiddenCandidatesCannotChangeObservableFusionOrSuggestions() {
         var f=fixture(false);post(f,"Workshop notes");long source=post(f,"Workshop");drain();
         when(encoder.encode(anyString(),anyString())).thenReturn(vectors());
