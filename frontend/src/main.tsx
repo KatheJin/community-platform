@@ -1,3 +1,4 @@
+import { SearchPage } from './SearchPage'
 import { t, term, currentLocale, selectLocale, subscribe } from './locale'
 import enUS from 'antd/locale/en_US'
 import zhCN from 'antd/locale/zh_CN'
@@ -75,6 +76,7 @@ function App() {
   let page
   if(route==='/status') page=<><h1>{t("Service status")}</h1><HealthPanel/></>
   else if(route==='/login' || route==='/register') page=<Account register={route==='/register'}/>
+  else if(route==='/search') page=<SearchPage/>
   else if(route==='/notifications') page=<Result state={session}>{()=> <ActivityPage/>}</Result>
   else if(path[1]==='u' && path[2]) page=<PublicProfile handle={path[2]}/>
   else if(route==='/profile') page=<Result state={session}>{user=><Profile handle={user.handle}/>}</Result>
@@ -89,7 +91,7 @@ function App() {
   return <ConfigProvider locale={antLocales[language]} theme={{token:{colorPrimary:'#22584b',borderRadius:8}}}>
     <a className="skip" href="#content">{t('Skip to content')}</a>
     <header><div className="bar"><a className="brand" href="/"><span className="brand-mark" aria-hidden="true">C</span>CommunityPlatform</a><nav aria-label={t("Main navigation")}>
-      <a href="/discover">{t("Discover")}</a>{who?<><a href="/notifications">{t("Notifications")}</a><a href="/profile">{who}</a><Action label={t("Sign out")} run={async()=>{await request('/api/auth/logout','POST');location.assign('/')}}/></>:
+      <a href="/discover">{t("Discover")}</a><a href="/search">{t('Search')}</a>{who?<><a href="/notifications">{t("Notifications")}</a><a href="/profile">{who}</a><Action label={t("Sign out")} run={async()=>{await request('/api/auth/logout','POST');location.assign('/')}}/></>:
       <><a href="/login">{t("Sign in")}</a><a href="/register">{t("Register")}</a></>}<label className="language"><span className="sr-only">{t('Language')}</span><select value={language} onChange={e=>selectLocale(e.target.value)}>
         <option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="ja" lang="ja">日本語</option></select></label></nav></div></header>
     <main className={path[1]==='c'?'tenant':undefined} onInvalidCapture={e=>{
