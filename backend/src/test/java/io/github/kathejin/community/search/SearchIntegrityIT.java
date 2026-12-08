@@ -87,6 +87,32 @@ class SearchIntegrityIT {
     }
 
     @Test
+    void emptyShortOfflineAndPaginationUseOnlyVisibleRows() {
+        var f=fixture(false);
+        long first=post(f,"Workshop 研");
+        for(int i=0;i<22;i++) post(f,"Workshop 研 "+i);
+        var empty=api.search(f.tenant,new SearchApi.Query("  ",SearchApi.Mode.HYBRID,null,null,null,null),null);
+        assertThat(empty.status()).isEqualTo("EMPTY");
+        assertThat(empty.items()).isEmpty();
+        var shortWord=api.search(f.tenant,new SearchApi.Query("研",SearchApi.Mode.SEMANTIC,f.board,0,"oldest","all"),null);
+        assertThat(shortWord.status()).isEqualTo("SHORT_QUERY");
+        assertThat(shortWord.effectiveMode()).isEqualTo(SearchApi.Mode.KEYWORD);
+        assertThat(shortWord.items()).hasSize(20);
+        assertThat(shortWord.items().getFirst().get("id")).isEqualTo(first);
+        assertThat(shortWord.hasMore()).isTrue();
+        var rest=api.search(f.tenant,new SearchApi.Query("研",SearchApi.Mode.KEYWORD,f.board,1,"oldest","all"),null);
+        assertThat(rest.items()).hasSize(3);
+        assertThat(rest.hasMore()).isFalse();
+        assertThat(rest.items()).doesNotContainAnyElementsOf(shortWord.items());
+        when(encoder.encode(eq("query"),anyString())).thenThrow(new LocalEncoder.Unavailable());
+        var offline=api.search(f.tenant,query(SearchApi.Mode.HYBRID),null);
+        assertThat(offline.status()).isEqualTo("MODEL_OFFLINE");
+        assertThat(offline.items()).hasSize(20);
+        var pinned=api.search(f.tenant,new SearchApi.Query("Workshop",SearchApi.Mode.KEYWORD,null,0,null,"pinned"),null);
+        assertThat(pinned.items()).isEmpty();
+    }
+
+    @Test
     void revokedAccessWhileInferenceIsRunningCannotReturnEarlierSnapshot() throws Exception {
         var f=fixture(true);var member=fixture(false);long post=post(f,"Workshop");drain();
         db.update("insert into membership(community_id,handle,role) values(?,?,'MEMBER')",f.tenant,member.owner);
