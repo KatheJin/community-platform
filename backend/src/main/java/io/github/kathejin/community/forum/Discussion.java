@@ -31,7 +31,7 @@ public class Discussion {
     record Draft(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=16000) String body) {}
     record Edit(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=16000) String body,@Min(1) int version) {}
     record Reply(@NotBlank @Size(max=4000) String body,Long parentId) {}
-    record Flags(boolean pinned,boolean locked,@Min(1) int version) {}
+    record Flags(@NotNull Boolean pinned,@NotNull Boolean locked,@Min(1) int version) {}
 
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     @GetMapping("/posts")

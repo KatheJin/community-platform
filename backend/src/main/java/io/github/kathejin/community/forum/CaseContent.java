@@ -38,8 +38,8 @@ public class CaseContent {
         } else {
             count=db.update("""
                 update reply r set hidden=? from post p where r.community_id=? and r.post_id=? and r.id=?
-                and (p.community_id,p.id)=(r.community_id,r.post_id) and not p.deleted and not p.hidden and r.hidden<>?
-                """,hide,tenant,post,reply,hide);
+                and (p.community_id,p.id)=(r.community_id,r.post_id) and (not ? or (not p.deleted and not p.hidden)) and r.hidden<>?
+                """,hide,tenant,post,reply,hide,hide);
         }
         conflict(count!=1);
     }

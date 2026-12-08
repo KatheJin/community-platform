@@ -31,7 +31,7 @@ public class Communities {
         this.memberships = memberships;
     }
 
-    record Named(@NotBlank @Size(max=80) String name, boolean restricted) {}
+    record Named(@NotBlank @Size(max=80) String name, @NotNull Boolean restricted) {}
 
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     @GetMapping

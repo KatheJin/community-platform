@@ -22,6 +22,7 @@ test('session authentication and scoped permissions are enforced by the API',asy
       expect(await (await client.get('/api/auth/me')).json()).toEqual({handle:users[i].handle})
     }
     const base='/api/communities'
+    expect((await send(a,base,'POST',{name:'Missing visibility'})).status()).toBe(400)
     const own=await (await send(a,base,'POST',{name:'Private lab',restricted:true})).json()
     const other=await (await send(b,base,'POST',{name:'Second lab',restricted:true})).json()
     const path=base+'/'+own.id, foreign=base+'/'+other.id

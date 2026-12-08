@@ -29,6 +29,8 @@ function Members({id,owner,rev,changed}:{id:string;owner:boolean;rev:number;chan
 function Roles({id,rev,changed}:{id:string;rev:number;changed:()=>void}) {
   const base=api(id)+'/roles', roles=useLoad<Role[]>(base,rev), boards=useLoad<Board[]>(api(id)+'/boards',rev)
   const duties=useLoad<{handle:string;board_id:number}[]>(api(id)+'/duties',rev)
+  if (boards.error) return <p role="alert">{boards.error.message} <a href={location.href}>Reload boards</a></p>
+  if (!boards.data) return <p aria-live="polite">Loading board permissions…</p>
   return <section className="panel"><h2>Board moderators</h2>
     <Result state={duties}>{list=>list.length?<ul>{list.map(d=><li key={d.board_id+'/'+d.handle}>{d.handle} · {boards.data?.find(b=>b.id===d.board_id)?.name}</li>)}</ul>:<p>No delegated boards.</p>}</Result>
     <Action label="Apply board duty" run={async d=>{
@@ -38,7 +40,7 @@ function Roles({id,rev,changed}:{id:string;rev:number;changed:()=>void}) {
     <h2>Custom roles</h2><Action label="Create role" run={async d=>{
     await request(base,'POST',{name:value(d,'name'),boardId:Number(value(d,'board'))||null,capability:value(d,'capability')});changed()
   }}><Field label="Role name" name="name" maxLength={60}/><label>Permission<select name="capability"><option>READ</option><option>WRITE</option><option>MODERATE</option></select></label>
-  <label>Role scope<select name="board"><option value="">Community public boards</option>{boards.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label></Action>
+  <label>Role scope<select name="board" required defaultValue=""><option value="" disabled>Select scope</option><option value="all">Community public boards</option>{boards.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label></Action>
   <Result state={roles}>{list=>list.length?<ul className="rows">{list.map(r=><li key={r.id}><strong>{r.name}</strong> · {r.capability}
     <small>{boards.data?.find(b=>b.id===r.board_id)?.name??'Community public boards'} · {r.holders||'Unassigned'}</small>
     <Action label={'Apply assignment for '+r.name} run={async d=>{
