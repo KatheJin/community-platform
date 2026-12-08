@@ -44,6 +44,8 @@ test('search, recommendations and composer hints use live authorized posts in th
     expect(ids).not.toContain(visible.id)
     expect(ids).not.toContain(privatePost.id)
     expect((await send(guest,api+'/search/related/'+privatePost.id,'POST')).status()).toBe(404)
+    const closed=await create('/api/communities',{name:'Private cycle club',restricted:true})
+    for(const mode of modes) expect((await send(guest,'/api/communities/'+closed.id+'/search','POST',{query:title,mode})).status()).toBe(404)
     await page.goto('/search?community='+tenant.id+'&board='+board.id)
     for(const [locale,heading,width] of [['en','Search discussions',1280],['zh-CN','搜索讨论',768],['ja','スレッドを検索',390]] as const){
       await page.setViewportSize({width,height:850})
