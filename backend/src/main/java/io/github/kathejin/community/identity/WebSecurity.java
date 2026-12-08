@@ -1,0 +1,63 @@
+package io.github.kathejin.community.identity;
+
+import java.io.IOException;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+class WebSecurity {
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+    }
+
+    @Bean
+    UserDetailsService accounts(ObjectProvider<JdbcTemplate> jdbc) {
+        return handle -> {
+            var db = jdbc.getIfAvailable();
+            if (db != null) {
+                var user = db.query("select handle, password_hash from account where handle=?",
+                        (rs, n) -> User.withUsername(rs.getString(1)).password(rs.getString(2))
+                                .roles("USER").build(), handle);
+                if (!user.isEmpty()) return user.getFirst();
+            }
+            throw new UsernameNotFoundException("Account unavailable");
+        };
+    }
+
+    @Bean
+    SecurityFilterChain security(HttpSecurity http) throws Exception {
+        return http.authorizeHttpRequests(r -> r
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/api/health", "/actuator/**", "/api/auth/csrf", "/api/auth/register").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/communities", "/api/communities/**").permitAll()
+                .anyRequest().authenticated())
+            .csrf(c -> c.ignoringRequestMatchers("/api/health"))
+            .requestCache(c -> c.disable())
+            .formLogin(c -> c.loginProcessingUrl("/api/auth/login")
+                    .successHandler((request, response, auth) -> response.setStatus(204))
+                    .failureHandler((request, response, failure) -> problem(response, 401)))
+            .logout(c -> c.logoutUrl("/api/auth/logout").deleteCookies("JSESSIONID")
+                    .logoutSuccessHandler((request, response, auth) -> response.setStatus(204)))
+            .exceptionHandling(c -> c.authenticationEntryPoint((req, res, ex) -> problem(res, 401))
+                    .accessDeniedHandler((req, res, ex) -> problem(res, 403)))
+            .build();
+    }
+
+    private static void problem(HttpServletResponse response, int status) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/problem+json");
+        String title = status == 401 ? "Authentication required" : "Access denied";
+        response.getWriter().write("{\"status\":" + status + ",\"title\":\"" + title + "\"}");
+    }
+}
