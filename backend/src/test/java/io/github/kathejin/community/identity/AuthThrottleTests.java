@@ -21,4 +21,14 @@ class AuthThrottleTests {
         assertThat(filter.allow(request.getRemoteAddr(),false)).isTrue();
         assertThat(filter.allow("192.0.2.43",true)).isTrue();
     }
+    @Test
+    void concurrentLoginAllowanceIsBoundedAndRefillsAtNextWindow() {
+        Clock clock=org.mockito.Mockito.mock(Clock.class);
+        org.mockito.Mockito.when(clock.millis()).thenReturn(60000L);
+        var filter=new AuthThrottle(clock,3,2);
+        long admitted=java.util.stream.IntStream.range(0,12).parallel().filter(i->filter.allow("loopback",false)).count();
+        assertThat(admitted).isEqualTo(2);
+        org.mockito.Mockito.when(clock.millis()).thenReturn(120000L);
+        assertThat(filter.allow("loopback",false)).isTrue();
+    }
 }

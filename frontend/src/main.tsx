@@ -41,7 +41,10 @@ function Discover({user}:{user?:string}) {
     <Result state={communities}>{all=>{const items=all.filter(c=>c.name.toLocaleLowerCase().includes(search.toLocaleLowerCase().trim())); return items.length ? <ul className="directory">{items.map(c=><li key={c.id}>
       <span aria-hidden="true" className={'monogram tone-'+(c.id%4)}>{Array.from(c.name)[0]}</span><div><a href={home(c.id)}>{c.name}</a><small>{c.restricted?t("Private"):t("Public")}</small></div></li>)}</ul> :
       <p className="empty">{t("No communities are visible yet.")}</p>}}</Result></section>
-    <aside className="panel"><h2>{t("Start a community")}</h2>{user ? <>
+    <aside className="panel">{user && location.pathname==='/' && <Result state={communities}>{all=>{
+      const joined=all.filter(c=>c.role!=='GUEST')
+      return joined.length>0 && <><h2>{t('Your spaces')}</h2><ul>{joined.map(c=><li key={c.id}><a href={home(c.id)}>{c.name}</a></li>)}</ul></>
+    }}</Result>}<h2>{t("Start a community")}</h2>{user ? <>
       {!expanded && <button onClick={()=>setExpanded(true)}>{t("New community")}</button>}
       {expanded && <Action label={t("Create community")} run={async d=>{
         const c=await request<{id:number}>('/api/communities','POST',{name:value(d,'name'),restricted:d.has('restricted')})
@@ -89,7 +92,7 @@ function App() {
       <a href="/discover">{t("Discover")}</a>{who?<><a href="/notifications">{t("Notifications")}</a><a href="/profile">{who}</a><Action label={t("Sign out")} run={async()=>{await request('/api/auth/logout','POST');location.assign('/')}}/></>:
       <><a href="/login">{t("Sign in")}</a><a href="/register">{t("Register")}</a></>}<label className="language"><span className="sr-only">{t('Language')}</span><select value={language} onChange={e=>selectLocale(e.target.value)}>
         <option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="ja" lang="ja">日本語</option></select></label></nav></div></header>
-    <main onInvalidCapture={e=>{
+    <main className={path[1]==='c'?'tenant':undefined} onInvalidCapture={e=>{
       const field = e.target as HTMLInputElement
       if (field.validity) field.setCustomValidity(t(field.validity.valueMissing?'Fill in this field.':'Enter a valid value.'))
     }} onInputCapture={e=>{const field=e.target as HTMLInputElement;field.setCustomValidity?.('')}} id="content" tabIndex={-1}>{session.error && !signedOut(session.error) && <p role="alert">{t("Unable to load your session.")} <a href={location.href}>{t("Retry")}</a></p>}

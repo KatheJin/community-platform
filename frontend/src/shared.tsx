@@ -55,7 +55,9 @@ export const api=(id:string)=>`/api/communities/${id}`
 export const home=(id:string|number)=>`/c/${id}`
 export function CommunityNav({id,c}:{id:string;c:Community}) {
   return <nav className="subnav" aria-label={t("Community")}>
+    <span className={'monogram tone-'+(c.id%4)} aria-hidden="true">{Array.from(c.name)[0]}</span>
     <a href={home(id)}>{c.name}</a>
+    <a href={home(id)+'#board-index'}>{t('Boards')}</a>
     {c.role!=='GUEST' && <a href={home(id)+'/cases'}>{t("Reports and appeals")}</a>}
     {['OWNER','ADMINISTRATOR'].includes(c.role) && <a href={home(id)+'/manage'}>{t("Manage community")}</a>}
   </nav>

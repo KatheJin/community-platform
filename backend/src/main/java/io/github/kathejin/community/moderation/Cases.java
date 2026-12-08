@@ -38,10 +38,10 @@ public class Cases {
         var target=content.capture(id,report.postId(),report.replyId(),p);
         require(!p.getName().equals(target.author()));
         var inserted=db.queryForList("""
-            insert into moderation_case(community_id,board_id,post_id,reply_id,reporter,author,evidence,reason)
-            values (?,?,?,?,?,?,left(?,1000),?) on conflict do nothing returning id
+            insert into moderation_case(community_id,board_id,post_id,reply_id,reporter,author,evidence,reason,evidence_hash)
+            values (?,?,?,?,?,?,left(?,1000),?,sha256(convert_to(?,'UTF8'))) on conflict do nothing returning id
             """,Long.class,id,target.board(),report.postId(),report.replyId(),p.getName(),
-                target.author(),target.evidence(),report.reason().strip());
+                target.author(),target.evidence(),report.reason().strip(),target.evidence());
         conflict(inserted.isEmpty());
         audit.record(id,p,"REPORT",inserted.getFirst());
         return Map.of("id",inserted.getFirst());
@@ -80,7 +80,14 @@ public class Cases {
         reviewer(row,p);
         conflict(!row.get("status").equals("OPEN"));
         boolean hide=input.outcome().equals("HIDE");
-        if (hide) content.visibility(id,(long)row.get("post_id"),(Long)row.get("reply_id"),true);
+        if (hide) {
+            var current=content.capture(id,(long)row.get("post_id"),(Long)row.get("reply_id"),p);
+            boolean matches=Boolean.TRUE.equals(db.queryForObject("""
+                select evidence_hash=sha256(convert_to(?,'UTF8')) from moderation_case where community_id=? and id=?
+                """,Boolean.class,current.evidence(),id,ticket));
+            conflict(!matches);
+            content.visibility(id,(long)row.get("post_id"),(Long)row.get("reply_id"),true);
+        }
         db.update("update moderation_case set status=?,reviewer=?,rationale=? where community_id=? and id=?",
                 hide?"HIDDEN":"DISMISSED",p.getName(),input.reason().strip(),id,ticket);
         audit.record(id,p,input.outcome(),ticket);

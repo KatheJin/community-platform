@@ -56,6 +56,13 @@ test('a scoped report removes a comment and an independent review restores it',a
     expect((await send(author.request,finalPath+'/appeal','POST',{reason:'Review requested'})).ok()).toBeTruthy()
     expect((await send(reviewer.request,finalPath+'/review','POST',{outcome:'UPHOLD',reason:'Decision upheld'})).ok()).toBeTruthy()
     expect((await (await reporter.request.get(api+'/posts/'+post)).json()).replies).toHaveLength(0)
+    const revised=await (await send(author.request,api+'/boards/'+board+'/posts','POST',{title:'Draft',body:'Original context'})).json()
+    const stale=await (await send(reporter.request,api+'/reports','POST',{postId:revised.id,reason:'Initial version'})).json()
+    expect((await send(author.request,api+'/posts/'+revised.id,'PUT',{title:'Draft',body:'Corrected context',version:1})).ok()).toBeTruthy()
+    const staleDecision=api+'/reports/'+stale.id+'/decision'
+    expect((await send(owner.request,staleDecision,'POST',{outcome:'HIDE',reason:'Stale evidence'})).status()).toBe(409)
+    expect((await author.request.get(api+'/posts/'+revised.id)).ok()).toBeTruthy()
+    expect((await send(owner.request,staleDecision,'POST',{outcome:'DISMISS',reason:'Outdated evidence'})).ok()).toBeTruthy()
     const postCase=await (await send(reporter.request,api+'/reports','POST',{postId:post,reason:'Thread review'})).json()
     const decisions=await Promise.all([owner,reviewer].map(p=>send(p.request,api+'/reports/'+postCase.id+'/decision','POST',{outcome:'HIDE',reason:'Hide thread'})))
     expect(decisions.map(r=>r.status()).sort()).toEqual([200,409])

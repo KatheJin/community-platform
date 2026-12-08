@@ -1,3 +1,7 @@
+# CommunityPlatform product beta
+
+This branch is the stacked beta based on Functional MVP commit `0e741fe`. See [the beta runbook](docs/beta-runbook.md) for the isolated development and HTTPS stacks, and [the beta review](docs/beta-review.md) for authorization and verification boundaries. Historical milestone instructions follow below.
+
 # CommunityPlatform
 
 A working multi-community forum built as a Java 25 / Spring Boot 4.2.0 modular monolith with a React, TypeScript and Ant Design client. Accounts can participate in multiple communities with different roles. PostgreSQL enforces scoped relationships; the API checks the current community and board permissions on each operation.

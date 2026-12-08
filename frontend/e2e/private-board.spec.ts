@@ -28,6 +28,7 @@ test('role settings grant private read access and revoke case visibility immedia
     expect((await send(owner.request,api+'/members/'+users[2].handle,'PUT',{role:'MODERATOR'})).ok()).toBeTruthy()
     expect((await send(owner.request,api+'/boards/'+general.id+'/moderators/'+users[2].handle,'PUT')).ok()).toBeTruthy()
     const {id:ticket}=await (await send(reader.request,api+'/reports','POST',{postId:post,reason:'Review schedule'})).json()
+    expect((await (await reader.request.get('/api/notifications')).json()).some((n:{kind:string})=>n.kind==='ROLE_CHANGED')).toBe(true)
     expect(await (await moderator.request.get(api+'/reports')).json()).toEqual([])
     expect((await send(moderator.request,api+'/reports/'+ticket+'/decision','POST',{outcome:'HIDE',reason:'Outside board'})).status()).toBe(404)
     const {id:other}=await (await send(moderator.request,'/api/communities','POST',{name:'Unrelated',restricted:true})).json()

@@ -29,7 +29,7 @@ export function CommunityPage({id,boardId,user}:{id:string;boardId?:string;user?
           const thread=await request<{id:number}>(api(id)+'/boards/'+board.id+'/posts','POST',{title:value(d,'title'),body:value(d,'body')})
           location.assign(home(id)+'/posts/'+thread.id)
         }}><Field label={t("Post title")} name="title" maxLength={160}/><Field label={t("Post body")} name="body" type="textarea" maxLength={16000}/></Action></section>}
-      </section><aside className="panel"><h2>{t("Boards")}</h2>{list.length?<ul>{list.map(b=><li key={b.id}><a href={home(id)+'/boards/'+b.id}>{b.name}</a>{b.private?' · '+t("Private"):''}</li>)}</ul>:<p>{t("No visible boards.")}</p>}
+      </section><aside className="panel" id="board-index"><h2>{t("Boards")}</h2>{list.length?<ul>{list.map(b=><li key={b.id}><a href={home(id)+'/boards/'+b.id}>{b.name}</a>{b.private?' · '+t("Private"):''}</li>)}</ul>:<p>{t("No visible boards.")}</p>}
         {['OWNER','ADMINISTRATOR'].includes(community.role) && <Action label={t("Create board")} run={async d=>{
           await request(api(id)+'/boards','POST',{name:value(d,'name'),restricted:d.has('restricted')});reload(rev+1)
         }}><Field label={t("Board name")} name="name" maxLength={80}/><label><input type="checkbox" name="restricted"/>{t("Private board")}</label></Action>}

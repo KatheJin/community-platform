@@ -7,6 +7,7 @@ export function asLocale(input: unknown): Locale {
   return input === 'zh-CN' || input === 'ja' ? input : 'en'
 }
 function initialLanguage(): Locale {
+  if (typeof window === 'undefined') return 'en'
   try { return asLocale(localStorage.getItem(storageKey)) } catch { return 'en' }
 }
 let language = initialLanguage()
@@ -18,7 +19,7 @@ export function subscribe(callback: () => void) {
 }
 export function selectLocale(value: string) {
   language = asLocale(value)
-  try { localStorage.setItem(storageKey,language) } catch { /* Private browsing can disable storage. */ }
+  try { if (typeof window !== 'undefined') localStorage.setItem(storageKey,language) } catch { /* Private browsing can disable storage. */ }
   for (const callback of listeners) callback()
 }
 export function translate(locale: Locale, key: Message, args: Record<string,string|number> = {}) {

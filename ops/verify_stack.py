@@ -74,6 +74,14 @@ def benchmark(database):
         report["search"][label] = {"matches":matches,"execution_ms":plan[0]["Execution Time"],"gin":"post_search" in json.dumps(plan)}
     assert report["search"]["english"]["matches"] == 40
     assert report["search"]["chinese_full"]["matches"] == 40 and report["search"]["japanese_full"]["matches"] == 40
+    # A newly bulk-loaded GIN index may have a pending list. Measure normal maintenance separately.
+    sql(database,"vacuum (analyze) post;")
+    maintained = json.loads(sql(database, """explain(analyze,buffers,format json)
+        select t.id,t.title from post t join board_access(-1,'bench_writer') b on b.id=t.board_id
+        where t.community_id=-1 and not t.hidden and not t.deleted
+        and t.search_document @@ websearch_to_tsquery('simple','observatory') order by t.pinned desc,t.id desc limit 20"""))
+    (OUT/"english-maintained-plan.json").write_text(json.dumps(maintained,indent=2),encoding="utf-8")
+    report["after_vacuum"]={"execution_ms":maintained[0]["Execution Time"],"gin":"post_search" in json.dumps(maintained)}
     for n in (1,4):
         times = []
         script = f"""\\set tenant -1 - (:client_id % {n})
