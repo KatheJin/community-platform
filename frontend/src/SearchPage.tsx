@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, home, Result, useLoad, type Board, type Community } from './shared'
 import { errorText, t, type Message } from './locale'
 import { request } from './transport'
@@ -34,10 +34,11 @@ export function SearchPage(){
 function SearchForm({id,initialBoard}:{id:string;initialBoard:string}) {
   const boards=useLoad<Board[]>(api(id)+'/boards')
   const [needle,setNeedle]=useState(''),[mode,setMode]=useState<Mode>('HYBRID'),[board,setBoard]=useState(initialBoard)
+  const [filter,setFilter]=useState('all')
   const [sort,setSort]=useState('relevance'),[page,setPage]=useState(0),[state,set]=useState<State>({})
   async function submit(next:number){
     set({loading:true});setPage(next)
-    try{set({result:await request<Response>(api(id)+'/search','POST',{query:needle,mode,board:Number(board)||null,sort,page:next})})}
+    try{set({result:await request<Response>(api(id)+'/search','POST',{query:needle,mode,board:Number(board)||null,sort,filter,page:next})})}
     catch(e){set({error:e instanceof Error?e:new Error()})}
   }
   return <><form onSubmit={e=>{e.preventDefault();void submit(0)}} onChange={()=>{set({});setPage(0)}}>
@@ -47,6 +48,8 @@ function SearchForm({id,initialBoard}:{id:string;initialBoard:string}) {
       {Object.entries(labels).map(([v,l])=><option key={v} value={v}>{t(l)}</option>)}</select></label>
     <label>{t('Boards')}<select value={board} onChange={e=>setBoard(e.target.value)}><option value="">{t('All visible boards')}</option>
       {boards.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+    <label>{t('Filter')}<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">{t('All threads')}</option>
+      <option value="pinned">{t('Pinned')}</option><option value="locked">{t('Locked')}</option></select></label>
     <label>{t('Order')}<select value={sort} onChange={e=>setSort(e.target.value)}><option value="relevance">{t('Relevance')}</option>
       <option value="newest">{t('Newest')}</option><option value="oldest">{t('Oldest')}</option></select></label>
     <button>{t('Search')}</button></fieldset></form>
@@ -66,13 +69,24 @@ export function Related({id,post,revision}:{id:string;post:string;revision:numbe
 }
 export function DuplicateHint({id,board}:{id:string;board:number}){
   const [state,set]=useState<State>({})
-  return <><button type="button" disabled={state.loading} onClick={async e=>{
+  const button=useRef<HTMLButtonElement>(null),generation=useRef(0)
+  useEffect(()=>{
+    const form=button.current?.form
+    const invalidate=()=>{generation.current++;set({})}
+    form?.addEventListener('input',invalidate)
+    form?.addEventListener('reset',invalidate)
+    return ()=>{generation.current++;form?.removeEventListener('input',invalidate);form?.removeEventListener('reset',invalidate)}
+  },[])
+  return <><button ref={button} type="button" disabled={state.loading} onClick={async e=>{
+    const attempt=++generation.current
     const form=e.currentTarget.form
     if(!form)return
     const data=new FormData(form),title=String(data.get('title')??'').trim()
     if(!title){set({error:new Error('INVALID_REQUEST')});return}
     set({loading:true})
-    try {set({result:await request<Response>(api(id)+'/search/duplicates','POST',{board,title,body:String(data.get('body')??'')})})}
-    catch(error){set({error:error instanceof Error?error:new Error()})}
+    try {
+      const result=await request<Response>(api(id)+'/search/duplicates','POST',{board,title,body:String(data.get('body')??'')})
+      if(attempt===generation.current)set({result})
+    } catch(error){if(attempt===generation.current)set({error:error instanceof Error?error:new Error()})}
   }}>{t('Check for similar posts')}</button><Results id={id} state={state}/></>
 }

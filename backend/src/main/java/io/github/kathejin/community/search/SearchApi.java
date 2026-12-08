@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class SearchApi {
     public enum Mode { FTS, KEYWORD, SEMANTIC, HYBRID }
     public record Query(@NotNull @Size(max=512) String query,@NotNull Mode mode,@Positive Long board,
-            @Min(0) @Max(10000) int page,@Pattern(regexp="relevance|newest|oldest") String sort,
+            @Min(0) @Max(10000) Integer page,@Pattern(regexp="relevance|newest|oldest") String sort,
             @Pattern(regexp="all|locked|pinned") String filter) {}
     public record Draft(@NotBlank @Size(max=160) String title,@NotNull @Size(max=16000) String body,@Positive long board) {}
     public record Results(Mode effectiveMode,String status,List<Map<String,Object>> items,boolean hasMore) {}
@@ -82,7 +82,7 @@ public class SearchApi {
                     ?::bigint,?::int,?::boolean,?::real,?::text,?::text,?::int,?::int)
                 """,id,Scope.handle(actor),input.board(),needle,mode.name(),vector,LocalEncoder.MODEL,source,sourceVersion,writable,
                     threshold,Objects.requireNonNullElse(input.sort(),"relevance"),Objects.requireNonNullElse(input.filter(),"all"),
-                    input.page()*size,size+1);
+                    Objects.requireNonNullElse(input.page(),0)*size,size+1);
             return new Results(mode,status,rows.subList(0,Math.min(rows.size(),size)),rows.size()>size);
         } finally { timer.stop(metrics.timer("forum.search.duration","mode",input.mode().name())); }
     }

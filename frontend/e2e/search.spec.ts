@@ -30,7 +30,8 @@ test('search, recommendations and composer hints use live authorized posts in th
     if(real) await expect.poll(async()=> (await lookup('SEMANTIC',query)).items.map((r:{id:number})=>r.id),
       {timeout:45000}).toEqual(expect.arrayContaining([visible.id,other.id]))
     const modes=['FTS','KEYWORD','SEMANTIC','HYBRID']
-    const before=await Promise.all(modes.map(mode=>lookup(mode,title)))
+    const before=[]
+    for(const mode of modes) before.push(await lookup(mode,title))
     const privatePost=await post(secret.id,title,body)
     if(real) await expect.poll(async()=>{
       const res=await send(page.request,api+'/search','POST',{query:title,mode:'SEMANTIC',board:secret.id})
@@ -67,5 +68,7 @@ test('search, recommendations and composer hints use live authorized posts in th
     await composer.getByRole('button',{name:'Check for similar posts'}).click()
     await expect(composer.getByRole('link',{name:title,exact:true})).toBeVisible()
     await expect(composer.getByRole('button',{name:'Publish post'})).toBeEnabled()
+    await page.getByLabel('Post title').fill('A different discussion')
+    await expect(composer.getByRole('link',{name:title,exact:true})).toHaveCount(0)
   } finally {await guest.dispose()}
 })
