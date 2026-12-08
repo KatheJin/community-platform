@@ -81,12 +81,17 @@ jobs:
       - name: Check live browser-to-API connection and retry
         shell: bash
         run: |
+          export COMMUNITY_DB_PASSWORD="$(openssl rand -hex 24)"
+          export SPRING_PROFILES_ACTIVE=postgres
+          docker compose up -d --wait --wait-timeout 90 postgres
           java -jar api-build/*.jar > "${RUNNER_TEMP}/community-api.log" 2>&1 &
           api_pid=$!
-          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          trap 'kill "$api_pid" 2>/dev/null || true; docker compose down' EXIT
           if ! curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18081/api/health; then
             cat "${RUNNER_TEMP}/community-api.log"
             exit 1
           fi
+          history=$(docker compose exec -T postgres psql -U communityplatform_dev -d communityplatform_dev -Atc "SELECT count(*) FROM flyway_schema_history WHERE version = '1' AND success")
+          test "$history" = 1
           cd frontend
           npm run test:e2e
