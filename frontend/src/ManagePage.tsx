@@ -37,6 +37,12 @@ function Roles({id,rev,changed}:{id:string;rev:number;changed:()=>void}) {
     <Action label={'Apply assignment for '+r.name} run={async d=>{
       await request(base+'/'+r.id+'/members/'+encodeURIComponent(value(d,'target')),value(d,'operation'));changed()
     }}><Field label="Member handle" name="target"/><label>Assignment<select name="operation"><option value="PUT">Grant</option><option value="DELETE">Revoke</option></select></label></Action>
+    <details><summary>Edit role</summary><Action label={'Save role '+r.name} run={async d=>{
+      await request(base+'/'+r.id,'PUT',{name:value(d,'name'),capability:value(d,'capability'),boardId:Number(value(d,'board'))||null});changed()
+    }}><Field label="New role name" name="name" initial={r.name} maxLength={60}/>
+      <label>New permission<select name="capability" defaultValue={r.capability}><option>READ</option><option>WRITE</option><option>MODERATE</option></select></label>
+      <label>New scope<select name="board" defaultValue={r.board_id??''}><option value="">Community public boards</option>{boards.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label></Action>
+      <Action label={'Retire '+r.name} run={async()=>{if(window.confirm('Retire this role and revoke its assignments?')){await request(base+'/'+r.id,'DELETE');changed()}}}/></details>
     </li>)}</ul>:<p>No custom roles.</p>}</Result></section>
 }
 

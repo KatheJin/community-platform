@@ -25,6 +25,7 @@ public class Discussion {
     record Reply(@NotBlank @Size(max=4000) String body,Long parentId) {}
     record Flags(boolean pinned,boolean locked,@Min(1) int version) {}
 
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     @GetMapping("/posts")
     public List<Map<String,Object>> list(@PathVariable long id,@RequestParam(required=false) Long board,
             @RequestParam(defaultValue="") @Size(max=160) String q,

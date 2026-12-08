@@ -9,7 +9,7 @@ import java.util.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -27,6 +27,7 @@ public class Communities {
     record Grant(@NotBlank @Size(max=60) String name, Long boardId,
                  @NotNull @Pattern(regexp="READ|WRITE|MODERATE") String capability) {}
 
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     @GetMapping
     public List<Map<String,Object>> discover(Principal p) {
         return db.queryForList("""
@@ -46,6 +47,7 @@ public class Communities {
         return Map.of("id",id);
     }
 
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     @GetMapping("/{id}")
     public Scope.Community detail(@PathVariable long id, Principal p) { return scope.community(id,p,false); }
 
@@ -71,6 +73,7 @@ public class Communities {
         db.update("delete from membership where community_id=? and handle=?",id,p.getName());
     }
 
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     @GetMapping("/{id}/members")
     public List<Map<String,Object>> members(@PathVariable long id, Principal p) {
         require(scope.community(id,p,false).manager());
@@ -115,6 +118,7 @@ public class Communities {
         scope.audit(id,p,"REMOVE_MEMBER",target);
     }
 
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     @GetMapping("/{id}/boards")
     public List<Map<String,Object>> boards(@PathVariable long id,Principal p) {
         scope.community(id,p,false);
@@ -130,6 +134,7 @@ public class Communities {
         return Map.of("id",board);
     }
 
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     @GetMapping("/{id}/roles")
     public List<Map<String,Object>> roles(@PathVariable long id,Principal p) {
         require(scope.community(id,p,false).owner());
@@ -152,6 +157,24 @@ public class Communities {
         scope.audit(id,p,"CREATE_ROLE",input.name());
     }
 
+    @PutMapping("/{id}/roles/{role}")
+    public void configure(@PathVariable long id,@PathVariable long role,@Valid @RequestBody Grant input,Principal p) {
+        require(scope.community(id,p,true).owner());
+        if (input.boardId()!=null) scope.board(id,input.boardId(),p);
+        conflict(!db.queryForList("select id from community_role where community_id=? and name=? and id<>?",
+                Long.class,id,input.name().strip(),role).isEmpty());
+        if (db.update("update community_role set name=?,board_id=?,capability=? where community_id=? and id=?",
+                input.name().strip(),input.boardId(),input.capability(),id,role)==0) throw missing();
+        scope.audit(id,p,"CHANGE_ROLE_"+input.capability(),role);
+    }
+
+    @DeleteMapping("/{id}/roles/{role}")
+    public void retire(@PathVariable long id,@PathVariable long role,Principal p) {
+        require(scope.community(id,p,true).owner());
+        if (db.update("delete from community_role where community_id=? and id=?",id,role)==0) throw missing();
+        scope.audit(id,p,"RETIRE_ROLE",role);
+    }
+
     @PutMapping("/{id}/roles/{role}/members/{target}")
     public void assign(@PathVariable long id,@PathVariable long role,@PathVariable String target,Principal p) {
         require(scope.community(id,p,true).owner());
@@ -171,6 +194,7 @@ public class Communities {
             throw missing();
         scope.audit(id,p,"REVOKE_ROLE",role+"/"+target);
     }
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     @GetMapping("/{id}/audit")
     public List<Map<String,Object>> audit(@PathVariable long id,Principal p) {
         require(scope.community(id,p,false).manager());
