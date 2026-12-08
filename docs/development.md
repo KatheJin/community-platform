@@ -28,6 +28,6 @@ The default Spring environment starts without a database. With the postgres prof
 
 ## Browser workspace
 
-Use Node 24 or newer. From frontend, install dependencies with npm ci when the lockfile is present (npm install for initial resolution), then npm run dev. In Windows PowerShell use npm.cmd in place of npm. Open http://127.0.0.1:15173/status with the API running. Choose **Check again** to request a fresh status; stopping the API must produce an error on the next check.
+Use Node 24 or newer. From frontend, install dependencies with npm ci, then npm run dev. In Windows PowerShell use npm.cmd in place of npm. Open http://127.0.0.1:15173/status with the API running. Choose **Check again** to request a fresh status; stopping the API must produce an error on the next check.
 
 Vite serves the client on loopback and proxies /api/ to the loopback backend. Export the same COMMUNITY_API_PORT for both processes when overriding it. No cross-origin browser permission is required. Production hosting must route /api/ to the backend and other browser routes to index.html. Vite's development proxy is not part of the production bundle.

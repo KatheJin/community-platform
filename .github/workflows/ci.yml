@@ -50,20 +50,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Resolve initial dependency lock
-        if: hashFiles('frontend/package-lock.json') == ''
-        run: |
-          npm install --package-lock-only --ignore-scripts
-          node --input-type=module -e "import fs from 'node:fs'; import zlib from 'node:zlib'; console.log('INITIAL_LOCK=' + zlib.gzipSync(fs.readFileSync('package-lock.json')).toString('base64'))"
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: frontend-lock
-          path: frontend/package-lock.json
-          retention-days: 1
 
   connectivity:
     needs: [backend, frontend]
@@ -84,10 +74,6 @@ jobs:
         with:
           name: foundation-api
           path: api-build
-      - uses: actions/download-artifact@v4
-        with:
-          name: frontend-lock
-          path: frontend
       - working-directory: frontend
         run: |
           npm ci
