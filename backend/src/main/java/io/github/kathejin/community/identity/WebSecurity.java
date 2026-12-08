@@ -1,6 +1,8 @@
 package io.github.kathejin.community.identity;
 
 import java.io.IOException;
+import java.util.Map;
+import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.ObjectProvider;
@@ -18,7 +20,12 @@ import org.springframework.security.web.SecurityFilterChain;
 class WebSecurity {
     @Bean
     PasswordEncoder passwordEncoder() {
-        return Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+        String id = "pbkdf2@SpringSecurity_v5_8";
+        var pbkdf2 = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+        var encoder = new DelegatingPasswordEncoder(id, Map.of(id,pbkdf2));
+        // Initial experiment accounts have the same PBKDF2 representation without the algorithm prefix.
+        encoder.setDefaultPasswordEncoderForMatches(pbkdf2);
+        return encoder;
     }
 
     @Bean

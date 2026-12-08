@@ -1,13 +1,11 @@
 package io.github.kathejin.community.authorization;
 
-import io.github.kathejin.community.authorization.Scope;
 import static io.github.kathejin.community.authorization.Scope.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.security.Principal;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.*;
 import org.springframework.web.bind.annotation.*;
