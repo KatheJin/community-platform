@@ -18,6 +18,7 @@ fi
 python -m unittest discover -s evaluation
 python evaluation/measure.py
 python evaluation/restore.py
+python evaluation/large_real.py
 python evaluation/scale.py
 python evaluation/evidence.py
 (cd frontend && SEARCH_REAL=1 npm run test:e2e -- search.spec.ts private-board.spec.ts)

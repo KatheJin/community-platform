@@ -31,17 +31,17 @@ class Client:
             payload=response.read()
             return json.loads(payload) if payload else None
 
-def seed(conn,docs):
+def seed(conn,docs,handle="ir_fixture"):
     # Must target a recently created CI/experiment database.
     with conn.transaction():
-        conn.execute("insert into account(handle,password_hash) values('ir_fixture','disabled-test-only')")
-        tenant=conn.execute("insert into community(name,private,owner_handle) values('IR evaluation',false,'ir_fixture') returning id").fetchone()[0]
-        conn.execute("insert into membership values(%s,'ir_fixture','MEMBER')",(tenant,))
+        conn.execute("insert into account(handle,password_hash) values(%s,'disabled-test-only')",(handle,))
+        tenant=conn.execute("insert into community(name,private,owner_handle) values('IR evaluation',false,%s) returning id",(handle,)).fetchone()[0]
+        conn.execute("insert into membership values(%s,%s,'MEMBER')",(tenant,handle))
         board=conn.execute("insert into board(community_id,name,private) values(%s,'Corpus',false) returning id",(tenant,)).fetchone()[0]
         mapping={}
         for key,(title,body,_) in docs.items():
-            pid=conn.execute("insert into post(community_id,board_id,author,title,body) values(%s,%s,'ir_fixture',%s,%s) returning id",
-                             (tenant,board,title,body)).fetchone()[0]
+            pid=conn.execute("insert into post(community_id,board_id,author,title,body) values(%s,%s,%s,%s,%s) returning id",
+                             (tenant,board,handle,title,body)).fetchone()[0]
             mapping[pid]=key
     return tenant,mapping
 
