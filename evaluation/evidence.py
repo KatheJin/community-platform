@@ -16,6 +16,8 @@ def main():
     archive = gzip.compress(json.dumps(data,ensure_ascii=False,separators=(",",":")).encode(),mtime=0)
     (directory/"experiment.json.gz").write_bytes(archive)
     print("IR_ARCHIVE_SHA256",hashlib.sha256(archive).hexdigest())
+    if os.environ.get("GITHUB_ACTIONS")!="true":
+        return
     encoded = base64.b64encode(archive).decode("ascii")
     for start in range(0,len(encoded),2048):
         print("IR_ARCHIVE_PART",start,encoded[start:start+2048])

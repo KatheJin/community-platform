@@ -188,7 +188,10 @@ jobs:
         if: always()
         with:
           name: retrieval-experiments
-          path: .search-results/*.json
+          path: |
+            .search-results/*.json
+            .search-results/experiment.json.gz
+            frontend/test-results/**/search-*.png
           include-hidden-files: true
           retention-days: 30
           if-no-files-found: warn
