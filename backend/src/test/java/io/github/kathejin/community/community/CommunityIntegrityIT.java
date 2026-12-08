@@ -55,6 +55,8 @@ class CommunityIntegrityIT {
         long board=communities.board(first,new Communities.Named("Board",true),owner).get("id");
         assertThatThrownBy(()->db.update("delete from membership where community_id=? and handle=?",first,owner.getName()))
                 .isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(()->db.update("update membership set role='BANNED' where community_id=? and handle=?",first,owner.getName()))
+                .isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(()->db.update("insert into community_role(community_id,name,board_id,capability) values (?,'Wrong',?,'READ')",second,board))
                 .isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(()->db.update("insert into post(community_id,board_id,author,title,body) values (?,?,?,'x','y')",second,board,owner.getName()))

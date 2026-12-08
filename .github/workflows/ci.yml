@@ -98,4 +98,5 @@ jobs:
           history=$(docker compose exec -T postgres psql -U communityplatform_dev -d communityplatform_dev -Atc "SELECT count(*) FROM flyway_schema_history WHERE version = '1' AND success")
           test "$history" = 1
           cd frontend
+          COMMUNITY_API_PORT=18081 npm run demo -- --verify
           npm run test:e2e

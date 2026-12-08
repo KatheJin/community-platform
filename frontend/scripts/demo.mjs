@@ -24,8 +24,12 @@ try {
   await change(reader,path+'/join')
   await change(reader,path+'/posts/'+t.id+'/replies',{body:'I would like to plan a community meetup.'})
   console.log('Community path: /c/'+c.id)
-  console.log('Local demo credentials (store privately):')
-  for(const a of accounts) console.log(a.handle+' '+a.password)
+  const published=await owner.get(path+'/posts/'+t.id)
+  if (!published.ok() || (await published.json()).replies.length!==1) throw new Error('Demo verification failed.')
+  if (!process.argv.includes('--verify')) {
+    console.log('Local demo credentials (store privately):')
+    for(const a of accounts) console.log(a.handle+' '+a.password)
+  }
 } finally {
   await Promise.all(clients.map(c=>c.dispose()))
 }

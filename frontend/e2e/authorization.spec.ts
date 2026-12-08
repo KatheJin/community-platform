@@ -8,12 +8,17 @@ test('session authentication and scoped permissions are enforced by the API',asy
   const [a,b,g]=clients
   try {
     expect((await g.get('/api/auth/me')).status()).toBe(401)
+    expect((await send(g,'/api/communities','POST',{name:'No session',restricted:false})).status()).toBe(401)
     expect((await a.post('/api/auth/register',{data:users[0]})).status()).toBe(403)
     for(const [i,client] of [a,b].entries()) {
       expect((await send(client,'/api/auth/register','POST',users[i])).status()).toBe(201)
       expect((await send(client,'/api/auth/register','POST',users[i])).status()).toBe(409)
       expect((await login(client,{...users[i],password:'incorrect credentials'})).status()).toBe(401)
+      const before=(await client.storageState()).cookies.find(c=>c.name==='JSESSIONID')!
       expect((await login(client,users[i])).status()).toBe(204)
+      const after=(await client.storageState()).cookies.find(c=>c.name==='JSESSIONID')!
+      expect(after.value).not.toBe(before.value)
+      expect(after.sameSite).toBe('Lax')
       expect(await (await client.get('/api/auth/me')).json()).toEqual({handle:users[i].handle})
     }
     const base='/api/communities'
@@ -47,11 +52,21 @@ test('session authentication and scoped permissions are enforced by the API',asy
     expect((await send(a,assignment,'PUT')).ok()).toBeTruthy()
     expect((await send(b,path+'/posts/'+boards[0].thread+'/flags','PUT',flags)).ok()).toBeTruthy()
     expect((await send(b,path+'/posts/'+boards[1].thread+'/flags','PUT',flags)).status()).toBe(403)
+    expect((await send(a,target,'PUT',{role:'MODERATOR'})).ok()).toBeTruthy()
+    expect((await b.get(path+'/posts/'+boards[0].thread)).status()).toBe(200)
+    expect((await send(a,path+'/roles/'+role.id,'PUT',{...grant,capability:'READ'})).ok()).toBeTruthy()
+    expect((await send(b,path+'/posts/'+boards[0].thread+'/flags','PUT',{...flags,version:2})).status()).toBe(403)
     expect((await send(a,assignment,'DELETE')).ok()).toBeTruthy()
     expect((await b.get(path+'/posts/'+boards[0].thread)).status()).toBe(404)
     expect((await send(a,target,'PUT',{role:'ADMINISTRATOR'})).ok()).toBeTruthy()
     expect((await send(a,foreign+'/boards','POST',{name:'outside',restricted:false})).status()).toBe(404)
     expect((await send(b,path+'/roles','POST',grant)).status()).toBe(403)
+    expect((await send(g,'/api/auth/register','POST',users[2])).status()).toBe(201)
+    expect((await login(g,users[2])).status()).toBe(204)
+    const third=await (await send(g,base,'POST',{name:'Public outside',restricted:false})).json()
+    expect((await send(b,base+'/'+third.id+'/boards','POST',{name:'Other tenant',restricted:false})).status()).toBe(403)
+    expect((await send(a,path+'/members','POST',{handle:users[2].handle})).ok()).toBeTruthy()
+    expect((await send(b,path+'/members/'+users[2].handle,'PUT',{role:'ADMINISTRATOR'})).status()).toBe(403)
     expect((await send(a,target,'PUT',{role:'BANNED'})).ok()).toBeTruthy()
     expect((await b.get(path)).status()).toBe(404)
     const previous=(await b.storageState()).cookies.find(c=>c.name==='JSESSIONID')!

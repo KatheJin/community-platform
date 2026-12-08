@@ -59,12 +59,12 @@ export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
       <ol className="rows comments">{t.replies.map(r=><li key={r.id} id={'reply-'+r.id}>
         <strong>{r.author}</strong>{r.parent_id && <small>Reply to comment #{r.parent_id}</small>}<p className="prose">{r.body}</p>
         <div className="controls">{t.writable && !t.locked && <button onClick={()=>setParent(r.id)}>Reply to #{r.id}</button>}
-        {community.role!=='GUEST' && <button onClick={()=>setReport(r.id)}>Report comment #{r.id}</button>}</div></li>)}</ol>
+        {community.role!=='GUEST' && r.author!==user && <button onClick={()=>setReport(r.id)}>Report comment #{r.id}</button>}</div></li>)}</ol>
       {t.writable && !t.locked && <Action label="Publish comment" run={async d=>{
         await request(path+'/replies','POST',{body:value(d,'body'),parentId:parent});setParent(null);update()
       }}>{parent!==null && <button type="button" onClick={()=>setParent(null)}>Cancel reply to #{parent}</button>}
         <Field label="Comment" name="body" type="textarea" maxLength={4000}/></Action>}
-      {community.role!=='GUEST' && <button onClick={()=>setReport(null)}>Report post</button>}
+      {community.role!=='GUEST' && t.author!==user && <button onClick={()=>setReport(null)}>Report post</button>}
       {report!==undefined && <Action label="Submit report" run={async d=>{
         await request(api(id)+'/reports','POST',{postId:t.id,replyId:report,reason:value(d,'reason')});location.assign(home(id)+'/cases')
       }}><Field label="Reason for report" name="reason" maxLength={500}/></Action>}</>
