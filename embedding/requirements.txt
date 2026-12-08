@@ -1,3 +1,4 @@
+-c runtime-constraints.txt
 numpy==2.2.6
 onnxruntime==1.22.1
 tokenizers==0.21.4
