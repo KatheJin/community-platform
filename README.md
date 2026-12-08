@@ -1,24 +1,22 @@
-## Multilingual hybrid search
-
-Use [the search runbook](docs/search-runbook.md) for this branch. It has dedicated database and HTTPS Compose projects. [Retrieval protocol and synthetic labels](evaluation/README.md) · [Architecture and security trade-offs](docs/adr/0010-semantic-search.md).
-
 # CommunityPlatform
 
-A multi-tenant forum built with Java 25, Spring Boot 4.2.0, PostgreSQL, React, TypeScript and Ant Design. Each community owns its membership, board permissions and moderation process. This branch contains the product beta based on Functional MVP commit `0e741fe`.
+A multi-tenant forum built with Java 25, Spring Boot 4.2.0, PostgreSQL, React, TypeScript and Ant Design. Each community owns its membership, board permissions and moderation process.
 
-## Try the beta
+## Multilingual hybrid search
 
-Start the isolated PostgreSQL development service, the postgres-profile API and Vite. The [local runbook](docs/beta-runbook.md) includes Windows commands, random demo accounts, a complete loopback HTTPS stack and a backup/restore rehearsal. Switch between English, 简体中文 and 日本語 in the header. Use two browser profiles to try joining a private community, posting a reply, opening a notification and reviewing a report.
+This experimental branch extends Product Beta commit c216f9e. Select a community and optional board on the Search page to compare full-text, keyword, semantic and hybrid results in English, 简体中文 or 日本語. The optional CPU encoder also powers related posts and the similar-post check in the composer. Without the encoder the forum serves keyword matches.
 
-[中文开发报告及浏览器截图](docs/forum-beta-report.zh-CN.md) · [Security review](docs/beta-review.md) · [Engineering checkpoints](PLANS.md)
+Start the dedicated database, API, local model and frontend using [the search runbook](docs/search-runbook.md). For measurements and known limitations, see the [Chinese experiment report](docs/semantic-search-report.zh-CN.md), [retrieval protocol](evaluation/README.md) and [search ADR](docs/adr/0010-semantic-search.md).
 
 ## Project map
 
 | Path | Responsibility |
 | --- | --- |
-| backend/src/main/java/io/github/kathejin/community/ | Identity, community, membership, authorization, discussions, moderation, notifications and audit |
+| backend/src/main/java/io/github/kathejin/community/ | Identity, community, membership, authorization, discussions, moderation, notifications, audit and scoped search |
 | backend/src/main/resources/db/migration/ | Append-only PostgreSQL migrations and visibility constraints |
 | frontend/src/ | Localized forum, role and membership management, profiles and inbox |
+| embedding/ | Pinned CPU inference runtime and model contract |
+| evaluation/ | Multilingual collection, rankings, quality and scaling protocols |
 | frontend/e2e/ | Browser workflows against the real API and database |
 | compose.yaml / compose.beta.yaml | Independent development database and full HTTPS container stack |
 | ops/ | Database bootstrap, binary backup, isolated restore and PostgreSQL measurements |
