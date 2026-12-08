@@ -35,6 +35,27 @@ class MigrationIT {
     }
 
     @Test
+    void betaUpgradeBackfillsOnlySearchablePosts() {
+        var source=flyway.getConfiguration().getDataSource();
+        var beta=Flyway.configure().dataSource(source).schemas("beta_upgrade").target("10").load();
+        beta.migrate();
+        jdbc.execute("""
+            do $ begin
+              set local search_path=beta_upgrade,public;
+              insert into account(handle,password_hash) values('historical','old');
+              insert into community(name,private,owner_handle) values('Existing',false,'historical');
+              insert into membership(community_id,handle,role) values(1,'historical','MEMBER');
+              insert into board(community_id,name,private) values(1,'Old board',false);
+              insert into post(community_id,board_id,author,title,body,hidden) values
+                (1,1,'historical','Visible','Before search',false),(1,1,'historical','Hidden','Private',true);
+            end $
+            """);
+        Flyway.configure().dataSource(source).schemas("beta_upgrade").load().migrate();
+        assertThat(jdbc.queryForList("select post_id from beta_upgrade.search_job",Long.class)).containsExactly(1L);
+        assertThat(jdbc.queryForObject("select count(*) from beta_upgrade.post",Integer.class)).isEqualTo(2);
+    }
+
+    @Test
     void fullSchemaValidatesAndMigratesOnce() {
         flyway.validate();
         assertThat(flyway.migrate().migrationsExecuted).isZero();
