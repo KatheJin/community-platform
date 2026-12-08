@@ -17,3 +17,7 @@ Core identity, tenant storage and permission semantics require an accepted ADR b
 Use deterministic JUnit tests for boundary contracts, disposable PostgreSQL for migration checks and frontend tests for transport and display states. Exercise success and failure. Run backend verify, frontend typecheck, tests and build before handoff. Record commands, versions, failures and environmental blockers. Keep required CI tests enabled when local prerequisites are missing. Never point tests at a developer database.
 
 Review staged files for secrets, generated artifacts, public interfaces and unintended access. Update the runbook when a default port, profile, command or environment variable changes. Open a draft PR for review and leave merging to the owner.
+
+## Semantic search branch
+
+Use the isolated search Compose projects and the pinned offline encoder described in docs/search-runbook.md. Keep all candidates behind the current board_access relation before ranking or aggregation. Preserve frozen query splits and unsuccessful cases. Run both simulated-model tests and the separate real CPU experiment.

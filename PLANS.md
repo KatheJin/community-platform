@@ -1,6 +1,6 @@
 # Multilingual search experiment
 
-Real CPU contract passed in CI 48112771944, including a cross-language pair, unit norms, long inputs and 384 dimensions. Implementation uses a leased pgvector queue and an authorization-first exact rank function. Next verify endpoints, recovery and quality.
+Real CPU contract passed in CI 48112771944, including a cross-language pair, unit norms, long inputs and 384 dimensions. Implementation uses a leased pgvector queue and an authorization-first exact rank function. The first full run exposed a syntax error in the V10 fixture. Correct the fixture and repeat all original assertions. The trilingual discovery browser test runs against both keyword fallback and the real encoder. The frozen labelled comparison and the three database scales run on an isolated runner.
 
 Base c216f9e. Milestones: pin and exercise the offline encoder; migrate scoped vectors and recoverable jobs; implement four retrieval modes and discovery UI; validate current permissions; freeze and run the IR corpus, scale experiments and the full beta regression. Retain raw evidence and record failures in the Chinese report.
 

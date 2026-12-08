@@ -1,3 +1,7 @@
+## Multilingual hybrid search
+
+Use [the search runbook](docs/search-runbook.md) for this branch. It has dedicated database and HTTPS Compose projects. [Retrieval protocol and synthetic labels](evaluation/README.md) · [Architecture and security trade-offs](docs/adr/0010-semantic-search.md).
+
 # CommunityPlatform
 
 A multi-tenant forum built with Java 25, Spring Boot 4.2.0, PostgreSQL, React, TypeScript and Ant Design. Each community owns its membership, board permissions and moderation process. This branch contains the product beta based on Functional MVP commit `0e741fe`.

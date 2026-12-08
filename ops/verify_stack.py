@@ -15,7 +15,7 @@ import urllib.request
 from backup import DB, LIVE, ROOT, backup, restore
 
 OUT = ROOT / ".beta-evidence"
-BASE = "https://localhost:" + str(int(os.environ.get("BETA_HTTPS_PORT", "18443")))
+BASE = "https://localhost:" + str(int(os.environ.get("BETA_HTTPS_PORT", "18447")))
 
 def sql(database, statement):
     return subprocess.run([*DB, "psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", database],

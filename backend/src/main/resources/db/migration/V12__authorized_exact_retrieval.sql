@@ -26,6 +26,7 @@ WITH boards AS MATERIALIZED (
 ), semantic_scores AS (
     SELECT v.id,max(1-(c.embedding OPERATOR(public.<=>) probe)) weight FROM visible v
     JOIN search_job j ON j.community_id=tenant AND j.post_id=v.id AND j.model=active_model AND j.content_version=v.version AND j.state='ready'
+    JOIN search_model m ON m.model=j.model AND m.enabled
     JOIN search_chunk c ON (c.community_id,c.board_id,c.post_id,c.model,c.content_version)=(tenant,v.board_id,v.id,active_model,v.version)
     WHERE method IN ('SEMANTIC','HYBRID') AND probe IS NOT NULL GROUP BY v.id
     HAVING max(1-(c.embedding OPERATOR(public.<=>) probe))>=minimum_cosine

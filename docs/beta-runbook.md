@@ -1,3 +1,5 @@
+> This runbook describes the historical Beta branch. On the semantic-search branch use [the search runbook](search-runbook.md) and its isolated project, ports and volumes.
+
 # Product beta runbook
 
 ## Windows development

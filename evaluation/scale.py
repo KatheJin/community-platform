@@ -26,6 +26,8 @@ def run():
     with psycopg.connect(make_conninfo(dsn,dbname=name),autocommit=True) as db:
         db.execute("create extension vector")
         db.execute("set jit=off")
+        db.execute("set max_parallel_maintenance_workers=0")
+        db.execute("set maintenance_work_mem='128MB'")
         for count in (1000,5000,20000):
             table="sample_"+str(count)
             rng=np.random.default_rng(71017)

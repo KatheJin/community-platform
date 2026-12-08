@@ -40,7 +40,7 @@ class MigrationIT {
         var beta=Flyway.configure().dataSource(source).schemas("beta_upgrade").target("10").load();
         beta.migrate();
         jdbc.execute("""
-            do $ begin
+            do $fixture$ begin
               set local search_path=beta_upgrade,public;
               insert into account(handle,password_hash) values('historical','old');
               insert into community(name,private,owner_handle) values('Existing',false,'historical');
@@ -48,7 +48,7 @@ class MigrationIT {
               insert into board(community_id,name,private) values(1,'Old board',false);
               insert into post(community_id,board_id,author,title,body,hidden) values
                 (1,1,'historical','Visible','Before search',false),(1,1,'historical','Hidden','Private',true);
-            end $
+            end $fixture$
             """);
         Flyway.configure().dataSource(source).schemas("beta_upgrade").load().migrate();
         assertThat(jdbc.queryForList("select post_id from beta_upgrade.search_job",Long.class)).containsExactly(1L);
