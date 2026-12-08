@@ -1,12 +1,6 @@
-## Product beta
+# Product beta checkpoint
 
-All P1 integration tests passed on run 48105494155. HTTPS, a separate-database restore and the PostgreSQL workload passed on runs 48106307026 and 48107303761. Browser review identified an ambiguous accessible name in the Japanese role-scope selector. Verify the explicit label and all four jobs on the final head.
-
-First PR #3 CI run 48104181932 passed all three jobs. The next checkpoint adds membership offers, owner transfer, notifications and private profiles. Exercise expiry, rollback, concurrent transfer, visibility revocation and redacted application outcomes.
-
-The deployment checkpoint uses a separate loopback TLS Compose project, a fresh restore database and 20,000 generated posts. Preserve runner results before making a lock-granularity decision.
-
-Base `0e741fe`. Implement and verify localized UI and security boundaries first, then membership, notifications and profiles, then measure PostgreSQL and rehearse container backup/restore. CI must run on the stacked PR to `experiment/forum-mvp`. Record observed results in the beta report.
+Base `0e741fe`, branch `experiment/forum-beta`, draft PR #3. Run 48108237175 passed all four jobs and all 47 tests. It produced 11 real screenshots, a verified HTTPS backup/restore and PostgreSQL plans. The visual review removed the empty pagination bar. See the [beta report](docs/forum-beta-report.zh-CN.md) for results and follow-ups. Run the same CI workflow for subsequent changes.
 
 # Foundation milestones
 

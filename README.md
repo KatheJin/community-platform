@@ -1,31 +1,23 @@
-# CommunityPlatform product beta
-
-This branch is the stacked beta based on Functional MVP commit `0e741fe`. See [the beta runbook](docs/beta-runbook.md) for the isolated development and HTTPS stacks, and [the beta review](docs/beta-review.md) for authorization and verification boundaries. Historical milestone instructions follow below.
-
 # CommunityPlatform
 
-A working multi-community forum built as a Java 25 / Spring Boot 4.2.0 modular monolith with a React, TypeScript and Ant Design client. Accounts can participate in multiple communities with different roles. PostgreSQL enforces scoped relationships; the API checks the current community and board permissions on each operation.
+A multi-tenant forum built with Java 25, Spring Boot 4.2.0, PostgreSQL, React, TypeScript and Ant Design. Each community owns its membership, board permissions and moderation process. This branch contains the product beta based on Functional MVP commit `0e741fe`.
 
-## Try the forum
+## Try the beta
 
-Start the experiment-specific PostgreSQL database, the backend with the postgres profile, and the frontend with Vite. Open the workspace at http://127.0.0.1:15173. Use two browser profiles to try posting as a member and moderating as an administrator. A separate demo generator creates real accounts and a discussion with a reply.
+Start the isolated PostgreSQL development service, the postgres-profile API and Vite. The [local runbook](docs/beta-runbook.md) includes Windows commands, random demo accounts, a complete loopback HTTPS stack and a backup/restore rehearsal. Switch between English, 简体中文 and 日本語 in the header. Use two browser profiles to try joining a private community, posting a reply, opening a notification and reviewing a report.
 
-[Windows and POSIX startup, demo data and test commands](docs/mvp-development.md)
-
-[Chinese MVP engineering report](docs/forum-mvp-report.zh-CN.md)
+[中文开发报告及浏览器截图](docs/forum-beta-report.zh-CN.md) · [Security review](docs/beta-review.md) · [Engineering checkpoints](PLANS.md)
 
 ## Project map
 
-| Path | Purpose |
+| Path | Responsibility |
 | --- | --- |
-| backend/ | Identity, community, membership, authorization, discussions, moderation and audit |
-| frontend/ | Account and community pages, discussion composer, role management, case review and browser tests |
-| compose.yaml | Loopback PostgreSQL development service with a project-specific volume |
-| .github/workflows/ci.yml | Java/PostgreSQL verification, frontend checks and live browser tests |
-| [Product requirements](docs/product.md) | User journeys, original MVP scope and product questions |
-| [MVP design](docs/mvp-design.md) | Implemented module interfaces, permission matrix, ER diagrams and migrations |
-| [MVP decision record](docs/adr/0006-functional-mvp.md) | Provisional product and security decisions |
-| [Engineering milestones](PLANS.md) | Acceptance criteria and progress |
-| [Foundation design](docs/architecture.md) | Original module design and rationale |
+| backend/src/main/java/io/github/kathejin/community/ | Identity, community, membership, authorization, discussions, moderation, notifications and audit |
+| backend/src/main/resources/db/migration/ | Append-only PostgreSQL migrations and visibility constraints |
+| frontend/src/ | Localized forum, role and membership management, profiles and inbox |
+| frontend/e2e/ | Browser workflows against the real API and database |
+| compose.yaml / compose.beta.yaml | Independent development database and full HTTPS container stack |
+| ops/ | Database bootstrap, binary backup, isolated restore and PostgreSQL measurements |
+| .github/workflows/ci.yml | Java and database tests, web checks, browser acceptance and container verification |
 
-The functional experiment branches from aa60834. The [foundation report](docs/phase-0-1-report.zh-CN.md) records the preceding phase.
+The [MVP design](docs/mvp-design.md) includes the permission matrix and relational model. Beta decisions cover [localization and session boundaries](docs/adr/0007-beta-localization-and-security.md), [membership and privacy](docs/adr/0008-membership-and-privacy.md) and [query and deployment trade-offs](docs/adr/0009-query-and-runtime-boundaries.md). Historical reports document the [functional MVP](docs/forum-mvp-report.zh-CN.md) and [foundation](docs/phase-0-1-report.zh-CN.md).

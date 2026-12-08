@@ -44,6 +44,7 @@ test('locale survives navigation and refresh, including management and opaque co
       await expect(page.getByRole('heading').first()).toBeVisible()
       await expect(page.locator('main [aria-live="polite"]')).toHaveCount(0)
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+      if(name==='board') await expect(page.locator('main nav:empty')).toHaveCount(0)
       if(name==='post'){
         await page.getByRole('button',{name:'投稿を削除'}).click()
         await expect(page.getByRole('dialog')).toBeVisible()

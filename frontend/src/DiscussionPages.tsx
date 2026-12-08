@@ -24,7 +24,7 @@ export function CommunityPage({id,boardId,user}:{id:string;boardId?:string;user?
           <label>{t("Filter")}<select name="filter" defaultValue={query.get('filter')??'all'}><option value="all">{t("All threads")}</option><option value="pinned">{t("Pinned")}</option><option value="locked">{t("Locked")}</option></select></label><button>{t("Apply filters")}</button></form>
         <Result state={threads}>{rows=><>{rows.length?<ul className="rows">{rows.map(thread=><li key={thread.id}><a href={home(id)+'/posts/'+thread.id}>{thread.title}</a>
           <small>{thread.pinned?t("Pinned")+' · ':''}{thread.locked?t("Locked")+' · ':''}{thread.board_name} · {thread.author}</small></li>)}</ul>:<p className="empty">{t("No matching discussions.")}</p>}
-          <nav className="subnav">{page>0 && <a href={pageUrl(page-1)}>{t("Previous page")}</a>}{rows.length===20 && <a href={pageUrl(page+1)}>{t("Next page")}</a>}</nav></>}</Result>
+          {(page>0 || rows.length===20) && <nav className="subnav">{page>0 && <a href={pageUrl(page-1)}>{t("Previous page")}</a>}{rows.length===20 && <a href={pageUrl(page+1)}>{t("Next page")}</a>}</nav>}</>}</Result>
         {board?.writable && <section className="panel"><h2>{t("New discussion")}</h2><Action label={t("Publish post")} run={async d=>{
           const thread=await request<{id:number}>(api(id)+'/boards/'+board.id+'/posts','POST',{title:value(d,'title'),body:value(d,'body')})
           location.assign(home(id)+'/posts/'+thread.id)
