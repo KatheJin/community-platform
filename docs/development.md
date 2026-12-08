@@ -1,4 +1,6 @@
-# Local development
+# Foundation development notes
+
+For the functional experiment use [the MVP runbook](mvp-development.md). The following environment names describe the foundation branch.
 
 Use the checked-out development branch, Java 25 (JAVA_HOME pointing to the JDK) and the committed Maven wrapper. On Windows use mvnw.cmd; on Linux/macOS use ./mvnw. From backend run the wrapper with test or spring-boot:run. The API defaults to http://127.0.0.1:18081. Override COMMUNITY_API_PORT before startup when necessary.
 

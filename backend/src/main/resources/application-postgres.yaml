@@ -1,7 +1,7 @@
 spring:
   datasource:
-    url: jdbc:postgresql://127.0.0.1:${COMMUNITY_DB_PORT:55432}/communityplatform_dev
-    username: communityplatform_dev
+    url: jdbc:postgresql://127.0.0.1:${COMMUNITY_DB_PORT:55433}/communityplatform_mvp
+    username: communityplatform_mvp
     password: ${COMMUNITY_DB_PASSWORD}
   flyway:
     clean-disabled: true
