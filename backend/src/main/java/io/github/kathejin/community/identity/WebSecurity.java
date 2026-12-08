@@ -22,7 +22,7 @@ class WebSecurity {
     }
 
     @Bean
-    UserDetailsService accounts(ObjectProvider<JdbcTemplate> jdbc) {
+    UserDetailsService platformUsers(ObjectProvider<JdbcTemplate> jdbc) {
         return handle -> {
             var db = jdbc.getIfAvailable();
             if (db != null) {

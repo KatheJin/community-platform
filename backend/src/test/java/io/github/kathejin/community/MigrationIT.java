@@ -17,21 +17,28 @@ import static org.assertj.core.api.Assertions.assertThat;
 })
 @ActiveProfiles("postgres")
 class MigrationIT {
-    @Autowired
-    Flyway flyway;
-
-    @Autowired
-    JdbcTemplate jdbc;
+    @Autowired Flyway flyway;
+    @Autowired JdbcTemplate jdbc;
 
     @Test
-    void migratesAnEmptyPostgresOnceAndValidatesOnRepeat() {
-        assertThat(jdbc.queryForObject(
-                "select count(*) from flyway_schema_history where version = '1' and success", Integer.class))
-                .isEqualTo(1);
+    void originalFoundationRemainsAHistoryOnlyCheckpoint() {
+        var v1=Flyway.configure().dataSource(flyway.getConfiguration().getDataSource())
+                .schemas("foundation_checkpoint").target("1").load();
+        v1.migrate();
+        assertThat(jdbc.queryForObject("""
+                select count(*) from foundation_checkpoint.flyway_schema_history where version='1' and success
+                """,Integer.class)).isEqualTo(1);
+        v1.validate();
+        assertThat(v1.migrate().migrationsExecuted).isZero();
+        assertThat(jdbc.queryForList("select tablename from pg_tables where schemaname='foundation_checkpoint'",
+                String.class)).containsExactly("flyway_schema_history");
+    }
+
+    @Test
+    void fullSchemaValidatesAndMigratesOnce() {
         flyway.validate();
         assertThat(flyway.migrate().migrationsExecuted).isZero();
-        assertThat(jdbc.queryForList(
-                "select tablename from pg_tables where schemaname = 'public'", String.class))
-                .containsExactly("flyway_schema_history");
+        assertThat(jdbc.queryForList("select tablename from pg_tables where schemaname='public'",String.class))
+                .contains("flyway_schema_history","account","membership","community","board","post","reply");
     }
 }

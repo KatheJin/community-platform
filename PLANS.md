@@ -32,3 +32,5 @@ Base aa60834. Delivery branch experiment/forum-mvp targets chore/project-foundat
 | Review | PostgreSQL integrity, concurrency, denial, browser tests, final CI and Chinese handoff |
 
 Recovery: inspect the branch commits, PR checks and the latest progress entry before continuing.
+
+Identity, community ownership, scoped board grants and discussions are implemented. CI detected a postgres-profile bean name collision; the regression uses distinct bean names. The migration suite separately verifies the historical V1 checkpoint and the complete functional schema. Next checkpoint: actual browser flows and direct API denials.
