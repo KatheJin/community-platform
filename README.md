@@ -8,6 +8,8 @@ Start the experiment-specific PostgreSQL database, the backend with the postgres
 
 [Windows and POSIX startup, demo data and test commands](docs/mvp-development.md)
 
+[Chinese MVP engineering report](docs/forum-mvp-report.zh-CN.md)
+
 ## Project map
 
 | Path | Purpose |

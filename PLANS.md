@@ -38,3 +38,7 @@ Identity, community ownership, scoped board grants and discussions are implement
 The two-user browser path and scoped API denials passed in CI run 48089394823. Governance now records target snapshots, immutable initial decisions, linked appeal reasons and independent second review. Recheck all transitions on the final branch.
 
 Review: the database now protects an active owner membership, no-op role updates preserve grants, password hashes are versioned and the anonymous HTTP allowlist covers only public resource reads. Audit writes require an active transaction. Verify role-management screens, private case filtering and the demo generator in final CI.
+
+## Functional acceptance
+
+All seven functional stages verified on 4d211f3 in Actions run 48094353535. The backend completed 11 Surefire and 6 PostgreSQL integration tests, the frontend completed 15 client tests and a production build, and the real-stack job completed demo generation and 6 Playwright cases. The latest Chinese report is docs/forum-mvp-report.zh-CN.md. Human review items include private admission, administrator visibility, small-community appeals and production hardening. No additional implementation stage is open in this experiment.
