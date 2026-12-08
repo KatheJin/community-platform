@@ -34,3 +34,5 @@ Base aa60834. Delivery branch experiment/forum-mvp targets chore/project-foundat
 Recovery: inspect the branch commits, PR checks and the latest progress entry before continuing.
 
 Identity, community ownership, scoped board grants and discussions are implemented. CI detected a postgres-profile bean name collision; the regression uses distinct bean names. The migration suite separately verifies the historical V1 checkpoint and the complete functional schema. Next checkpoint: actual browser flows and direct API denials.
+
+The two-user browser path and scoped API denials passed in CI run 48089394823. Governance now records target snapshots, immutable initial decisions, linked appeal reasons and independent second review. Recheck all transitions on the final branch.
