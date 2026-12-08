@@ -16,3 +16,7 @@ target/
 *.log
 .DS_Store
 Thumbs.db
+
+.beta-tls/
+.beta-evidence/
+*.dump

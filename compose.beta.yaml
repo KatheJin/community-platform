@@ -1,0 +1,48 @@
+name: communityplatform-beta
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${BETA_DB_ADMIN_PASSWORD:?Set an independent bootstrap password}
+      POSTGRES_DB: communityplatform_beta
+      BETA_DB_PASSWORD: ${COMMUNITY_DB_PASSWORD:?Set beta application password}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./ops/init-db.sh:/docker-entrypoint-initdb.d/10-beta.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d communityplatform_beta"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  api:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/communityplatform_beta
+      SPRING_DATASOURCE_USERNAME: forum_app
+      COMMUNITY_DB_PASSWORD: ${COMMUNITY_DB_PASSWORD}
+      COMMUNITY_BIND_ADDRESS: 0.0.0.0
+      COMMUNITY_COOKIE_SECURE: "true"
+    depends_on:
+      db: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD","wget","-q","-O","/dev/null","http://127.0.0.1:18081/api/health?probe=readiness"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  web:
+    build: ./frontend
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:${BETA_HTTPS_PORT:-18443}:8443"
+    volumes:
+      - ./.beta-tls:/run/tls:ro
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx]
+    security_opt: [no-new-privileges:true]
+volumes:
+  data: {}

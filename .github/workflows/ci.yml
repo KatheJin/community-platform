@@ -97,11 +97,14 @@ jobs:
             cat "${RUNNER_TEMP}/community-api.log"
             exit 1
           fi
-          history=$(docker compose exec -T postgres psql -U communityplatform_mvp -d communityplatform_mvp -Atc "SELECT count(*) FROM flyway_schema_history WHERE version = '1' AND success")
+          history=$(docker compose exec -T postgres psql -U communityplatform_beta -d communityplatform_beta -Atc "SELECT count(*) FROM flyway_schema_history WHERE version = '1' AND success")
           test "$history" = 1
           cd frontend
           COMMUNITY_API_PORT=18081 npm run demo -- --verify
           npm run test:e2e
+      - name: Generate visual review contact sheet
+        if: success()
+        run: python3 ops/contact_sheet.py
       - name: Save browser screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -110,3 +113,31 @@ jobs:
           path: frontend/test-results/**/*.png
           retention-days: 14
           if-no-files-found: warn
+
+  operations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify production images, TLS, restore and PostgreSQL workload
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir .beta-tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost \
+            -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -out .beta-tls/cert.pem -keyout .beta-tls/key.pem 2>/dev/null
+          export COMMUNITY_DB_PASSWORD="$(openssl rand -hex 24)" BETA_DB_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          stack=(docker compose -p communityplatform-beta -f compose.beta.yaml)
+          trap '"${stack[@]}" down' EXIT
+          "${stack[@]}" up --build -d --wait --wait-timeout 150
+          BETA_ACCEPTANCE=1 python3 ops/verify_stack.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: beta-postgres-evidence
+          path: .beta-evidence/*.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

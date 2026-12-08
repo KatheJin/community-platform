@@ -2,6 +2,8 @@
 
 First PR #3 CI run 48104181932 passed all three jobs. The next checkpoint adds membership offers, owner transfer, notifications and private profiles. Exercise expiry, rollback, concurrent transfer, visibility revocation and redacted application outcomes.
 
+The deployment checkpoint uses a separate loopback TLS Compose project, a fresh restore database and 20,000 generated posts. Preserve runner results before making a lock-granularity decision.
+
 Base `0e741fe`. Implement and verify localized UI and security boundaries first, then membership, notifications and profiles, then measure PostgreSQL and rehearse container backup/restore. CI must run on the stacked PR to `experiment/forum-mvp`. Record observed results in the beta report.
 
 # Foundation milestones
