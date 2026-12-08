@@ -43,6 +43,16 @@ function Discover({user}:{user?:string}) {
     </> : <a href="/login">Sign in to create a community</a>}</aside></div></>
 }
 
+function Profile({handle}:{handle:string}) {
+  const memberships=useLoad<Community[]>('/api/communities')
+  return <><h1>{handle}</h1><section className="panel"><h2>Your communities</h2>
+    <Result state={memberships}>{list=>{
+      const joined=list.filter(c=>c.role!=='GUEST')
+      return joined.length?<ul className="rows">{joined.map(c=><li key={c.id}><a href={home(c.id)}>{c.name}</a><small>{c.role.toLowerCase()}</small></li>)}</ul>:
+        <p>You have not joined a community yet. <a href="/discover">Discover communities</a></p>
+    }}</Result></section></>
+}
+
 function App() {
   const route=location.pathname.replace(/\/$/,'') || '/'
   const session=useLoad<{handle:string}>('/api/auth/me')
@@ -51,7 +61,7 @@ function App() {
   let page
   if(route==='/status') page=<><h1>Service status</h1><HealthPanel/></>
   else if(route==='/login' || route==='/register') page=<Account register={route==='/register'}/>
-  else if(route==='/profile') page=<><h1>Your profile</h1><Result state={session}>{user=><section className="panel"><h2>{user.handle}</h2><a href="/discover">Browse communities</a></section>}</Result></>
+  else if(route==='/profile') page=<Result state={session}>{user=><Profile handle={user.handle}/>}</Result>
   else if(route==='/' || route==='/discover') page=<Discover user={who}/>
   else if(path[1]==='c' && /^\d+$/.test(path[2]??'')) {
     const id=path[2]

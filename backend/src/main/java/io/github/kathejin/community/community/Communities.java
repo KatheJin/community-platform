@@ -31,7 +31,9 @@ public class Communities {
     @GetMapping
     public List<Map<String,Object>> discover(Principal p) {
         return db.queryForList("""
-                select c.id,c.name,c.private as restricted from community c left join membership m
+                select c.id,c.name,c.private as restricted,
+                       case when c.owner_handle=m.handle then 'OWNER' else coalesce(m.role,'GUEST') end as role
+                from community c left join membership m
                 on m.community_id=c.id and m.handle=? where (not c.private or m.handle is not null)
                 and m.role is distinct from 'BANNED' order by c.name,c.id
                 """,handle(p));
