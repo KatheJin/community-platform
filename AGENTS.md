@@ -1,0 +1,15 @@
+# Engineering guidelines
+
+Work from the requested base in a topic branch. Inspect the worktree first and preserve existing edits. Keep each independently verifiable change in a focused commit. Use the Maven Wrapper and the frontend package scripts. Keep documentation and code comments in English, and use Chinese for the phase report.
+
+## Implementation
+
+Use Java 25 and the existing Spring Boot parent. Keep a single deployable backend and organize future business code by module. Expose small application interfaces at module boundaries. Keep HTTP types and persistence entities private to their owning adapters. Prefer explicit constructor dependencies, input validation at the boundary, database constraints for persisted invariants and transactions around a complete state change.
+
+Core identity, tenant storage and permission semantics require an accepted ADR before implementation. Record the options, tradeoffs and owner decision. Limit this foundation to infrastructure. Use only project-specific Compose resources. Keep credentials out of version control, logs and errors.
+
+## Verification
+
+Use deterministic JUnit tests for boundary contracts, disposable PostgreSQL for migration checks and frontend tests for transport and display states. Exercise success and failure. Run backend verify, frontend typecheck, tests and build before handoff. Record commands, versions, failures and environmental blockers. Keep required CI tests enabled when local prerequisites are missing. Never point tests at a developer database.
+
+Review staged files for secrets, generated artifacts, public interfaces and unintended access. Update the runbook when a default port, profile, command or environment variable changes. Open a draft PR for review and leave merging to the owner.

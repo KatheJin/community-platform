@@ -1,0 +1,18 @@
+# Local credentials and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Development tools and generated output
+.idea/
+.vscode/
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+target/
+*.log
+.DS_Store
+Thumbs.db
