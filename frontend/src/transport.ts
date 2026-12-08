@@ -3,10 +3,19 @@ export class ApiError extends Error {
   constructor(status: number, message: string) { super(message); this.status = status }
 }
 
+type Token = { token: string; header: string }
+let pendingToken: Promise<Token> | undefined
+
+function sessionToken() {
+  // Simultaneous first requests must acquire the same anonymous session cookie.
+  pendingToken ??= request<Token>('/api/auth/csrf').finally(() => { pendingToken = undefined })
+  return pendingToken
+}
+
 export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' })
   if (method !== 'GET') {
-    const csrf = await request<{ token: string; header: string }>('/api/auth/csrf')
+    const csrf = await sessionToken()
     headers.set(csrf.header, csrf.token)
   }
   let payload: BodyInit | undefined

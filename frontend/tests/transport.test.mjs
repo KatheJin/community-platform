@@ -18,3 +18,16 @@ test('permission failure becomes actionable feedback',async t=>{
   t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:403}))
   await assert.rejects(request('/api/communities/1/members'),e=>e instanceof ApiError && e.status===403)
 })
+
+test('concurrent first mutations share token acquisition and a later mutation reads the current session',async t=>{
+  let fetches=0
+  const observed=[]
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    if(url.endsWith('/csrf')) return Response.json({header:'X-CSRF-TOKEN',token:String(++fetches)})
+    observed.push(options.headers.get('X-CSRF-TOKEN'))
+    return new Response(null,{status:204})
+  })
+  await Promise.all([request('/first','POST'),request('/second','POST')])
+  await request('/after-login','POST')
+  assert.deepEqual(observed,['1','1','2'])
+})
