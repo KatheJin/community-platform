@@ -12,7 +12,9 @@ test('session authentication and scoped permissions are enforced by the API',asy
     expect((await a.post('/api/auth/register',{data:users[0]})).status()).toBe(403)
     for(const [i,client] of [a,b].entries()) {
       expect((await send(client,'/api/auth/register','POST',users[i])).status()).toBe(201)
-      expect((await send(client,'/api/auth/register','POST',users[i])).status()).toBe(409)
+      const duplicate=await send(client,'/api/auth/register','POST',users[i])
+      expect(duplicate.status()).toBe(409)
+      expect((await duplicate.json()).code).toBe('HANDLE_UNAVAILABLE')
       expect((await login(client,{...users[i],password:'incorrect credentials'})).status()).toBe(401)
       const before=(await client.storageState()).cookies.find(c=>c.name==='JSESSIONID')!
       expect((await login(client,users[i])).status()).toBe(204)

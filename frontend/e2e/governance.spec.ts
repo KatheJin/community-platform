@@ -48,6 +48,8 @@ test('a scoped report removes a comment and an independent review restores it',a
     expect((await send(reporter.request,api+'/reports','POST',{postId:post,replyId:comment,reason:'Duplicate'})).status()).toBe(409)
     expect((await send(owner.request,api+'/reports/'+reopened.id+'/decision','POST',{outcome:'DISMISS',reason:'No action'})).ok()).toBeTruthy()
     expect((await send(author.request,api+'/reports/'+reopened.id+'/appeal','POST',{reason:'No adverse decision'})).status()).toBe(409)
+    const notices=await (await author.request.get('/api/notifications')).json()
+    expect(notices.map((n:{kind:string})=>n.kind)).toEqual(expect.arrayContaining(['REPORT_DECIDED','APPEAL_REVIEWED']))
     const finalCase=await (await send(reporter.request,api+'/reports','POST',{postId:post,replyId:comment,reason:'Further evidence'})).json()
     const finalPath=api+'/reports/'+finalCase.id
     expect((await send(owner.request,finalPath+'/decision','POST',{outcome:'HIDE',reason:'Hidden'})).ok()).toBeTruthy()

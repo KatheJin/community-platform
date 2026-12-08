@@ -1,3 +1,4 @@
+import { AdmissionPanel } from './AdmissionPanel'
 import { confirmAction } from './Confirmation'
 import { t, term, dateTime, errorText } from './locale'
 import { useState } from 'react'
@@ -25,7 +26,7 @@ function Members({id,owner,rev,changed}:{id:string;owner:boolean;rev:number;chan
       await request(base+'/members/'+m.handle,'PUT',{role:value(d,'role')});changed()
     }}><label>{t('Role for {name}',{name:m.handle})}<select name="role" defaultValue={m.role}>{(owner?['MEMBER','MODERATOR','ADMINISTRATOR','BANNED']:['MEMBER','BANNED']).map(r=><option key={r} value={r}>{term(r)}</option>)}</select></label></Action>
     <Action label={t('Remove {name}',{name:m.handle})} run={async()=>{if(await confirmAction("Remove this member?")){await request(base+'/members/'+m.handle,'DELETE');changed()}}}/></div>}</li>)}</ul>}</Result></section>
-    {owner && <Roles id={id} rev={rev} changed={changed}/>}<Audit id={id} rev={rev}/></>
+    <AdmissionPanel id={id} owner={owner} rev={rev} changed={changed}/>{owner && <Roles id={id} rev={rev} changed={changed}/>}<Audit id={id} rev={rev}/></>
 }
 
 function Roles({id,rev,changed}:{id:string;rev:number;changed:()=>void}) {

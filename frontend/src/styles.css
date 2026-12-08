@@ -49,3 +49,5 @@ button:not(.ant-btn){padding:.5rem .9rem;border-radius:7px;border:1px solid #829
 dialog{max-width:min(25rem,92vw);padding:1.5rem}dialog::backdrop{background:#102c2480}dialog .controls{justify-content:end;margin-bottom:0}
 footer{padding:1.5rem 0;border-top:1px solid var(--line);font-size:.9rem}
 @media(max-width:720px){.columns{grid-template-columns:minmax(0,1fr)}.columns aside{position:static}.bar{align-items:flex-start}.bar,header nav{gap:.65rem}main,.bar,footer{width:calc(100% - 1.5rem)}.filters>*{max-width:100%}.masthead::after{opacity:.35}}
+
+.profile-heading{display:flex;align-items:center;gap:1rem}

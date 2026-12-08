@@ -22,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 })
 @ActiveProfiles("postgres")
 class CommunityIntegrityIT {
+    @Autowired io.github.kathejin.community.membership.Lifecycle lifecycle;
     @Autowired Communities communities;
     @Autowired Members members;
     @Autowired JdbcTemplate db;
@@ -81,5 +82,42 @@ class CommunityIntegrityIT {
         }
         assertThat(db.queryForObject("select count(*) from membership where community_id=? and handle=?",
                 Integer.class,id,member.getName())).isEqualTo(1);
+    }
+    @Test
+    void transferRollsBackAndCompetingTransfersHaveOneWinner() throws Exception {
+        var owner=account(); var one=account(); var two=account();
+        long id=communities.create(new Communities.Named("Transfer",false),owner).get("id");
+        members.join(id,one); members.join(id,two);
+        var first=new io.github.kathejin.community.membership.Lifecycle.Target(one.getName());
+        tx.executeWithoutResult(status->{ lifecycle.transfer(id,first,owner); status.setRollbackOnly(); });
+        assertThat(db.queryForObject("select owner_handle from community where id=?",String.class,id)).isEqualTo(owner.getName());
+        assertThat(db.queryForObject("select count(*) from audit_event where community_id=? and action='TRANSFER_OWNER'",Integer.class,id)).isZero();
+        var barrier=new CyclicBarrier(2);
+        try (var pool=Executors.newFixedThreadPool(2)) {
+            var results=new java.util.ArrayList<Future<Integer>>();
+            for (var target:java.util.List.of(one,two)) {
+                results.add(pool.submit(()->{
+                    barrier.await(10,TimeUnit.SECONDS);
+                    try { lifecycle.transfer(id,new io.github.kathejin.community.membership.Lifecycle.Target(target.getName()),owner); return 200; }
+                    catch (ResponseStatusException ex) { return ex.getStatusCode().value(); }
+                }));
+            }
+            assertThat(java.util.List.of(results.getFirst().get(15,TimeUnit.SECONDS),results.getLast().get(15,TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(200,403);
+        }
+        assertThat(db.queryForObject("select count(*) from audit_event where community_id=? and action='TRANSFER_OWNER'",Integer.class,id)).isOne();
+        members.leave(id,owner);
+    }
+
+    @Test
+    void expiredInvitationDisappearsFromBothInboxesAndCannotBeAccepted() {
+        var owner=account(); var guest=account();
+        long id=communities.create(new Communities.Named("Private",true),owner).get("id");
+        lifecycle.invite(id,new io.github.kathejin.community.membership.Lifecycle.Target(guest.getName()),owner);
+        long intent=(long)lifecycle.inbox(guest).getFirst().get("id");
+        db.update("update membership_intent set expires_at=now()-interval '1 second' where id=?",intent);
+        assertThat(lifecycle.inbox(guest)).isEmpty();
+        assertThat(db.queryForList("select * from visible_notifications(?)",guest.getName())).isEmpty();
+        assertThatThrownBy(()->lifecycle.resolve(id,intent,"accept",guest)).isInstanceOf(ResponseStatusException.class);
     }
 }

@@ -47,7 +47,7 @@ export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
   return <Result state={c}>{community=><><CommunityNav id={id} c={community}/><Result state={detail}>{thread=>{
     const update=()=>reload(v=>v+1)
     return <><a href={home(id)+'/boards/'+thread.board_id}>{thread.board_name}</a><h1>{thread.title}</h1>
-      <p>{thread.author} · {dateTime(thread.created_at)}{thread.pinned?' · '+t("Pinned"):''}{thread.locked?' · '+t("Locked"):''}</p>
+      <p>{user ? <a href={'/u/'+thread.author}>{thread.author}</a> : thread.author} · {dateTime(thread.created_at)}{thread.pinned?' · '+t("Pinned"):''}{thread.locked?' · '+t("Locked"):''}</p>
       <article className="prose">{thread.body}</article>
       {thread.writable && !thread.locked && thread.author===user && <div className="controls"><button onClick={()=>setEdit(!edit)}>{t("Edit post")}</button>
         <Action label={t("Delete post")} run={async()=>{if(await confirmAction("Delete this post?")) {await request(path+'?version='+thread.version,'DELETE');location.assign(home(id))}}}/></div>}
