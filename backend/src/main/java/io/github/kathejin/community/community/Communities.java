@@ -105,6 +105,7 @@ public class Communities {
         var c=scope.community(id,p,true);
         manageable(id,target,p,c);
         require(c.owner() || Set.of("MEMBER","BANNED").contains(input.role()));
+        db.update("delete from moderator_duty where community_id=? and handle=?",id,target);
         db.update("update membership set role=? where community_id=? and handle=?",input.role(),id,target);
         db.update("delete from role_assignment where community_id=? and handle=?",id,target);
         scope.audit(id,p,"MEMBERSHIP_"+input.role(),target);
@@ -143,6 +144,33 @@ public class Communities {
             from community_role r left join role_assignment x on (x.community_id,x.role_id)=(r.community_id,r.id)
             where r.community_id=? group by r.id order by r.id
             """,id);
+    }
+
+    @GetMapping("/{id}/duties")
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public List<Map<String,Object>> duties(@PathVariable long id,Principal p) {
+        require(scope.community(id,p,false).owner());
+        return db.queryForList("select board_id,handle from moderator_duty where community_id=? order by board_id,handle",id);
+    }
+
+    @PutMapping("/{id}/boards/{board}/moderators/{target}")
+    public void delegate(@PathVariable long id,@PathVariable long board,@PathVariable String target,Principal p) {
+        require(scope.community(id,p,true).owner());
+        scope.board(id,board,p);
+        int count=db.update("""
+            insert into moderator_duty(community_id,board_id,handle)
+            select community_id,?,handle from membership where community_id=? and handle=? and role='MODERATOR'
+            on conflict do nothing
+            """,board,id,target);
+        conflict(count!=1);
+        scope.audit(id,p,"DELEGATE_BOARD",board+"/"+target);
+    }
+
+    @DeleteMapping("/{id}/boards/{board}/moderators/{target}")
+    public void endDuty(@PathVariable long id,@PathVariable long board,@PathVariable String target,Principal p) {
+        require(scope.community(id,p,true).owner());
+        if(db.update("delete from moderator_duty where community_id=? and board_id=? and handle=?",id,board,target)==0) throw missing();
+        scope.audit(id,p,"END_BOARD_DUTY",board+"/"+target);
     }
 
     @PostMapping("/{id}/roles")
