@@ -9,12 +9,13 @@ import numpy as np
 import onnxruntime as ort
 from tokenizers import Tokenizer
 
-LOCK=json.loads(Path(__file__).with_name("model.lock.json").read_text())
+from assets import LOCK, verify
 WINDOW=192
 OVERLAP=32
 
 class Encoder:
     def __init__(self, directory):
+        verify(directory)
         self.tokenizer=Tokenizer.from_file(str(directory/"tokenizer.json"))
         self.tokenizer.no_padding()
         self.tokenizer.no_truncation()

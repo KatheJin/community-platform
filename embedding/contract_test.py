@@ -2,6 +2,18 @@ import sys
 from pathlib import Path
 import numpy as np
 from runtime import Encoder
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as temp:
+    incorrect=Path(temp)
+    (incorrect/'model.onnx').write_bytes(b'wrong revision')
+    (incorrect/'tokenizer.json').write_bytes(b'{}')
+    try:
+        Encoder(incorrect)
+    except ValueError as error:
+        assert 'checksum mismatch' in str(error)
+    else:
+        raise AssertionError('Mismatched model was accepted')
 
 encoder=Encoder(Path(sys.argv[1]))
 q=np.array(encoder.encode("query","How can I fix a punctured bicycle tyre?"))

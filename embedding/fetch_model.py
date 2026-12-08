@@ -1,11 +1,9 @@
 """Provision only pinned data files. The serving process never downloads artifacts."""
-import hashlib
-import json
 from pathlib import Path
 import subprocess
 import sys
 
-LOCK = json.loads(Path(__file__).with_name("model.lock.json").read_text())
+from assets import LOCK, checksum
 
 def provision(directory):
     directory.mkdir(parents=True, exist_ok=True)
@@ -19,10 +17,6 @@ def provision(directory):
                 raise ValueError("Model artifact checksum mismatch")
             partial.replace(dest)
         print(dest.name, checksum(dest))
-
-def checksum(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream,"sha256").hexdigest()
 
 if __name__ == "__main__":
     provision(Path(sys.argv[1]))
