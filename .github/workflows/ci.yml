@@ -1,8 +1,8 @@
-name: Forum MVP CI
+name: Forum Beta CI
 
 on:
   pull_request:
-    branches: [main, chore/project-foundation]
+    branches: [main, chore/project-foundation, experiment/forum-mvp]
   push:
     branches: [main]
 
@@ -86,6 +86,8 @@ jobs:
         shell: bash
         run: |
           export COMMUNITY_DB_PASSWORD="$(openssl rand -hex 24)"
+          # All isolated fixture accounts share the runner proxy address.
+          export COMMUNITY_AUTH_REGISTRATIONSPERMINUTE=120 COMMUNITY_AUTH_LOGINSPERMINUTE=120
           export SPRING_PROFILES_ACTIVE=postgres
           docker compose up -d --wait --wait-timeout 90 postgres
           java -jar api-build/*.jar > "${RUNNER_TEMP}/community-api.log" 2>&1 &
@@ -100,3 +102,11 @@ jobs:
           cd frontend
           COMMUNITY_API_PORT=18081 npm run demo -- --verify
           npm run test:e2e
+      - name: Save browser screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: beta-browser
+          path: frontend/test-results/**/*.png
+          retention-days: 14
+          if-no-files-found: warn

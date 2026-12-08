@@ -18,12 +18,10 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
   const response = await fetch(path, { method, headers, body: payload, credentials: 'same-origin',
     cache: 'no-store', signal: AbortSignal.timeout(12000) })
   if (!response.ok) {
-    const messages: Record<number,string> = {
-      400: 'Check the values in the form.', 401: 'Sign in or check your credentials.',
-      403: 'You do not have permission for this action.', 404: 'This resource is unavailable.',
-      409: 'The requested change conflicts with the current state. Refresh and try again.',
-    }
-    throw new ApiError(response.status, messages[response.status] ?? `Request failed (HTTP ${response.status}).`)
+    const fallback: Record<number,string> = {400:'INVALID_REQUEST',401:'UNAUTHENTICATED',
+      403:'FORBIDDEN',404:'NOT_FOUND',409:'CONFLICT',429:'AUTH_THROTTLED'}
+    const problem = await response.json().catch(() => null)
+    throw new ApiError(response.status, typeof problem?.code === 'string' ? problem.code : fallback[response.status] ?? 'REQUEST_FAILED')
   }
   const text = await response.text()
   return text ? JSON.parse(text) as T : undefined as T

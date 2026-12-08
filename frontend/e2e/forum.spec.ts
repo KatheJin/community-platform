@@ -38,7 +38,7 @@ test('two people participate and an administrator moderates the discussion',asyn
     await page.goto(community+'/manage')
     await page.getByLabel('Role for '+member.handle).selectOption('ADMINISTRATOR')
     await page.getByRole('button',{name:'Update '+member.handle}).click()
-    await expect(page.getByText('MEMBERSHIP_ADMINISTRATOR',{exact:false})).toBeVisible()
+    await expect(page.getByText('Role changed to Administrator',{exact:false})).toBeVisible()
     await other.reload()
     await other.getByLabel('Lock post').check()
     await other.getByLabel('Pin post').check()

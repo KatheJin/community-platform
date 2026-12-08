@@ -1,3 +1,5 @@
+import { confirmAction } from './Confirmation'
+import { t, term, dateTime } from './locale'
 import { useState } from 'react'
 import { Action, Field, Result, CommunityNav, api, home, useLoad, value } from './shared'
 import type { Board, Community, Detail, Thread } from './shared'
@@ -14,25 +16,25 @@ export function CommunityPage({id,boardId,user}:{id:string;boardId?:string;user?
   return <Result state={c}>{community=><><CommunityNav id={id} c={community}/>
     <Result state={boards}>{list=>{
       const board=list.find(b=>String(b.id)===boardId)
-      if (boardId && !board) return <p role="alert">Board unavailable.</p>
-      return <><h1>{board?.name??community.name}</h1><p>{community.restricted?'Private community':'Public community'} · {community.role.toLowerCase()}</p>
-      <div className="columns"><section><h2>Discussions</h2>
-        <form className="filters" method="get"><label>Search posts<input name="q" defaultValue={query.get('q')??''} maxLength={160}/></label>
-          <label>Order<select name="sort" defaultValue={query.get('sort')??'newest'}><option value="newest">Newest</option><option value="oldest">Oldest</option></select></label>
-          <label>Filter<select name="filter" defaultValue={query.get('filter')??'all'}><option value="all">All threads</option><option value="pinned">Pinned</option><option value="locked">Locked</option></select></label><button>Apply filters</button></form>
-        <Result state={threads}>{rows=><>{rows.length?<ul className="rows">{rows.map(t=><li key={t.id}><a href={home(id)+'/posts/'+t.id}>{t.title}</a>
-          <small>{t.pinned?'Pinned · ':''}{t.locked?'Locked · ':''}{t.board_name} · {t.author}</small></li>)}</ul>:<p className="empty">No matching discussions.</p>}
-          <nav className="subnav">{page>0 && <a href={pageUrl(page-1)}>Previous page</a>}{rows.length===20 && <a href={pageUrl(page+1)}>Next page</a>}</nav></>}</Result>
-        {board?.writable && <section className="panel"><h2>New discussion</h2><Action label="Publish post" run={async d=>{
-          const t=await request<{id:number}>(api(id)+'/boards/'+board.id+'/posts','POST',{title:value(d,'title'),body:value(d,'body')})
-          location.assign(home(id)+'/posts/'+t.id)
-        }}><Field label="Post title" name="title" maxLength={160}/><Field label="Post body" name="body" type="textarea" maxLength={16000}/></Action></section>}
-      </section><aside className="panel"><h2>Boards</h2>{list.length?<ul>{list.map(b=><li key={b.id}><a href={home(id)+'/boards/'+b.id}>{b.name}</a>{b.private?' · Private':''}</li>)}</ul>:<p>No visible boards.</p>}
-        {['OWNER','ADMINISTRATOR'].includes(community.role) && <Action label="Create board" run={async d=>{
+      if (boardId && !board) return <p role="alert">{t("Board unavailable.")}</p>
+      return <><h1>{board?.name??community.name}</h1><p>{community.restricted?t("Private community"):t("Public community")} · {term(community.role)}</p>
+      <div className="columns"><section><h2>{t("Discussions")}</h2>
+        <form className="filters" method="get"><label>{t("Search posts")}<input name="q" defaultValue={query.get('q')??''} maxLength={160}/></label>
+          <label>{t("Order")}<select name="sort" defaultValue={query.get('sort')??'newest'}><option value="newest">{t("Newest")}</option><option value="oldest">{t("Oldest")}</option></select></label>
+          <label>{t("Filter")}<select name="filter" defaultValue={query.get('filter')??'all'}><option value="all">{t("All threads")}</option><option value="pinned">{t("Pinned")}</option><option value="locked">{t("Locked")}</option></select></label><button>{t("Apply filters")}</button></form>
+        <Result state={threads}>{rows=><>{rows.length?<ul className="rows">{rows.map(thread=><li key={thread.id}><a href={home(id)+'/posts/'+thread.id}>{thread.title}</a>
+          <small>{thread.pinned?t("Pinned")+' · ':''}{thread.locked?t("Locked")+' · ':''}{thread.board_name} · {thread.author}</small></li>)}</ul>:<p className="empty">{t("No matching discussions.")}</p>}
+          <nav className="subnav">{page>0 && <a href={pageUrl(page-1)}>{t("Previous page")}</a>}{rows.length===20 && <a href={pageUrl(page+1)}>{t("Next page")}</a>}</nav></>}</Result>
+        {board?.writable && <section className="panel"><h2>{t("New discussion")}</h2><Action label={t("Publish post")} run={async d=>{
+          const thread=await request<{id:number}>(api(id)+'/boards/'+board.id+'/posts','POST',{title:value(d,'title'),body:value(d,'body')})
+          location.assign(home(id)+'/posts/'+thread.id)
+        }}><Field label={t("Post title")} name="title" maxLength={160}/><Field label={t("Post body")} name="body" type="textarea" maxLength={16000}/></Action></section>}
+      </section><aside className="panel"><h2>{t("Boards")}</h2>{list.length?<ul>{list.map(b=><li key={b.id}><a href={home(id)+'/boards/'+b.id}>{b.name}</a>{b.private?' · '+t("Private"):''}</li>)}</ul>:<p>{t("No visible boards.")}</p>}
+        {['OWNER','ADMINISTRATOR'].includes(community.role) && <Action label={t("Create board")} run={async d=>{
           await request(api(id)+'/boards','POST',{name:value(d,'name'),restricted:d.has('restricted')});reload(rev+1)
-        }}><Field label="Board name" name="name" maxLength={80}/><label><input type="checkbox" name="restricted"/>Private board</label></Action>}
-        {community.role==='GUEST' && (user?<Action label="Join community" run={async()=>{await request(api(id)+'/join','POST');reload(rev+1)}}/>:<a href="/login">Sign in to join</a>)}
-        {!['OWNER','GUEST'].includes(community.role) && <Action label="Leave community" run={async()=>{await request(api(id)+'/leave','POST');location.assign('/')}}/>}
+        }}><Field label={t("Board name")} name="name" maxLength={80}/><label><input type="checkbox" name="restricted"/>{t("Private board")}</label></Action>}
+        {community.role==='GUEST' && (user?<Action label={t("Join community")} run={async()=>{await request(api(id)+'/join','POST');reload(rev+1)}}/>:<a href="/login">{t("Sign in to join")}</a>)}
+        {!['OWNER','GUEST'].includes(community.role) && <Action label={t("Leave community")} run={async()=>{await request(api(id)+'/leave','POST');location.assign('/')}}/>}
       </aside></div></>
     }}</Result></>}</Result>
 }
@@ -42,31 +44,31 @@ export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
   const [edit,setEdit]=useState(false), [report,setReport]=useState<number|null|undefined>(undefined)
   const path=api(id)+'/posts/'+post
   const detail=useLoad<Detail>(path,rev), c=useLoad<Community>(api(id),rev)
-  return <Result state={c}>{community=><><CommunityNav id={id} c={community}/><Result state={detail}>{t=>{
+  return <Result state={c}>{community=><><CommunityNav id={id} c={community}/><Result state={detail}>{thread=>{
     const update=()=>reload(v=>v+1)
-    return <><a href={home(id)+'/boards/'+t.board_id}>{t.board_name}</a><h1>{t.title}</h1>
-      <p>{t.author} · {new Date(t.created_at).toLocaleString()}{t.pinned?' · Pinned':''}{t.locked?' · Locked':''}</p>
-      <article className="prose">{t.body}</article>
-      {t.writable && !t.locked && t.author===user && <div className="controls"><button onClick={()=>setEdit(!edit)}>Edit post</button>
-        <Action label="Delete post" run={async()=>{if(window.confirm('Delete this post?')) {await request(path+'?version='+t.version,'DELETE');location.assign(home(id))}}}/></div>}
-      {edit && <Action label="Save post" run={async d=>{await request(path,'PUT',{title:value(d,'title'),body:value(d,'body'),version:t.version});setEdit(false);update()}}>
-        <Field label="Post title" name="title" initial={t.title} maxLength={160}/><Field label="Post body" name="body" type="textarea" initial={t.body} maxLength={16000}/></Action>}
-      {t.moderatable && <Action label="Save moderation settings" run={async d=>{
-        await request(path+'/flags','PUT',{locked:d.has('locked'),pinned:d.has('pinned'),version:t.version});update()
-      }}><div className="controls"><label><input type="checkbox" name="pinned" defaultChecked={t.pinned}/>Pin post</label>
-        <label><input type="checkbox" name="locked" defaultChecked={t.locked}/>Lock post</label></div></Action>}
-      <h2>Comments</h2>{!t.replies.length && <p className="empty">No comments yet.</p>}
-      <ol className="rows comments">{t.replies.map(r=><li key={r.id} id={'reply-'+r.id}>
-        <strong>{r.author}</strong>{r.parent_id && <small>Reply to comment #{r.parent_id}</small>}<p className="prose">{r.body}</p>
-        <div className="controls">{t.writable && !t.locked && <button onClick={()=>setParent(r.id)}>Reply to #{r.id}</button>}
-        {community.role!=='GUEST' && r.author!==user && <button onClick={()=>setReport(r.id)}>Report comment #{r.id}</button>}</div></li>)}</ol>
-      {t.writable && !t.locked && <Action label="Publish comment" run={async d=>{
+    return <><a href={home(id)+'/boards/'+thread.board_id}>{thread.board_name}</a><h1>{thread.title}</h1>
+      <p>{thread.author} · {dateTime(thread.created_at)}{thread.pinned?' · '+t("Pinned"):''}{thread.locked?' · '+t("Locked"):''}</p>
+      <article className="prose">{thread.body}</article>
+      {thread.writable && !thread.locked && thread.author===user && <div className="controls"><button onClick={()=>setEdit(!edit)}>{t("Edit post")}</button>
+        <Action label={t("Delete post")} run={async()=>{if(await confirmAction("Delete this post?")) {await request(path+'?version='+thread.version,'DELETE');location.assign(home(id))}}}/></div>}
+      {edit && <Action label={t("Save post")} run={async d=>{await request(path,'PUT',{title:value(d,'title'),body:value(d,'body'),version:thread.version});setEdit(false);update()}}>
+        <Field label={t("Post title")} name="title" initial={thread.title} maxLength={160}/><Field label={t("Post body")} name="body" type="textarea" initial={thread.body} maxLength={16000}/></Action>}
+      {thread.moderatable && <Action label={t("Save moderation settings")} run={async d=>{
+        await request(path+'/flags','PUT',{locked:d.has('locked'),pinned:d.has('pinned'),version:thread.version});update()
+      }}><div className="controls"><label><input type="checkbox" name="pinned" defaultChecked={thread.pinned}/>{t("Pin post")}</label>
+        <label><input type="checkbox" name="locked" defaultChecked={thread.locked}/>{t("Lock post")}</label></div></Action>}
+      <h2>{t("Comments")}</h2>{!thread.replies.length && <p className="empty">{t("No comments yet.")}</p>}
+      <ol className="rows comments">{thread.replies.map(r=><li key={r.id} id={'reply-'+r.id}>
+        <strong>{r.author}</strong>{r.parent_id && <small>{t('Reply to comment #{n}',{n:r.parent_id})}</small>}<p className="prose">{r.body}</p>
+        <div className="controls">{thread.writable && !thread.locked && <button onClick={()=>setParent(r.id)}>{t('Reply to #{n}',{n:r.id})}</button>}
+        {community.role!=='GUEST' && r.author!==user && <button onClick={()=>setReport(r.id)}>{t('Report comment #{n}',{n:r.id})}</button>}</div></li>)}</ol>
+      {thread.writable && !thread.locked && <Action label={t("Publish comment")} run={async d=>{
         await request(path+'/replies','POST',{body:value(d,'body'),parentId:parent});setParent(null);update()
-      }}>{parent!==null && <button type="button" onClick={()=>setParent(null)}>Cancel reply to #{parent}</button>}
-        <Field label="Comment" name="body" type="textarea" maxLength={4000}/></Action>}
-      {community.role!=='GUEST' && t.author!==user && <button onClick={()=>setReport(null)}>Report post</button>}
-      {report!==undefined && <Action label="Submit report" run={async d=>{
-        await request(api(id)+'/reports','POST',{postId:t.id,replyId:report,reason:value(d,'reason')});location.assign(home(id)+'/cases')
-      }}><Field label="Reason for report" name="reason" maxLength={500}/></Action>}</>
+      }}>{parent!==null && <button type="button" onClick={()=>setParent(null)}>{t('Cancel reply to #{n}',{n:parent})}</button>}
+        <Field label={t("Comment")} name="body" type="textarea" maxLength={4000}/></Action>}
+      {community.role!=='GUEST' && thread.author!==user && <button onClick={()=>setReport(null)}>{t("Report post")}</button>}
+      {report!==undefined && <Action label={t("Submit report")} run={async d=>{
+        await request(api(id)+'/reports','POST',{postId:thread.id,replyId:report,reason:value(d,'reason')});location.assign(home(id)+'/cases')
+      }}><Field label={t("Reason for report")} name="reason" maxLength={500}/></Action>}</>
   }}</Result></>}</Result>
 }

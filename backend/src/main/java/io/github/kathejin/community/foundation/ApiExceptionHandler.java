@@ -21,14 +21,26 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         String detail = status.value() == 400 ? "Check the request parameters and body."
                 : "The request could not be completed.";
-        return super.handleExceptionInternal(ex, ProblemDetail.forStatusAndDetail(status, detail),
+        var problem = ProblemDetail.forStatusAndDetail(status, detail);
+        String code = switch (status.value()) {
+            case 400 -> "INVALID_REQUEST";
+            case 401 -> "UNAUTHENTICATED";
+            case 403 -> "FORBIDDEN";
+            case 404 -> "NOT_FOUND";
+            case 409 -> ex instanceof org.springframework.web.server.ResponseStatusException e
+                    && "HANDLE_UNAVAILABLE".equals(e.getReason()) ? "HANDLE_UNAVAILABLE" : "CONFLICT";
+            default -> "REQUEST_FAILED";
+        };
+        problem.setProperty("code", code);
+        return super.handleExceptionInternal(ex, problem,
                 headers, status, request);
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> unexpected(Exception ex) {
         LOG.error("Unhandled request failure ({})", ex.getClass().getName());
-        return ResponseEntity.internalServerError().body(ProblemDetail.forStatusAndDetail(
-                HttpStatus.INTERNAL_SERVER_ERROR, "An internal error occurred."));
+        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "An internal error occurred.");
+        problem.setProperty("code", "REQUEST_FAILED");
+        return ResponseEntity.internalServerError().body(problem);
     }
 }

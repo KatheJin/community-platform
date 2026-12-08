@@ -40,7 +40,7 @@ class Accounts {
             db.update("insert into account(handle,password_hash) values (?,?)",
                     input.handle(), encoder.encode(input.password()));
         } catch (DuplicateKeyException ex) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT);
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"HANDLE_UNAVAILABLE");
         }
     }
 

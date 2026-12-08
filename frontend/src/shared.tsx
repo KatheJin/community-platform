@@ -1,3 +1,4 @@
+import { t, errorText } from './locale'
 import { useState, useEffect, type FormEvent, type ReactNode } from 'react'
 import { Button } from 'antd'
 import { ApiError, request } from './transport'
@@ -21,26 +22,26 @@ export function useLoad<T>(path: string, refresh = 0) {
 }
 
 export function Result<T>({state,children}:{state:{data?:T;error?:Error};children:(value:T)=>ReactNode}) {
-  if (state.error) return <p role="alert">{state.error.message} <a href={location.href}>Reload</a></p>
-  if (state.data === undefined) return <p aria-live="polite">Loading…</p>
+  if (state.error) return <p role="alert">{errorText(state.error)} <a href={location.href}>{t("Reload")}</a></p>
+  if (state.data === undefined) return <p aria-live="polite">{t("Loading…")}</p>
   return <>{children(state.data)}</>
 }
 
 export function Action({label,run,children}:{label:string;run:(data:FormData)=>Promise<void>;children?:ReactNode}) {
   const [pending,setPending] = useState(false)
-  const [error,setError] = useState('')
+  const [error,setError] = useState<Error | null>(null)
   async function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (pending) return
     const form=e.currentTarget
-    setPending(true); setError('')
+    setPending(true); setError(null)
     try { await run(new FormData(form)); form.reset() }
-    catch (err) { setError(err instanceof Error ? err.message : 'Request failed.') }
+    catch (err) { setError(err instanceof Error ? err : new Error()) }
     finally { setPending(false) }
   }
   return <form onSubmit={submit} className="action">{children}
     <Button htmlType="submit" loading={pending}>{label}</Button>
-    {error && <span role="alert">{error}</span>}</form>
+    {error && <span role="alert">{errorText(error)}</span>}</form>
 }
 
 export function Field({label,name,type='text',maxLength,initial}:{label:string;name:string;type?:string;maxLength?:number;initial?:string}) {
@@ -53,9 +54,9 @@ export function signedOut(error?:Error) { return error instanceof ApiError && er
 export const api=(id:string)=>`/api/communities/${id}`
 export const home=(id:string|number)=>`/c/${id}`
 export function CommunityNav({id,c}:{id:string;c:Community}) {
-  return <nav className="subnav" aria-label="Community">
+  return <nav className="subnav" aria-label={t("Community")}>
     <a href={home(id)}>{c.name}</a>
-    {c.role!=='GUEST' && <a href={home(id)+'/cases'}>Reports and appeals</a>}
-    {['OWNER','ADMINISTRATOR'].includes(c.role) && <a href={home(id)+'/manage'}>Manage community</a>}
+    {c.role!=='GUEST' && <a href={home(id)+'/cases'}>{t("Reports and appeals")}</a>}
+    {['OWNER','ADMINISTRATOR'].includes(c.role) && <a href={home(id)+'/manage'}>{t("Manage community")}</a>}
   </nav>
 }

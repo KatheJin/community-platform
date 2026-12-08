@@ -1,10 +1,12 @@
+import { t, term, errorText } from './locale'
 import { useEffect, useState } from 'react'
 import { Button } from 'antd'
 import { readHealth } from './api'
 
 export function HealthPanel() {
   const [attempt, setAttempt] = useState(0)
-  const [message, setMessage] = useState('Checking service…')
+  const [status,setStatus] = useState<string>('')
+  const [error,setError] = useState<Error | null>(null)
   const [loading, setLoading] = useState(true)
   useEffect(() => {
     const controller = new AbortController()
@@ -12,11 +14,11 @@ export function HealthPanel() {
       try {
         const health = await readHealth(controller.signal)
         if (!controller.signal.aborted) {
-          setMessage(health.status === 'UP' ? 'Operational' : `Service status: ${health.status}`)
+          setStatus(health.status)
         }
       } catch (error) {
         if (!controller.signal.aborted) {
-          setMessage(error instanceof Error ? error.message : 'Unable to check service.')
+          setError(error instanceof Error ? error : new Error())
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -28,13 +30,13 @@ export function HealthPanel() {
 
   function refresh() {
     setLoading(true)
-    setMessage('Checking service…')
+    setError(null)
     setAttempt(previous => previous + 1)
   }
 
   return <section className="panel" aria-labelledby="api-heading">
-    <h2 id="api-heading">Community API</h2>
-    <p className="status-line" role="status">{message}</p>
-    <Button type="primary" loading={loading} onClick={refresh}>Check again</Button>
+    <h2 id="api-heading">{t("Community API")}</h2>
+    <p className="status-line" role="status">{loading ? t('Checking service…') : error ? errorText(error) : status === 'UP' ? t('Operational') : t('Service status: {name}',{name:term(status)})}</p>
+    <Button type="primary" loading={loading} onClick={refresh}>{t("Check again")}</Button>
   </section>
 }

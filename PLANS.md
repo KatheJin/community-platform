@@ -1,3 +1,7 @@
+## Product beta
+
+Base `0e741fe`. Implement and verify localized UI and security boundaries first, then membership, notifications and profiles, then measure PostgreSQL and rehearse container backup/restore. CI must run on the stacked PR to `experiment/forum-mvp`. Record observed results in the beta report.
+
 # Foundation milestones
 
 The baseline is main at e940e2f. Delivery branch: chore/project-foundation. Check the phase report for observed results.

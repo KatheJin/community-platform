@@ -1,4 +1,8 @@
-import { StrictMode, useState } from 'react'
+import { t, term, currentLocale, selectLocale, subscribe } from './locale'
+import enUS from 'antd/locale/en_US'
+import zhCN from 'antd/locale/zh_CN'
+import jaJP from 'antd/locale/ja_JP'
+import { StrictMode, useState, useSyncExternalStore, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ConfigProvider } from 'antd'
 import { HealthPanel } from './HealthPanel'
@@ -7,11 +11,12 @@ import { CommunityPage, PostPage } from './DiscussionPages'
 import { ManagePage } from './ManagePage'
 import { CasesPage } from './CasesPage'
 import { request } from './transport'
+import { Confirmation } from './Confirmation'
 import './styles.css'
 
 function Account({register}:{register:boolean}) {
-  return <><h1>{register?'Create an account':'Sign in'}</h1>
-    <section className="panel"><Action label={register?'Register':'Sign in'} run={async d=>{
+  return <><h1>{register?t("Create an account"):t("Sign in")}</h1>
+    <section className="panel"><Action label={register?t("Register"):t("Sign in")} run={async d=>{
       const handle=value(d,'handle'), password=value(d,'password')
       if (register) {
         await request('/api/auth/register','POST',{handle,password}); location.assign('/login?registered=1')
@@ -19,47 +24,52 @@ function Account({register}:{register:boolean}) {
         await request('/api/auth/login','POST',new URLSearchParams({username:handle,password})); location.assign('/')
       }
     }}>
-      {location.search==='?registered=1' && <p>Account created. Sign in to continue.</p>}
-      <label>Handle<input name="handle" required pattern="[a-z][a-z0-9_]{2,31}" maxLength={32} autoComplete="username"/></label>
-      {register && <small>Use 3–32 lowercase letters, digits or underscores. Start with a letter.</small>}
-      <label>Password<input name="password" type="password" required minLength={register?12:1} maxLength={128} autoComplete={register?'new-password':'current-password'}/></label>
-      {register && <small>Use at least 12 characters.</small>}
-    </Action><a href={register?'/login':'/register'}>{register?'Already registered? Sign in':'Create an account'}</a></section></>
+      {location.search==='?registered=1' && <p>{t("Account created. Sign in to continue.")}</p>}
+      <label>{t("Handle")}<input name="handle" required pattern="[a-z][a-z0-9_]{2,31}" maxLength={32} autoComplete="username"/></label>
+      {register && <small>{t("Use 3–32 lowercase letters, digits or underscores. Start with a letter.")}</small>}
+      <label>{t("Password")}<input name="password" type="password" required minLength={register?12:1} maxLength={128} autoComplete={register?'new-password':'current-password'}/></label>
+      {register && <small>{t("Use at least 12 characters.")}</small>}
+    </Action><a href={register?'/login':'/register'}>{register?t("Already registered? Sign in"):t("Create an account")}</a></section></>
 }
 
 function Discover({user}:{user?:string}) {
   const communities=useLoad<Community[]>('/api/communities')
+  const [search,setSearch]=useState('')
   const [expanded,setExpanded]=useState(false)
-  return <><h1>Communities</h1><div className="columns"><section>
-    <Result state={communities}>{items=>items.length ? <ul className="rows">{items.map(c=><li key={c.id}>
-      <a href={home(c.id)}>{c.name}</a><small>{c.restricted?'Private':'Public'}</small></li>)}</ul> :
-      <p className="empty">No communities are visible yet.</p>}</Result></section>
-    <aside className="panel"><h2>Start a community</h2>{user ? <>
-      {!expanded && <button onClick={()=>setExpanded(true)}>New community</button>}
-      {expanded && <Action label="Create community" run={async d=>{
+  return <><div className="masthead"><h1>{location.pathname==='/'?t("Communities"):t("Community directory")}</h1><label>{t("Search communities")}<input type="search" value={search} onChange={e=>setSearch(e.target.value)} /></label></div><div className="columns"><section>
+    <Result state={communities}>{all=>{const items=all.filter(c=>c.name.toLocaleLowerCase().includes(search.toLocaleLowerCase().trim())); return items.length ? <ul className="directory">{items.map(c=><li key={c.id}>
+      <span aria-hidden="true" className={'monogram tone-'+(c.id%4)}>{Array.from(c.name)[0]}</span><div><a href={home(c.id)}>{c.name}</a><small>{c.restricted?t("Private"):t("Public")}</small></div></li>)}</ul> :
+      <p className="empty">{t("No communities are visible yet.")}</p>}}</Result></section>
+    <aside className="panel"><h2>{t("Start a community")}</h2>{user ? <>
+      {!expanded && <button onClick={()=>setExpanded(true)}>{t("New community")}</button>}
+      {expanded && <Action label={t("Create community")} run={async d=>{
         const c=await request<{id:number}>('/api/communities','POST',{name:value(d,'name'),restricted:d.has('restricted')})
         location.assign(home(c.id))
-      }}><Field label="Community name" name="name" maxLength={80}/><label><input type="checkbox" name="restricted"/>Private community</label></Action>}
-    </> : <a href="/login">Sign in to create a community</a>}</aside></div></>
+      }}><Field label={t("Community name")} name="name" maxLength={80}/><label><input type="checkbox" name="restricted"/>{t("Private community")}</label></Action>}
+    </> : <a href="/login">{t("Sign in to create a community")}</a>}</aside></div></>
 }
 
 function Profile({handle}:{handle:string}) {
   const memberships=useLoad<Community[]>('/api/communities')
-  return <><h1>{handle}</h1><section className="panel"><h2>Your communities</h2>
+  return <><h1>{handle}</h1><section className="panel"><h2>{t("Your communities")}</h2>
     <Result state={memberships}>{list=>{
       const joined=list.filter(c=>c.role!=='GUEST')
-      return joined.length?<ul className="rows">{joined.map(c=><li key={c.id}><a href={home(c.id)}>{c.name}</a><small>{c.role.toLowerCase()}</small></li>)}</ul>:
-        <p>You have not joined a community yet. <a href="/discover">Discover communities</a></p>
+      return joined.length?<ul className="rows">{joined.map(c=><li key={c.id}><a href={home(c.id)}>{c.name}</a><small>{term(c.role)}</small></li>)}</ul>:
+        <p>{t("You have not joined a community yet.")} <a href="/discover">{t("Discover communities")}</a></p>
     }}</Result></section></>
 }
 
+const antLocales = {en:enUS,'zh-CN':zhCN,ja:jaJP}
+
 function App() {
+  const language = useSyncExternalStore(subscribe,currentLocale)
+  useLayoutEffect(() => { document.documentElement.lang = language },[language])
   const route=location.pathname.replace(/\/$/,'') || '/'
   const session=useLoad<{handle:string}>('/api/auth/me')
   const who=session.data?.handle
   const path=route.split('/')
   let page
-  if(route==='/status') page=<><h1>Service status</h1><HealthPanel/></>
+  if(route==='/status') page=<><h1>{t("Service status")}</h1><HealthPanel/></>
   else if(route==='/login' || route==='/register') page=<Account register={route==='/register'}/>
   else if(route==='/profile') page=<Result state={session}>{user=><Profile handle={user.handle}/>}</Result>
   else if(route==='/' || route==='/discover') page=<Discover user={who}/>
@@ -70,12 +80,17 @@ function App() {
     else if(path[3]==='manage') page=<ManagePage id={id}/>
     else if(path[3]==='cases') page=<CasesPage id={id} user={who}/>
   }
-  return <ConfigProvider theme={{token:{colorPrimary:'#265d54',borderRadius:5}}}>
-    <header><div className="bar"><a className="brand" href="/">CommunityPlatform</a><nav aria-label="Main navigation">
-      <a href="/discover">Discover</a>{who?<><a href="/profile">{who}</a><Action label="Sign out" run={async()=>{await request('/api/auth/logout','POST');location.assign('/')}}/></>:
-      <><a href="/login">Sign in</a><a href="/register">Register</a></>}</nav></div></header>
-    <main>{session.error && !signedOut(session.error) && <p role="alert">Unable to load your session. <a href={location.href}>Retry</a></p>}
-      {page??<h1>Page not found</h1>}</main><footer><a href="/status">View service status</a></footer>
-  </ConfigProvider>
+  return <ConfigProvider locale={antLocales[language]} theme={{token:{colorPrimary:'#22584b',borderRadius:8}}}>
+    <a className="skip" href="#content">{t('Skip to content')}</a>
+    <header><div className="bar"><a className="brand" href="/"><span className="brand-mark" aria-hidden="true">C</span>CommunityPlatform</a><nav aria-label={t("Main navigation")}>
+      <a href="/discover">{t("Discover")}</a>{who?<><a href="/profile">{who}</a><Action label={t("Sign out")} run={async()=>{await request('/api/auth/logout','POST');location.assign('/')}}/></>:
+      <><a href="/login">{t("Sign in")}</a><a href="/register">{t("Register")}</a></>}<label className="language"><span className="sr-only">{t('Language')}</span><select value={language} onChange={e=>selectLocale(e.target.value)}>
+        <option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="ja" lang="ja">日本語</option></select></label></nav></div></header>
+    <main onInvalidCapture={e=>{
+      const field = e.target as HTMLInputElement
+      if (field.validity) field.setCustomValidity(t(field.validity.valueMissing?'Fill in this field.':'Enter a valid value.'))
+    }} onInputCapture={e=>{const field=e.target as HTMLInputElement;field.setCustomValidity?.('')}} id="content" tabIndex={-1}>{session.error && !signedOut(session.error) && <p role="alert">{t("Unable to load your session.")} <a href={location.href}>{t("Retry")}</a></p>}
+      {page??<h1>{t("Page not found")}</h1>}</main><footer><a href="/status">{t("View service status")}</a></footer>
+  <Confirmation/></ConfigProvider>
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>)

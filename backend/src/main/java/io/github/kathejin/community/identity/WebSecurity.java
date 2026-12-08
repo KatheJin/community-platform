@@ -43,7 +43,9 @@ class WebSecurity {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http) throws Exception {
+    SecurityFilterChain security(HttpSecurity http,
+            @org.springframework.beans.factory.annotation.Value("${community.auth.registrations-per-minute:12}") int registrations,
+            @org.springframework.beans.factory.annotation.Value("${community.auth.logins-per-minute:30}") int logins) throws Exception {
         return http.authorizeHttpRequests(r -> r
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/health", "/actuator/**", "/api/auth/csrf", "/api/auth/register").permitAll()
@@ -53,6 +55,7 @@ class WebSecurity {
                 .anyRequest().authenticated())
             .csrf(c -> c.ignoringRequestMatchers("/api/health"))
             .requestCache(c -> c.disable())
+            .addFilterBefore(new AuthThrottle(java.time.Clock.systemUTC(),registrations,logins), org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
             .formLogin(c -> c.loginProcessingUrl("/api/auth/login")
                     .successHandler((request, response, auth) -> response.setStatus(204))
                     .failureHandler((request, response, failure) -> problem(response, 401)))
@@ -66,7 +69,8 @@ class WebSecurity {
     private static void problem(HttpServletResponse response, int status) throws IOException {
         response.setStatus(status);
         response.setContentType("application/problem+json");
+        String code = status == 401 ? "UNAUTHENTICATED" : "FORBIDDEN";
         String title = status == 401 ? "Authentication required" : "Access denied";
-        response.getWriter().write("{\"status\":" + status + ",\"title\":\"" + title + "\"}");
+        response.getWriter().write("{\"status\":" + status + ",\"title\":\"" + title + "\",\"code\":\"" + code + "\"}");
     }
 }
