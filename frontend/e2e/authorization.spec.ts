@@ -27,6 +27,8 @@ test('session authentication and scoped permissions are enforced by the API',asy
     const path=base+'/'+own.id, foreign=base+'/'+other.id
     expect((await b.get(path)).status()).toBe(404)
     expect((await g.get(path)).status()).toBe(404)
+    expect((await g.get(path+'/members')).status()).toBe(401)
+    expect((await g.get(path+'/reports')).status()).toBe(401)
     expect((await (await b.get(base)).json()).map((c:{id:number})=>c.id)).not.toContain(own.id)
     expect((await send(a,path+'/leave','POST')).status()).toBe(403)
     expect((await send(a,path+'/members','POST',{handle:users[1].handle})).ok()).toBeTruthy()

@@ -54,6 +54,6 @@ function Roles({id,rev,changed}:{id:string;rev:number;changed:()=>void}) {
 }
 
 function Audit({id,rev}:{id:string;rev:number}) {
-  const events=useLoad<{id:number;actor:string;action:string;target:string}[]>(api(id)+'/audit',rev)
-  return <section><h2>Recent management activity</h2><Result state={events}>{list=><ol className="rows">{list.map(e=><li key={e.id}>{e.action} · {e.actor}<small>{e.target}</small></li>)}</ol>}</Result></section>
+  const events=useLoad<{id:number;actor:string;action:string;target:string;occurred_at:string}[]>(api(id)+'/audit',rev)
+  return <section><h2>Recent management activity</h2><Result state={events}>{list=><ol className="rows">{list.map(e=><li key={e.id}>{e.action} · {e.actor}<small>{e.target} · {new Date(e.occurred_at).toLocaleString()}</small></li>)}</ol>}</Result></section>
 }

@@ -47,7 +47,9 @@ class WebSecurity {
         return http.authorizeHttpRequests(r -> r
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/health", "/actuator/**", "/api/auth/csrf", "/api/auth/register").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/communities", "/api/communities/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/communities", "/api/communities/*",
+                        "/api/communities/*/boards", "/api/communities/*/posts",
+                        "/api/communities/*/posts/*").permitAll()
                 .anyRequest().authenticated())
             .csrf(c -> c.ignoringRequestMatchers("/api/health"))
             .requestCache(c -> c.disable())
