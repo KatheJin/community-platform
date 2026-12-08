@@ -7,8 +7,8 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-LIVE = "communityplatform_beta"
-COMPOSE = ["docker", "compose", "-p", "communityplatform-beta", "-f", str(ROOT / "compose.beta.yaml")]
+LIVE = "communityplatform_search"
+COMPOSE = ["docker", "compose", "-p", "communityplatform-search", "-f", str(ROOT / "compose.beta.yaml")]
 DB = [*COMPOSE, "exec", "-T", "db"]
 
 def backup(path):

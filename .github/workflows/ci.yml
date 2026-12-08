@@ -1,8 +1,8 @@
-name: Forum Beta CI
+name: Forum Search CI
 
 on:
   pull_request:
-    branches: [main, chore/project-foundation, experiment/forum-mvp]
+    branches: [main, chore/project-foundation, experiment/forum-mvp, experiment/forum-beta]
   push:
     branches: [main]
 
@@ -97,7 +97,7 @@ jobs:
             cat "${RUNNER_TEMP}/community-api.log"
             exit 1
           fi
-          history=$(docker compose exec -T postgres psql -U communityplatform_beta -d communityplatform_beta -Atc "SELECT count(*) FROM flyway_schema_history WHERE version = '1' AND success")
+          history=$(docker compose exec -T postgres psql -U communityplatform_search -d communityplatform_search -Atc "SELECT count(*) FROM flyway_schema_history WHERE version = '1' AND success")
           test "$history" = 1
           cd frontend
           COMMUNITY_API_PORT=18081 npm run demo -- --verify
@@ -131,7 +131,7 @@ jobs:
           openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost \
             -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -out .beta-tls/cert.pem -keyout .beta-tls/key.pem 2>/dev/null
           export COMMUNITY_DB_PASSWORD="$(openssl rand -hex 24)" BETA_DB_ADMIN_PASSWORD="$(openssl rand -hex 24)"
-          stack=(docker compose -p communityplatform-beta -f compose.beta.yaml)
+          stack=(docker compose -p communityplatform-search -f compose.beta.yaml)
           trap '"${stack[@]}" down' EXIT
           "${stack[@]}" up --build -d --wait --wait-timeout 150
           BETA_ACCEPTANCE=1 python3 ops/verify_stack.py
@@ -142,3 +142,24 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
+
+  retrieval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: embedding/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: .search-model
+          key: e5-${{ hashFiles('embedding/model.lock.json') }}
+      - run: |
+          pip install -r embedding/requirements.txt
+          python embedding/fetch_model.py .search-model
+          python embedding/contract_test.py .search-model
