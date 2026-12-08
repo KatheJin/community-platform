@@ -122,6 +122,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Verify isolated stock PostgreSQL 16 data directory upgrade
+        run: bash ops/verify-search-upgrade.sh
       - name: Verify production images, TLS, restore and PostgreSQL workload
         shell: bash
         run: |

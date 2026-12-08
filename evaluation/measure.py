@@ -3,6 +3,9 @@ import collections
 import http.cookiejar
 import json
 import os
+import platform
+import sys
+from importlib.metadata import version
 from pathlib import Path
 import statistics
 import time
@@ -91,7 +94,9 @@ def main():
         start=time.perf_counter()
         with urllib.request.urlopen(req,timeout=10) as response: response.read()
         inference.append((time.perf_counter()-start)*1000)
-    report={"model":"real multilingual-e5-small FP32 CPU","docs":len(docs),"queries":len(queries),"index_seconds":index_seconds,
+    environment={"python":sys.version.split()[0],"platform":platform.platform(),"logical_cpus":len(os.sched_getaffinity(0)),
+                 "packages":{name:version(name) for name in ("numpy","onnxruntime","tokenizers","psycopg","psycopg-binary")}}
+    report={"environment":environment,"model":"real multilingual-e5-small FP32 CPU","docs":len(docs),"queries":len(queries),"index_seconds":index_seconds,
             "peak_encoder_rss":rss,"local_encode_ms":{"p50":percentile(inference,.5),"p95":percentile(inference,.95)},
             "test":{m:summary["test/"+m+"/overall"] for m in MODES}}
     (OUT/"ir.json").write_text(json.dumps(report,indent=2),encoding="utf8")
