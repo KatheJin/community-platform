@@ -26,12 +26,28 @@ class HealthHttpTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/health", "/api/health?probe=readiness", "/api/health?probe=liveness",
-            "/actuator/health"})
+    @ValueSource(strings = {"/api/health", "/api/health?probe=readiness", "/api/health?probe=liveness"})
     void exposesOnlyStatus(String path) throws Exception {
         var response = client.send(request(path).GET().build(), HttpResponse.BodyHandlers.ofString());
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(json.readTree(response.body())).isEqualTo(json.readTree("{\"status\":\"UP\"}"));
+    }
+
+    @Test
+    void actuatorListsOnlyPublicProbeNamesAndAggregateStatus() throws Exception {
+        var response = client.send(request("/actuator/health").GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(200);
+        var body = json.readTree(response.body());
+        assertThat(body.propertyNames()).containsExactlyInAnyOrder("status", "groups");
+        assertThat(body.path("status").asString()).isEqualTo("UP");
+        assertThat(body.path("groups").values()).extracting(node -> node.asString())
+                .containsExactlyInAnyOrder("readiness", "liveness");
+    }
+
+    @Test
+    void internalActuatorEndpointsAreUnavailable() throws Exception {
+        var response = client.send(request("/actuator/env").GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(404);
     }
 
     @Test

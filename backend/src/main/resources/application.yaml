@@ -1,14 +1,16 @@
 spring:
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+      include-binding-errors: never
   application:
     name: community-platform
 
 server:
   address: ${COMMUNITY_BIND_ADDRESS:127.0.0.1}
   port: ${COMMUNITY_API_PORT:18081}
-  error:
-    include-message: never
-    include-stacktrace: never
-    include-binding-errors: never
+
 
 management:
   endpoints:
