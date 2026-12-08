@@ -46,8 +46,8 @@ function Roles({id,rev,changed}:{id:string;rev:number;changed:()=>void}) {
       <label>{t("Duty")}<select name="operation"><option value="PUT">{t("Delegate")}</option><option value="DELETE">{t("Revoke")}</option></select></label></Action>
     <h2 id="permissions">{t("Custom roles")}</h2><Action label={t("Create role")} run={async d=>{
     await request(base,'POST',{name:value(d,'name'),boardId:Number(value(d,'board'))||null,capability:value(d,'capability')});changed()
-  }}><Field label={t("Role name")} name="name" maxLength={60}/><label>{t("Permission")}<select name="capability"><option value="READ">{term('READ')}</option><option value="WRITE">{term('WRITE')}</option><option value="MODERATE">{term('MODERATE')}</option></select></label>
-  <label>{t("Role scope")}<select name="board" required defaultValue=""><option value="" disabled>{t("Select scope")}</option><option value="all">{t("Community public boards")}</option>{boards.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label></Action>
+  }}><Field label={t("Role name")} name="name" maxLength={60}/><label>{t("Permission")}<select aria-label={t('Permission')} name="capability"><option value="READ">{term('READ')}</option><option value="WRITE">{term('WRITE')}</option><option value="MODERATE">{term('MODERATE')}</option></select></label>
+  <label>{t("Role scope")}<select aria-label={t('Role scope')} name="board" required defaultValue=""><option value="" disabled>{t("Select scope")}</option><option value="all">{t("Community public boards")}</option>{boards.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label></Action>
   <Result state={roles}>{list=>list.length?<ul className="rows">{list.map(r=><li key={r.id}><strong>{r.name}</strong> · {term(r.capability)}
     <small>{boards.data?.find(b=>b.id===r.board_id)?.name??t("Community public boards")} · {r.holders||t("Unassigned")}</small>
     <Action label={t('Apply assignment for {name}',{name:r.name})} run={async d=>{
@@ -57,7 +57,7 @@ function Roles({id,rev,changed}:{id:string;rev:number;changed:()=>void}) {
       await request(base+'/'+r.id,'PUT',{name:value(d,'name'),capability:value(d,'capability'),boardId:Number(value(d,'board'))||null});changed()
     }}><Field label={t("New role name")} name="name" initial={r.name} maxLength={60}/>
       <label>{t("New permission")}<select name="capability" defaultValue={r.capability}><option value="READ">{term('READ')}</option><option value="WRITE">{term('WRITE')}</option><option value="MODERATE">{term('MODERATE')}</option></select></label>
-      <label>{t("New scope")}<select name="board" defaultValue={r.board_id??''}><option value="">{t("Community public boards")}</option>{boards.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label></Action>
+      <label>{t("New scope")}<select aria-label={t('New scope')} name="board" defaultValue={r.board_id??''}><option value="">{t("Community public boards")}</option>{boards.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label></Action>
       <Action label={t('Retire {name}',{name:r.name})} run={async()=>{if(await confirmAction("Retire this role and revoke its assignments?")){await request(base+'/'+r.id,'DELETE');changed()}}}/></details>
     </li>)}</ul>:<p>{t("No custom roles.")}</p>}</Result></section>
 }

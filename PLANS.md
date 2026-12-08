@@ -1,5 +1,7 @@
 ## Product beta
 
+All P1 integration tests passed on run 48105494155. HTTPS, a separate-database restore and the PostgreSQL workload passed on runs 48106307026 and 48107303761. Browser review identified an ambiguous accessible name in the Japanese role-scope selector. Verify the explicit label and all four jobs on the final head.
+
 First PR #3 CI run 48104181932 passed all three jobs. The next checkpoint adds membership offers, owner transfer, notifications and private profiles. Exercise expiry, rollback, concurrent transfer, visibility revocation and redacted application outcomes.
 
 The deployment checkpoint uses a separate loopback TLS Compose project, a fresh restore database and 20,000 generated posts. Preserve runner results before making a lock-granularity decision.
