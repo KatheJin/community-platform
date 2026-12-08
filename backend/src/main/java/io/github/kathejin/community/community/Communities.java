@@ -171,4 +171,9 @@ public class Communities {
             throw missing();
         scope.audit(id,p,"REVOKE_ROLE",role+"/"+target);
     }
+    @GetMapping("/{id}/audit")
+    public List<Map<String,Object>> audit(@PathVariable long id,Principal p) {
+        require(scope.community(id,p,false).manager());
+        return db.queryForList("select id,actor,action,target,occurred_at from audit_event where community_id=? order by id desc limit 100",id);
+    }
 }
