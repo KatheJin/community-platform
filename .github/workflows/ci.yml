@@ -1,0 +1,106 @@
+name: Foundation CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Verify JUnit and PostgreSQL migrations
+        working-directory: backend
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foundation-api
+          path: backend/target/community-platform-*.jar
+          if-no-files-found: error
+          retention-days: 1
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Resolve initial dependency lock
+        if: hashFiles('frontend/package-lock.json') == ''
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          node --input-type=module -e "import fs from 'node:fs'; import zlib from 'node:zlib'; console.log('INITIAL_LOCK=' + zlib.gzipSync(fs.readFileSync('package-lock.json')).toString('base64'))"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-lock
+          path: frontend/package-lock.json
+          retention-days: 1
+
+  connectivity:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundation-api
+          path: api-build
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-lock
+          path: frontend
+      - working-directory: frontend
+        run: |
+          npm ci
+          npx --no-install playwright install --with-deps chromium
+      - name: Check live browser-to-API connection and retry
+        shell: bash
+        run: |
+          java -jar api-build/*.jar > "${RUNNER_TEMP}/community-api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          if ! curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18081/api/health; then
+            cat "${RUNNER_TEMP}/community-api.log"
+            exit 1
+          fi
+          cd frontend
+          npm run test:e2e
