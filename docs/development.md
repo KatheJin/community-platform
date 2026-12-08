@@ -6,7 +6,7 @@ GET /actuator/health exposes aggregate status only. GET /api/health accepts the 
 
 Use INFO for lifecycle events, WARN for recoverable operational failures and ERROR for unexpected failures. Keep raw requests, query strings, tokens, connection credentials and post bodies out of logs. Client error details omit exception messages. Only health is exposed through Actuator.
 
-The JUnit configuration selects Mockito's subclass mock maker. Current tests need no inline instrumentation or dynamically attached Java agent. Revisit startup agent configuration if future tests require inline mocking.
+Surefire loads the Boot-managed Mockito jar as a startup agent in the test JVM. This supports inline mocking on Java 25 without dynamic self-attachment. The application JVM does not need the agent.
 
 ## PostgreSQL and Flyway
 
