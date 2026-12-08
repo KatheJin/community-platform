@@ -14,12 +14,12 @@ export function CasesPage({id,user}:{id:string;user?:string}) {
       {r.resolution && <p>Review · {r.resolution}</p>}
       {r.moderatable && r.author!==user && r.reporter!==user && r.status==='OPEN' && <Action label="Decide report" run={async d=>{
         await request(base+'/'+r.id+'/decision','POST',{outcome:value(d,'outcome'),reason:value(d,'reason')});refresh(v=>v+1)
-      }}><label>Outcome<select name="outcome"><option>DISMISS</option><option>HIDE</option></select></label><Field name="reason" label="Decision reason" maxLength={500}/></Action>}
+      }}><label>Outcome<select aria-label="Outcome" name="outcome"><option>DISMISS</option><option>HIDE</option></select></label><Field name="reason" label="Decision reason" maxLength={500}/></Action>}
       {r.author===user && r.status==='HIDDEN' && <Action label="Submit appeal" run={async d=>{
         await request(base+'/'+r.id+'/appeal','POST',{reason:value(d,'reason')});refresh(v=>v+1)
       }}><Field label="Appeal reason" name="reason" maxLength={500}/></Action>}
       {r.moderatable && r.reviewer!==user && r.author!==user && r.reporter!==user && r.status==='APPEALED' && <Action label="Resolve appeal" run={async d=>{
         await request(base+'/'+r.id+'/review','POST',{outcome:value(d,'outcome'),reason:value(d,'reason')});refresh(v=>v+1)
-      }}><label>Review outcome<select name="outcome"><option>UPHOLD</option><option>RESTORE</option></select></label><Field label="Review reason" name="reason" maxLength={500}/></Action>}
+      }}><label>Review outcome<select aria-label="Review outcome" name="outcome"><option>UPHOLD</option><option>RESTORE</option></select></label><Field label="Review reason" name="reason" maxLength={500}/></Action>}
     </li>)}</ul>:<p className="empty">No cases visible to you.</p>}</Result></>}</Result>
 }

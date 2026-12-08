@@ -99,4 +99,8 @@ jobs:
           test "$history" = 1
           cd frontend
           COMMUNITY_API_PORT=18081 npm run demo -- --verify
-          npm run test:e2e
+          if ! npm run test:e2e; then
+            # Playwright snapshots contain visible fixture content only. Avoid auth traces/cookies.
+            find test-results -name error-context.md -exec cat {} \;
+            exit 1
+          fi

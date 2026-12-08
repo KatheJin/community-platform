@@ -52,5 +52,5 @@ test('a scoped report removes a comment and an independent review restores it',a
     const actions=(await (await owner.request.get(api+'/audit')).json()).map((r:{action:string})=>r.action)
     expect(actions).toEqual(expect.arrayContaining(['HIDE','APPEAL','RESTORE']))
     expect((await reporter.request.get(api+'/audit')).status()).toBe(403)
-  } finally { await Promise.all(sessions.map(s=>s.close())) }
+  } finally { await Promise.allSettled(sessions.map(s=>s.close())) }
 })
