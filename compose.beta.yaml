@@ -22,6 +22,7 @@ services:
       SPRING_DATASOURCE_USERNAME: forum_app
       COMMUNITY_DB_PASSWORD: ${COMMUNITY_DB_PASSWORD}
       COMMUNITY_BIND_ADDRESS: 0.0.0.0
+      SEARCH_INDEX_ENABLED: ${SEARCH_INDEX_ENABLED:-false}
       COMMUNITY_COOKIE_SECURE: "true"
     depends_on:
       db: { condition: service_healthy }
@@ -33,6 +34,16 @@ services:
       interval: 5s
       timeout: 4s
       retries: 30
+  encoder:
+    profiles: [semantic]
+    build: ./embedding
+    network_mode: service:api
+    depends_on: [api]
+    volumes:
+      - ./.search-model:/model:ro
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
   web:
     build: ./frontend
     depends_on:

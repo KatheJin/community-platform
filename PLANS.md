@@ -1,5 +1,7 @@
 # Multilingual search experiment
 
+Real CPU contract passed in CI 48112771944, including a cross-language pair, unit norms, long inputs and 384 dimensions. Implementation uses a leased pgvector queue and an authorization-first exact rank function. Next verify endpoints, recovery and quality.
+
 Base c216f9e. Milestones: pin and exercise the offline encoder; migrate scoped vectors and recoverable jobs; implement four retrieval modes and discovery UI; validate current permissions; freeze and run the IR corpus, scale experiments and the full beta regression. Retain raw evidence and record failures in the Chinese report.
 
 # Product beta checkpoint

@@ -54,6 +54,7 @@ class WebSecurity {
                 .requestMatchers(HttpMethod.GET, "/api/communities", "/api/communities/*",
                         "/api/communities/*/boards", "/api/communities/*/posts",
                         "/api/communities/*/posts/*").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/communities/*/search", "/api/communities/*/search/related/*").permitAll()
                 .anyRequest().authenticated())
             .csrf(c -> c.ignoringRequestMatchers("/api/health"))
             .requestCache(c -> c.disable())
