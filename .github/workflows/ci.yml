@@ -122,6 +122,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: .search-model
+          key: e5-${{ hashFiles('embedding/model.lock.json') }}
+      - name: Verify public model files for the read-only encoder mount
+        run: |
+          python3 embedding/fetch_model.py .search-model
+          chmod a+rx .search-model
+          chmod a+r .search-model/model.onnx .search-model/tokenizer.json
       - name: Verify isolated stock PostgreSQL 16 data directory upgrade
         run: bash ops/verify-search-upgrade.sh
       - name: Verify production images, TLS, restore and PostgreSQL workload
@@ -133,7 +142,8 @@ jobs:
           openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost \
             -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -out .beta-tls/cert.pem -keyout .beta-tls/key.pem 2>/dev/null
           export COMMUNITY_DB_PASSWORD="$(openssl rand -hex 24)" BETA_DB_ADMIN_PASSWORD="$(openssl rand -hex 24)"
-          stack=(docker compose -p communityplatform-search -f compose.beta.yaml)
+          export SEARCH_INDEX_ENABLED=true
+          stack=(docker compose -p communityplatform-search -f compose.beta.yaml --profile semantic)
           trap '"${stack[@]}" down' EXIT
           "${stack[@]}" up --build -d --wait --wait-timeout 150
           BETA_ACCEPTANCE=1 python3 ops/verify_stack.py

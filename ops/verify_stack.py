@@ -9,6 +9,7 @@ import secrets
 import ssl
 import statistics
 import subprocess
+import time
 import urllib.parse
 import urllib.request
 
@@ -48,7 +49,16 @@ def verify_https():
     assert session.secure and session.has_nonstandard_attr("HttpOnly")
     cid = post("/api/communities", {"name":"Restore acceptance","restricted":True})["id"]
     board = post(f"/api/communities/{cid}/boards", {"name":"Archive","restricted":True})["id"]
-    post(f"/api/communities/{cid}/boards/{board}/posts", {"title":"Recovery marker","body":"Restored discussion"})
+    marker = post(f"/api/communities/{cid}/boards/{board}/posts", {"title":"Recovery marker","body":"Restored discussion"})["id"]
+    if os.environ.get("SEARCH_INDEX_ENABLED") == "true":
+        deadline = time.monotonic() + 100
+        while time.monotonic() < deadline:
+            result = post(f"/api/communities/{cid}/search", {"query":"Recovery marker","mode":"SEMANTIC","board":board,"page":0})
+            if result["effectiveMode"] == "SEMANTIC" and any(row["id"] == marker for row in result["items"]):
+                break
+            time.sleep(1)
+        else:
+            raise AssertionError("TLS stack did not return the indexed test post using the containerized encoder")
     invited = "test_" + secrets.token_hex(6)
     post("/api/auth/register", {"handle":invited,"password":secrets.token_urlsafe(24)})
     post(f"/api/communities/{cid}/invitations", {"handle":invited})
