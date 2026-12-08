@@ -21,5 +21,5 @@ export async function registerUI(page:Page,user:ReturnType<typeof account>) {
   await page.getByLabel('Handle',{exact:true}).fill(user.handle)
   await page.getByLabel('Password',{exact:true}).fill(user.password)
   await page.getByRole('button',{name:'Sign in',exact:true}).click()
-  await expect(page.getByRole('link',{name:user.handle})).toBeVisible()
+  await expect(page.getByRole('link',{name:user.handle,exact:true})).toBeVisible()
 }

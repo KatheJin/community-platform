@@ -10,7 +10,7 @@ test('two people participate and an administrator moderates the discussion',asyn
   await page.getByRole('button',{name:'Create community'}).click()
   await expect(page.getByRole('heading',{name,exact:true})).toBeVisible()
   const community=page.url()
-  await page.getByRole('link',{name:owner.handle}).click()
+  await page.getByRole('link',{name:owner.handle,exact:true}).click()
   await expect(page.getByRole('heading',{name:'Your communities'})).toBeVisible()
   await page.getByRole('link',{name,exact:true}).click()
   const cid=new URL(community).pathname.split('/').pop()
