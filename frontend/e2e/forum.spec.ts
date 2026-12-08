@@ -1,0 +1,45 @@
+import { test, expect } from '@playwright/test'
+import { account, registerUI, send } from './clients'
+
+test('two people participate and an administrator moderates the discussion',async({page,browser,baseURL})=>{
+  test.setTimeout(90000)
+  const owner=account(), member=account(), name='Studio '+owner.handle
+  await registerUI(page,owner)
+  await page.getByRole('button',{name:'New community'}).click()
+  await page.getByLabel('Community name').fill(name)
+  await page.getByRole('button',{name:'Create community'}).click()
+  await expect(page.getByRole('heading',{name,exact:true})).toBeVisible()
+  const community=page.url(), cid=new URL(community).pathname.split('/').pop()
+  await page.getByLabel('Board name').fill('Workshop')
+  await page.getByRole('button',{name:'Create board'}).click()
+  await page.getByRole('link',{name:'Workshop',exact:true}).click()
+  await page.getByLabel('Post title').fill('First workshop')
+  await page.getByLabel('Post body').fill('Where shall we meet?')
+  await page.getByRole('button',{name:'Publish post'}).click()
+  await expect(page.getByRole('heading',{name:'First workshop'})).toBeVisible()
+  const post=page.url(), pid=new URL(post).pathname.split('/').pop()
+  const session=await browser.newContext({baseURL})
+  try {
+    const other=await session.newPage()
+    await registerUI(other,member)
+    await other.getByRole('link',{name,exact:true}).click()
+    await other.getByRole('button',{name:'Join community'}).click()
+    await expect(other.getByRole('button',{name:'Leave community'})).toBeVisible()
+    await other.getByRole('link',{name:'First workshop'}).click()
+    await other.getByLabel('Comment',{exact:true}).fill('At the library.')
+    await other.getByRole('button',{name:'Publish comment'}).click()
+    await expect(other.getByText('At the library.')).toBeVisible()
+    const api='/api/communities/'+cid
+    expect((await send(other.request,api+'/posts/'+pid+'/flags','PUT',{locked:true,pinned:false,version:1})).status()).toBe(403)
+    await page.goto(community+'/manage')
+    await page.getByLabel('Role for '+member.handle).selectOption('ADMINISTRATOR')
+    await page.getByRole('button',{name:'Update '+member.handle}).click()
+    await expect(page.getByText('MEMBERSHIP_ADMINISTRATOR',{exact:false})).toBeVisible()
+    await other.reload()
+    await other.getByLabel('Lock post').check()
+    await other.getByLabel('Pin post').check()
+    await other.getByRole('button',{name:'Save moderation settings'}).click()
+    await expect(other.getByRole('button',{name:'Publish comment'})).toHaveCount(0)
+    expect((await send(other.request,api+'/posts/'+pid+'/replies','POST',{body:'too late'})).status()).toBe(409)
+  } finally {await session.close()}
+})
