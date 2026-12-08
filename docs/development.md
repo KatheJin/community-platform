@@ -25,3 +25,9 @@ cd backend
 On POSIX shells export COMMUNITY_DB_PASSWORD and SPRING_PROFILES_ACTIVE=postgres and run the same Compose command, then ./mvnw spring-boot:run from backend. Stop the API with Ctrl+C. From the checkout root use docker compose stop postgres to retain data. Password changes for initialized volumes require updating the database role as well.
 
 The default Spring environment starts without a database. With the postgres profile, Flyway validates and migrates before startup. The first migration creates only Flyway's history record. To verify in the running development container use docker compose exec postgres psql -U communityplatform_dev -d communityplatform_dev -c "SELECT version, success FROM flyway_schema_history". Integration tests allocate their own disposable container with a dynamic port.
+
+## Browser workspace
+
+Use Node 24 or newer. From frontend, install dependencies with npm ci when the lockfile is present (npm install for initial resolution), then npm run dev. In Windows PowerShell use npm.cmd in place of npm. Open http://127.0.0.1:15173/status with the API running. Choose **Check again** to request a fresh status; stopping the API must produce an error on the next check.
+
+Vite serves the client on loopback and proxies /api/ to the loopback backend. Export the same COMMUNITY_API_PORT for both processes when overriding it. No cross-origin browser permission is required. Production hosting must route /api/ to the backend and other browser routes to index.html. Vite's development proxy is not part of the production bundle.
