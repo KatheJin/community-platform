@@ -1,5 +1,6 @@
 export class ApiError extends Error {
-  constructor(readonly status: number, message: string) { super(message) }
+  readonly status: number
+  constructor(status: number, message: string) { super(message); this.status = status }
 }
 
 export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
