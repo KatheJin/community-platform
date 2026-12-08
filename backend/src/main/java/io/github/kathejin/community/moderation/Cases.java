@@ -6,6 +6,7 @@ import io.github.kathejin.community.forum.CaseContent;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.security.Principal;
+import io.github.kathejin.community.audit.AuditLog;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,10 +18,12 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/communities/{id}/reports")
 @Transactional
 public class Cases {
+    private final AuditLog audit;
     private final Scope scope;
     private final CaseContent content;
     private final JdbcTemplate db;
-    public Cases(Scope scope,CaseContent content,JdbcTemplate db) {
+    public Cases(Scope scope,CaseContent content,JdbcTemplate db,AuditLog audit) {
+        this.audit=audit;
         this.scope=scope; this.content=content; this.db=db;
     }
 
@@ -40,7 +43,7 @@ public class Cases {
             """,Long.class,id,target.board(),report.postId(),report.replyId(),p.getName(),
                 target.author(),target.evidence(),report.reason().strip());
         conflict(inserted.isEmpty());
-        scope.audit(id,p,"REPORT",inserted.getFirst());
+        audit.record(id,p,"REPORT",inserted.getFirst());
         return Map.of("id",inserted.getFirst());
     }
 
@@ -80,7 +83,7 @@ public class Cases {
         if (hide) content.visibility(id,(long)row.get("post_id"),(Long)row.get("reply_id"),true);
         db.update("update moderation_case set status=?,reviewer=?,rationale=? where community_id=? and id=?",
                 hide?"HIDDEN":"DISMISSED",p.getName(),input.reason().strip(),id,ticket);
-        scope.audit(id,p,input.outcome(),ticket);
+        audit.record(id,p,input.outcome(),ticket);
     }
 
     @PostMapping("/{ticket}/appeal")
@@ -90,7 +93,7 @@ public class Cases {
         conflict(!row.get("status").equals("HIDDEN"));
         db.update("update moderation_case set status='APPEALED',appeal=? where community_id=? and id=?",
                 input.reason().strip(),id,ticket);
-        scope.audit(id,p,"APPEAL",ticket);
+        audit.record(id,p,"APPEAL",ticket);
     }
 
     @PostMapping("/{ticket}/review")
@@ -103,6 +106,6 @@ public class Cases {
         if (restore) content.visibility(id,(long)row.get("post_id"),(Long)row.get("reply_id"),false);
         db.update("update moderation_case set status=?,second_reviewer=?,resolution=? where community_id=? and id=?",
                 restore?"RESTORED":"UPHELD",p.getName(),input.reason().strip(),id,ticket);
-        scope.audit(id,p,input.outcome(),ticket);
+        audit.record(id,p,input.outcome(),ticket);
     }
 }

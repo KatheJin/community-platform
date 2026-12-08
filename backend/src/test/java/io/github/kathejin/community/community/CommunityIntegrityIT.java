@@ -2,6 +2,7 @@ package io.github.kathejin.community.community;
 
 import static org.assertj.core.api.Assertions.*;
 import java.security.Principal;
+import io.github.kathejin.community.membership.Members;
 import java.util.UUID;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
@@ -22,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 @ActiveProfiles("postgres")
 class CommunityIntegrityIT {
     @Autowired Communities communities;
+    @Autowired Members members;
     @Autowired JdbcTemplate db;
     @Autowired TransactionTemplate tx;
 
@@ -67,7 +69,7 @@ class CommunityIntegrityIT {
         var start=new CyclicBarrier(2);
         Callable<Integer> join=()->{
             start.await(10,TimeUnit.SECONDS);
-            try { communities.join(id,member); return 200; }
+            try { members.join(id,member); return 200; }
             catch (ResponseStatusException ex) { return ex.getStatusCode().value(); }
         };
         try (var pool=Executors.newFixedThreadPool(2)) {

@@ -11,16 +11,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class CaseContent {
     public record Target(long board,String author,String evidence) {}
-    private final Discussion discussion;
+    private final ThreadLookup threads;
     private final JdbcTemplate db;
 
-    public CaseContent(Discussion discussion,JdbcTemplate db) {
-        this.discussion=discussion;
+    public CaseContent(ThreadLookup threads,JdbcTemplate db) {
+        this.threads=threads;
         this.db=db;
     }
 
     public Target capture(long tenant,long post,Long reply,Principal actor) {
-        var row=discussion.visiblePost(tenant,post,actor);
+        var row=threads.visiblePost(tenant,post,actor);
         long board=(long)row.get("board_id");
         if (reply==null) return new Target(board,(String)row.get("author"),row.get("title")+"\n"+row.get("body"));
         return db.query("""

@@ -47,9 +47,4 @@ public class Scope {
         return db.queryForList("select * from board_access(?,?) where id=?",tenant,handle(actor),board)
                 .stream().findFirst().orElseThrow(Scope::missing);
     }
-
-    public void audit(long id, Principal actor, String action, Object target) {
-        db.update("insert into audit_event(community_id,actor,action,target) values (?,?,?,?)",
-                id,actor.getName(),action,target.toString());
-    }
 }
