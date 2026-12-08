@@ -1,22 +1,25 @@
 # CommunityPlatform
 
-A modular monolith for independently governed communities. One platform account can join several communities and hold different responsibilities in each. This long-term engineering project focuses on access boundaries, data integrity and maintainable delivery.
+A working multi-community forum built as a Java 25 / Spring Boot 4.2.0 modular monolith with a React, TypeScript and Ant Design client. Accounts can participate in multiple communities with different roles. PostgreSQL enforces scoped relationships; the API checks the current community and board permissions on each operation.
 
-## Functional forum experiment
+## Try the forum
 
-[Local startup and demo accounts](docs/mvp-development.md) | [Access rules and schema](docs/mvp-design.md)
+Start the experiment-specific PostgreSQL database, the backend with the postgres profile, and the frontend with Vite. Open the workspace at http://127.0.0.1:15173. Use two browser profiles to try posting as a member and moderating as an administrator. A separate demo generator creates real accounts and a discussion with a reply.
 
-The experiment adds same-origin session authentication, community-scoped membership, delegated board permissions, threaded discussions and moderation with appeals. Run the postgres profile for the functional app.
+[Windows and POSIX startup, demo data and test commands](docs/mvp-development.md)
 
 ## Project map
 
 | Path | Purpose |
 | --- | --- |
-| backend/ | Java 25, Spring Boot 4.2.0, Maven Wrapper |
-| frontend/ | React, TypeScript, Vite and Ant Design |
-| [docs/product.md](docs/product.md) | Requirements, MVP and open product questions |
-| [docs/architecture.md](docs/architecture.md) and docs/adr/ | Module contracts and decision records |
-| [docs/development.md](docs/development.md) | Local startup, shutdown and verification |
-| [PLANS.md](PLANS.md) | Milestones, acceptance criteria and next steps |
+| backend/ | Identity, community, membership, authorization, discussions, moderation and audit |
+| frontend/ | Account and community pages, discussion composer, role management, case review and browser tests |
+| compose.yaml | Loopback PostgreSQL development service with a project-specific volume |
+| .github/workflows/ci.yml | Java/PostgreSQL verification, frontend checks and live browser tests |
+| [Product requirements](docs/product.md) | User journeys, original MVP scope and product questions |
+| [MVP design](docs/mvp-design.md) | Implemented module interfaces, permission matrix, ER diagrams and migrations |
+| [MVP decision record](docs/adr/0006-functional-mvp.md) | Provisional product and security decisions |
+| [Engineering milestones](PLANS.md) | Acceptance criteria and progress |
+| [Foundation design](docs/architecture.md) | Original module design and rationale |
 
-The historical Phase 0/1 baseline establishes a development environment and a health dashboard. Product workflows depend on the decisions listed in the product requirements. See the [Chinese engineering report](docs/phase-0-1-report.zh-CN.md) for verification status.
+The functional experiment branches from aa60834. The [foundation report](docs/phase-0-1-report.zh-CN.md) records the preceding phase.

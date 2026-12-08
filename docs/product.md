@@ -1,5 +1,7 @@
 # Product requirements
 
+The experiment implements these journeys using the [provisional product decisions](adr/0006-functional-mvp.md) and [effective permissions](mvp-design.md). The open questions below remain product-owner review items.
+
 ## Confirmed scope
 
 A platform user has one identity across communities. Community membership is a relationship with exactly one community. Alice can own a camera club while participating as a regular member in a travel club. Her camera-club responsibilities grant no rights over travel-club members, boards, content or reports.

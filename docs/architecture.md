@@ -1,5 +1,7 @@
 # Architecture
 
+The design below records the foundation proposal. The [implemented MVP architecture](mvp-design.md) describes the running modules, relational model and verification boundaries.
+
 One Spring Boot process and one independently built browser client. The HTTP adapter maps requests to application commands and safe response types. Each use case owns its transaction. Future persistence adapters and tables belong to the module that owns the invariant. The current executable surface is operational health and a foundation status contract.
 
 ## Proposed module contracts

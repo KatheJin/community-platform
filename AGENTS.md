@@ -1,5 +1,7 @@
 # Engineering guidelines
 
+For experiment/forum-mvp, the owner authorized provisional policy decisions and full vertical implementation. ADR 0006 governs this branch; record policy changes there and run the functional regressions in docs/mvp-development.md. Foundation-only scope below describes the original milestone.
+
 Work from the requested base in a topic branch. Inspect the worktree first and preserve existing edits. Keep each independently verifiable change in a focused commit. Use the Maven Wrapper and the frontend package scripts. Keep documentation and code comments in English, and use Chinese for the phase report.
 
 ## Implementation
