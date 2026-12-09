@@ -23,7 +23,10 @@ export function ProfileDetails({handle}:{handle:string}) {
       <label><input name="visible" type="checkbox" defaultChecked={p.bio_visible}/>{t('Show biography to signed-in users')}</label>
     </Action>}</Result>{revision>0 && <p role="status">{t('Saved.')}</p>}</section><section className="panel"><h2>{t('Your latest posts')}</h2>
     <Result state={posts}>{list=>list.length?<ul>{list.map(p=><li key={p.id}><a href={home(p.community_id)+'/posts/'+p.id}>{p.title}</a></li>)}</ul>:<p>{t('No visible posts.')}</p>}</Result>
-    </section></div>
+    </section><section className="panel"><h2>{t('Account settings')}</h2><Action label={t('Change password')} run={async d=>{
+      await request('/api/auth/password','POST',{currentPassword:value(d,'current'),newPassword:value(d,'next')});location.assign('/login?changed=1')
+    }}><label>{t('Current password')}<input name="current" type="password" autoComplete="current-password" required maxLength={128}/></label>
+      <label>{t('New password')}<input name="next" type="password" autoComplete="new-password" minLength={12} maxLength={128} required/></label></Action></section></div>
 }
 export function ActivityPage() {
   const [rev,setRev]=useState(0),[sent,setSent]=useState(false)

@@ -1,4 +1,9 @@
 export const messages = {
+  "Read-only demo · Sample communities and discussions":["只读演示 · 社区和帖子均为演示数据","閲覧専用デモ · コミュニティと投稿はサンプルです"],
+  "Change password":["修改密码","パスワードを変更"],
+  "New password":["新密码","新しいパスワード"],
+  "Current password":["当前密码","現在のパスワード"],
+  "Password changed. Sign in again.":["密码已修改，请重新登录。","パスワードを変更しました。もう一度ログインしてください。"],
   "Markdown preview": ["Markdown 预览","Markdown プレビュー"],
   "Tags (comma-separated)": ["标签（逗号分隔）","タグ（カンマ区切り）"],
   "Draft saved in this tab.": ["草稿保存在当前标签页。","下書きはこのタブに保存されます。"],

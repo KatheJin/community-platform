@@ -30,6 +30,7 @@ function Account({register}:{register:boolean}) {
         location.assign('/')
       }
     }}>
+      {location.search==='?changed=1' && <p role="status">{t('Password changed. Sign in again.')}</p>}
       {location.search==='?registered=1' && <p>{t("Account created. Sign in to continue.")}</p>}
       <label>{t("Handle")}<input name="handle" required pattern="[a-z][a-z0-9_]{2,31}" maxLength={32} autoComplete="username"/></label>
       {register && <small>{t("Use 3–32 lowercase letters, digits or underscores. Start with a letter.")}</small>}
@@ -75,6 +76,7 @@ function App() {
   useLayoutEffect(() => { document.documentElement.lang = language },[language])
   const route=location.pathname.replace(/\/$/,'') || '/'
   const session=useLoad<{handle:string}>('/api/auth/me')
+  const site=useLoad<{demo:boolean}>('/api/site')
   const who=session.data?.handle
   const path=route.split('/')
   let page
@@ -96,12 +98,13 @@ function App() {
     <a className="skip" href="#content">{t('Skip to content')}</a>
     <header><div className="bar"><a className="brand" href="/"><span className="brand-mark" aria-hidden="true">C</span>CommunityPlatform</a><nav aria-label={t("Main navigation")}>
       <a href="/discover">{t("Discover")}</a><a href="/search">{t('Search')}</a>{who?<><InboxLink/><a href="/profile">{who}</a><Action label={t("Sign out")} run={async()=>{await request('/api/auth/logout','POST');try{Object.keys(sessionStorage).filter(k=>k.startsWith('forum.draft.')).forEach(k=>sessionStorage.removeItem(k))}catch{/* storage unavailable */}location.assign('/')}}/></>:
-      <><a href="/login">{t("Sign in")}</a><a href="/register">{t("Register")}</a></>}<label className="language"><span className="sr-only">{t('Language')}</span><select value={language} onChange={e=>selectLocale(e.target.value)}>
+      !site.data?.demo && <><a href="/login">{t("Sign in")}</a><a href="/register">{t("Register")}</a></>}<label className="language"><span className="sr-only">{t('Language')}</span><select value={language} onChange={e=>selectLocale(e.target.value)}>
         <option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="ja" lang="ja">日本語</option></select></label></nav></div></header>
     <main className={path[1]==='c'?'tenant':undefined} onInvalidCapture={e=>{
       const field = e.target as HTMLInputElement
       if (field.validity) field.setCustomValidity(t(field.validity.valueMissing?'Fill in this field.':'Enter a valid value.'))
     }} onInputCapture={e=>{const field=e.target as HTMLInputElement;field.setCustomValidity?.('')}} id="content" tabIndex={-1}>{session.error && !signedOut(session.error) && <p role="alert">{t("Unable to load your session.")} <a href={location.href}>{t("Retry")}</a></p>}
+      {site.data?.demo && <p className="experiment demo-label">{t('Read-only demo · Sample communities and discussions')}</p>}
       {page??<h1>{t("Page not found")}</h1>}</main><footer><a href="/status">{t("View service status")}</a></footer>
   <Confirmation/></ConfigProvider>
 }

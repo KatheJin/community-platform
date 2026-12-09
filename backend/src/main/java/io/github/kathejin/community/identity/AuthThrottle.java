@@ -42,7 +42,7 @@ final class AuthThrottle extends OncePerRequestFilter {
             FilterChain chain) throws ServletException, IOException {
         String path = request.getServletPath();
         boolean registration = path.equals("/api/auth/register");
-        if (request.getMethod().equals("POST") && (registration || path.equals("/api/auth/login"))
+        if (request.getMethod().equals("POST") && (registration || (path.equals("/api/auth/login") || path.equals("/api/auth/password")))
                 && !allow(request.getRemoteAddr(), registration)) {
             response.setStatus(429);
             response.setHeader("Retry-After", "60");

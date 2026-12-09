@@ -44,6 +44,21 @@ class Accounts {
         }
     }
 
+    record Change(@NotBlank @Size(max=128) String currentPassword,@NotNull @Size(min=12,max=128) String newPassword) {}
+    @PostMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void change(@Valid @RequestBody Change input,Principal actor,jakarta.servlet.http.HttpServletRequest request) {
+        String hash=db.queryForObject("select password_hash from account where handle=?",String.class,actor.getName());
+        if(hash==null || !encoder.matches(input.currentPassword(),hash)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        if(input.currentPassword().equals(input.newPassword())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        int changed=db.update("update account set password_hash=?,credential_version=credential_version+1 where handle=? and password_hash=?",
+            encoder.encode(input.newPassword()),actor.getName(),hash);
+        if(changed!=1) throw new ResponseStatusException(HttpStatus.CONFLICT);
+        var session=request.getSession(false);
+        if(session!=null)session.invalidate();
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+    }
+
     @GetMapping("/me")
     Map<String,String> me(Principal actor) {
         return Map.of("handle", actor.getName());

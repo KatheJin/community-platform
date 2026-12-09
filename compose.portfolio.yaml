@@ -1,0 +1,100 @@
+name: communityplatform-portfolio
+services:
+  db:
+    restart: unless-stopped
+    mem_limit: 768m
+    image: pgvector/pgvector:0.8.1-pg16
+    command: ["postgres","-c","log_min_error_statement=panic","-c","log_error_verbosity=terse","-c","log_parameter_max_length_on_error=0"]
+    environment:
+      POSTGRES_PASSWORD: ${BETA_DB_ADMIN_PASSWORD:?Set an independent bootstrap password}
+      POSTGRES_DB: ${PORTFOLIO_DB:?Use the release launcher}
+      BETA_DB_PASSWORD: ${COMMUNITY_DB_PASSWORD:?Set beta application password}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./ops/portfolio/init-db.sh:/docker-entrypoint-initdb.d/10-beta.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${PORTFOLIO_DB:?Use the release launcher}"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  api:
+    restart: unless-stopped
+    mem_limit: 768m
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${PORTFOLIO_DB:?Use the release launcher}
+      SPRING_DATASOURCE_USERNAME: forum_app
+      COMMUNITY_DB_PASSWORD: ${COMMUNITY_DB_PASSWORD}
+      COMMUNITY_BIND_ADDRESS: 0.0.0.0
+      SEARCH_INDEX_ENABLED: ${SEARCH_INDEX_ENABLED:-false}
+      COMMUNITY_COOKIE_SECURE: "true"
+      COMMUNITY_DEMO_READ_ONLY: ${PORTFOLIO_READ_ONLY:-true}
+      COMMUNITY_METRICS_TOKEN: ${PORTFOLIO_METRICS_TOKEN}
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,prometheus
+    depends_on:
+      db: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD","wget","-q","-O","/dev/null","http://127.0.0.1:18081/api/health?probe=readiness"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  encoder:
+    restart: unless-stopped
+    profiles: [semantic]
+    mem_limit: 2g
+    build: ./embedding
+    network_mode: service:api
+    depends_on: [api]
+    volumes:
+      - ./.search-model:/model:ro
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+  web:
+    restart: unless-stopped
+    mem_limit: 192m
+    build: ./frontend
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "${PORTFOLIO_BIND:-127.0.0.1}:${PORTFOLIO_PORT:-18541}:8443"
+    volumes:
+      - ./.portfolio/${PORTFOLIO_DB}/tls:/run/tls:ro
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx]
+    security_opt: [no-new-privileges:true]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitor]
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=2d"]
+    volumes:
+      - ./ops/portfolio/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./.portfolio/${PORTFOLIO_DB}/metrics-token:/run/metrics-token:ro
+      - metrics:/prometheus
+  grafana:
+    image: grafana/grafana:12.2.0
+    profiles: [monitor]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${PORTFOLIO_GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports: ["127.0.0.1:${PORTFOLIO_GRAFANA_PORT:-18543}:3000"]
+    volumes:
+      - ./ops/portfolio/grafana:/etc/grafana/provisioning:ro
+      - ./ops/portfolio/dashboard.json:/var/lib/grafana/dashboards/forum.json:ro
+volumes:
+  metrics: {}
+  data: {}
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${PORTFOLIO_SUBNET:?Use the release launcher}

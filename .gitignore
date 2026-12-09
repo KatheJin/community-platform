@@ -25,3 +25,5 @@ Thumbs.db
 .search-results/
 __pycache__/
 .search-venv/
+
+.portfolio/

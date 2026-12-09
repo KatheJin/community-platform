@@ -33,9 +33,8 @@ class WebSecurity {
         return handle -> {
             var db = jdbc.getIfAvailable();
             if (db != null) {
-                var user = db.query("select handle, password_hash from account where handle=?",
-                        (rs, n) -> User.withUsername(rs.getString(1)).password(rs.getString(2))
-                                .roles("USER").build(), handle);
+                var user = db.query("select handle, password_hash, credential_version from account where handle=?",
+                        (rs, n) -> new ForumUser(rs.getString(1),rs.getString(2),rs.getLong(3)), handle);
                 if (!user.isEmpty()) return user.getFirst();
             }
             throw new UsernameNotFoundException("Account unavailable");
@@ -43,14 +42,23 @@ class WebSecurity {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http,
+    SecurityFilterChain security(HttpSecurity http, ObjectProvider<JdbcTemplate> database,
+            io.micrometer.core.instrument.MeterRegistry metrics,
+            @org.springframework.beans.factory.annotation.Value("${community.demo.read-only:false}") boolean demo,
+            @org.springframework.beans.factory.annotation.Value("${community.metrics.token:}") String metricsToken,
             @org.springframework.beans.factory.annotation.Value("${community.auth.registrations-per-minute:12}") int registrations,
             @org.springframework.beans.factory.annotation.Value("${community.auth.logins-per-minute:30}") int logins) throws Exception {
         return http.authorizeHttpRequests(r -> r
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness", "/actuator/health/liveness").permitAll()
+                .requestMatchers(HttpMethod.GET,"/actuator/prometheus").access((auth,ctx)->{
+                    var supplied=ctx.getRequest().getHeader("Authorization");
+                    boolean ok=metricsToken.length()>=32 && supplied!=null && java.security.MessageDigest.isEqual(
+                        ("Bearer "+metricsToken).getBytes(java.nio.charset.StandardCharsets.UTF_8),supplied.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    return new org.springframework.security.authorization.AuthorizationDecision(ok);
+                })
                 .requestMatchers("/actuator","/actuator/**").denyAll()
-                .requestMatchers("/api/health", "/api/auth/csrf", "/api/auth/register").permitAll()
+                .requestMatchers("/api/health", "/api/site", "/api/auth/csrf", "/api/auth/register").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/discussions", "/api/communities", "/api/communities/*",
                         "/api/communities/*/boards", "/api/communities/*/posts",
                         "/api/communities/*/posts/*").permitAll()
@@ -58,10 +66,11 @@ class WebSecurity {
                 .anyRequest().authenticated())
             .csrf(c -> c.ignoringRequestMatchers("/api/health"))
             .requestCache(c -> c.disable())
+            .addFilterAfter(new SessionPolicy(database,demo), org.springframework.security.web.context.SecurityContextHolderFilter.class)
             .addFilterBefore(new AuthThrottle(java.time.Clock.systemUTC(),registrations,logins), org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
             .formLogin(c -> c.loginProcessingUrl("/api/auth/login")
-                    .successHandler((request, response, auth) -> response.setStatus(204))
-                    .failureHandler((request, response, failure) -> problem(response, 401)))
+                    .successHandler((request, response, auth) -> {metrics.counter("forum.auth.login","outcome","success").increment();response.setStatus(204);})
+                    .failureHandler((request, response, failure) -> {metrics.counter("forum.auth.login","outcome","failure").increment();problem(response,401);}))
             .logout(c -> c.logoutUrl("/api/auth/logout").deleteCookies("JSESSIONID")
                     .logoutSuccessHandler((request, response, auth) -> response.setStatus(204)))
             .exceptionHandling(c -> c.authenticationEntryPoint((req, res, ex) -> problem(res, managementPath(req) ? 404 : 401))
