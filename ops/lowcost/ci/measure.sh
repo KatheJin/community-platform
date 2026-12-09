@@ -4,10 +4,14 @@ set -euo pipefail
 out="$RUNNER_TEMP/budget-results"
 work=$(mktemp -d "$RUNNER_TEMP/demo-vm.XXXXXXXX")
 mkdir -p "$out" "$work/fs"
-start=$(date +%s)
-bash ops/lowcost/build-images.sh "$work/distribution"
-echo "IMAGE_BUILD_EXPORT_SECONDS=$(( $(date +%s) - start ))" | tee "$out/build.txt"
-cp "$work/distribution/images.txt" "$work/distribution/SHA256SUMS" "$out/"
+distribution=${1:-$work/distribution}
+if [[ $# == 0 ]]; then
+  start=$(date +%s)
+  bash ops/lowcost/build-images.sh "$distribution"
+  echo "IMAGE_BUILD_EXPORT_SECONDS=$(( $(date +%s) - start ))" | tee "$out/build.txt"
+fi
+(cd "$distribution" && sha256sum -c SHA256SUMS)
+cp "$distribution/images.txt" "$distribution/SHA256SUMS" "$out/"
 docker build -q -t demo-vm-os -f ops/lowcost/ci/Guest.Dockerfile ops/lowcost/ci
 container=$(docker create demo-vm-os)
 docker export "$container" | sudo tar --numeric-owner -xf - -C "$work/fs"
@@ -22,7 +26,7 @@ sudo install -m 644 "$work/cert.pem" "$work/fs/opt/test-tls/cert.pem"
 export DEMO_TEST_SPKI
 DEMO_TEST_SPKI=$(openssl x509 -in "$work/cert.pem" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | openssl base64 -A)
 git archive HEAD | sudo tar -xf - -C "$work/fs/opt/forum"
-sudo mv "$work/distribution/images.tar.gz" "$work/fs/opt/images.tar.gz"
+sudo cp "$distribution/images.tar.gz" "$work/fs/opt/images.tar.gz"
 sudo cp -L "$work"/fs/boot/vmlinuz-* "$work/kernel"
 sudo cp -L "$work"/fs/boot/initrd.img-* "$work/initrd"
 truncate -s 8G "$work/base.raw"

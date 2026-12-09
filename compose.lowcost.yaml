@@ -4,7 +4,7 @@ x-logging: &logs
   options: {max-size: "4m", max-file: "2"}
 services:
   db:
-    image: pgvector/pgvector:0.8.1-pg16
+    image: communityplatform-db:pg16-demo
     restart: unless-stopped
     logging: *logs
     mem_limit: 160m

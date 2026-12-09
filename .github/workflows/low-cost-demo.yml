@@ -2,11 +2,8 @@ name: Low-cost demo budget rehearsal
 on:
   push:
     branches: [experiment/low-cost-demo]
-    paths:
-      - 'compose.lowcost.yaml'
-      - 'ops/lowcost/**'
-      - 'frontend/scripts/lowcost-review.mjs'
-      - '.github/workflows/low-cost-demo.yml'
+    # Distribution runs both guest budgets on its exact saved image bytes.
+    paths: ['.github/workflows/low-cost-demo.yml']
   workflow_dispatch:
 permissions:
   contents: read

@@ -6,7 +6,7 @@ import sys
 import tarfile
 
 TAGS = {
-    "db": "pgvector/pgvector:0.8.1-pg16",
+    "db": "communityplatform-db:pg16-demo",
     "api": "communityplatform-api:portfolio-v0.1.0",
     "web": "communityplatform-web:portfolio-v0.1.0",
 }
@@ -56,7 +56,7 @@ def verify(dist, inspected, packaging_commit, runtime_commit):
         summary.append("| " + image["tag"] + " | " + " | ".join(map(str, counts.values())) + " |")
     summary += ["", "Counts are reported package findings, including unfixed entries. Inspect each JSON report and its fixed versions before public startup. A successful build records completed scans; it does not approve unresolved vulnerabilities.", ""]
     (dist / "scans/summary.md").write_text("\n".join(summary))
-    record = {"application_commit": "f055ba2501bff1112e2408ff340b22a31c98ac8e",
+    record = {"application_commit": packaging_commit,
               "runtime_commit": runtime_commit, "packaging_commit": packaging_commit, "images": images}
     (dist / "image-manifest.json").write_text(json.dumps(record, indent=2) + "\n")
 

@@ -4,33 +4,17 @@ Use a dedicated Ubuntu 24.04 amd64 host. One vCPU and 1 GiB RAM is the smallest 
 
 ## 1. Download a scanned Actions distribution
 
-For the Lightsail target, use a successful **Low-cost demo distribution** run on `experiment/low-cost-demo`. The job uses the pinned runtime revision below. It checks the three archived config digests against the three scan report IDs and starts the demo on its disposable runner. Download the `forum-demo-linux-amd64-<run>-<attempt>` artifact. The ZIP includes `forum-demo.tar`, its SHA-256 file, the image inventory and full Trivy reports. Use the **tar** digest printed in the job summary when checking the tar. The separate Actions transport digest covers the outer ZIP.
+For the Lightsail target, use a successful **Low-cost demo distribution** run on `experiment/low-cost-demo`. Use the packaging commit listed in the artifact manifest. Both guest sizes run the exact exported image archive. It checks the three archived config digests against the three scan report IDs and starts the demo on its disposable runner. Download the `forum-demo-linux-amd64-<run>-<attempt>` artifact. The ZIP includes `forum-demo.tar`, its SHA-256 file, the image inventory and full Trivy reports. Use the **tar** digest printed in the job summary when checking the tar. The separate Actions transport digest covers the outer ZIP.
 
 On your workstation, inspect `scans/summary.md` and the affected packages, fixed versions and severities in the three JSON reports. Deploy only after reviewing outstanding risk. Copy the inner `forum-demo.tar` by authenticated SSH/SFTP to `/home/ubuntu/forum-demo.tar`. On the target enter `sudo -i`, set `BUNDLE=/home/ubuntu/forum-demo.tar`, then `read -rp 'Trusted tar SHA-256 from Actions: ' EXPECTED_SHA256` and continue at **2. Import on the target**. No GitHub credentials, build toolchain or scanner are required on the server.
 
 The target has 909 MiB visible RAM, with 542 MiB reported available after Docker setup. The 1 GiB guest in CI had 961 MiB visible. Verify disk and memory headroom during import and startup, and kernel OOM counters and container restarts afterwards. The capacity report applies to its recorded images; subsequent builds may have updated base layers.
 
-### Manual builder reference
+### Build provenance
 
-Run the following on a trusted Linux amd64 builder with Git, Docker, network access, a full clone and sufficient space for layers. The deployment revision below is the one exercised by CI. The application build uses the v0.1.0 source. Base tags may resolve to different images over time. Scan **the actual three distribution images** for current vulnerabilities and rehearse that image set before approving it.
+Run 48340582945 (b364b72) contained 20 critical and 192 high package findings. Hold that artifact from public deployment. For its replacement compare each full Trivy report and the separate high/critical review ledger against the original, including findings without a listed fix. Review outstanding risk before public startup. The normal PR regression, old PostgreSQL 16 volume upgrade, independent restore, both VM budgets and scanner identity checks are separate acceptance evidence.
 
-```bash
-set -euo pipefail
-rev=1b08a81f8fa7c5a872a0c936daeeeb50ee0eb14b
-git worktree add --detach ../forum-demo-build "$rev"
-cd ../forum-demo-build
-out=$(mktemp -d)
-dist="$out/forum-demo"
-bash ops/lowcost/build-images.sh "$dist"
-git archive --format=tar.gz -o "$dist/runtime.tar.gz" "$rev" \
-  compose.lowcost.yaml frontend/nginx.conf ops/lowcost/demo ops/lowcost/install-cert.sh \
-  ops/lowcost/systemd ops/portfolio/release.py ops/portfolio/demo.sql ops/portfolio/init-db.sh
-(cd "$dist" && sha256sum runtime.tar.gz >> SHA256SUMS)
-(cd "$out" && tar -cf forum-demo.tar forum-demo)
-sha256sum "$out/forum-demo.tar"
-```
-
-Record the outer SHA-256, deployment SHA and image inventory in a trusted release record. Verify the target's SSH host key, then transfer `forum-demo.tar` to a private staging directory with SCP/SFTP. Authenticate the expected outer digest independently of the transferred file. Keep the previous approved bundle off-host. The budget rehearsal artifact holds measurements; the separate distribution job ships the scanned images.
+For an isolated manual build use a full checkout of the reviewed commit, then run `bash ops/lowcost/build-images.sh /path/to/new-output` on a dedicated amd64 builder. This produces images and checksums only. The distribution workflow produces the scanned release bundle. A later build may resolve different base or package revisions; identify the actual approved build using its image IDs and tar digest. Keep the prior distribution off-host for recovery.
 
 ## 2. Import on the target
 
@@ -54,7 +38,7 @@ cd forum-demo
 sha256sum -c SHA256SUMS
 docker load -i images.tar.gz
 docker image inspect -f '{{.RepoTags}} {{.Id}} {{.Size}}' \
-  pgvector/pgvector:0.8.1-pg16 communityplatform-api:portfolio-v0.1.0 \
+  communityplatform-db:pg16-demo communityplatform-api:portfolio-v0.1.0 \
   communityplatform-web:portfolio-v0.1.0 | diff - images.txt
 mkdir -m 700 /srv/community-platform
 tar -xzf runtime.tar.gz -C /srv/community-platform

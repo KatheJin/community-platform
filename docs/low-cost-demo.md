@@ -1,6 +1,6 @@
 # Small-host portfolio demo
 
-This experimental deployment takes its application images from CommunityPlatform v0.1.0 (`f055ba2501bf`). It serves the React production build, Spring Boot API and a real PostgreSQL 16 database. Public visitors can open the seeded communities, posts and replies, filter content, search and change languages. Eight sample posts and eight replies across three communities are created transactionally in a dedicated volume. The pgvector extension remains available for Flyway compatibility. There is no encoder process, indexing scheduler, Prometheus or Grafana in this Compose project.
+This experimental deployment updates the images and dependencies of CommunityPlatform v0.1.0 (`f055ba2501bf`). It serves the React production build, Spring Boot API and a real PostgreSQL 16 database. Public visitors can open the seeded communities, posts and replies, filter content, search and change languages. Eight sample posts and eight replies across three communities are created transactionally in a dedicated volume. The pgvector extension remains available for Flyway compatibility. There is no encoder process, indexing scheduler, Prometheus or Grafana in this Compose project.
 
 For the approved target hostname, offline distribution steps and public-launch acceptance, see the [Ubuntu operator guide](ubuntu-demo.md), [measured results](low-cost-results.zh-CN.md) and [security review](low-cost-review.md).
 
@@ -22,14 +22,14 @@ On a **separate Linux amd64 builder** with Git, Docker, network access and space
 bash ops/lowcost/build-images.sh /tmp/communityplatform-image-export
 ```
 
-This builds the Java and frontend images from the published release commit and exports all three runtime images. CI uses the same builder outside the measured guest. Preserve the resulting image IDs and checksums together with the deployment commit. Transfer the files through an authenticated channel; compare the checksum manifest against the builder's trusted copy. The default workflow retains only small reports, not registry packages, image archives, keys or database dumps.
+This builds the Java and frontend images from the checked-out security revision and exports all three runtime images. CI uses the same builder outside the measured guest. Preserve the resulting image IDs and checksums together with the deployment commit. Transfer the files through an authenticated channel; compare the checksum manifest against the builder's trusted copy. The default workflow retains only small reports, not registry packages, image archives, keys or database dumps.
 
 On a dedicated Linux amd64 host with Docker Engine, Compose v2, Python 3, OpenSSL, util-linux and iproute2, place this branch at `/srv/community-platform`. Protect the checkout and generated secrets with operator-only filesystem permissions. At the image archive directory run:
 
 ```sh
 sha256sum -c SHA256SUMS
 docker load -i images.tar.gz
-docker image inspect -f '{{.RepoTags}} {{.Id}} {{.Size}}' pgvector/pgvector:0.8.1-pg16 communityplatform-api:portfolio-v0.1.0 communityplatform-web:portfolio-v0.1.0 | diff - images.txt
+docker image inspect -f '{{.RepoTags}} {{.Id}} {{.Size}}' communityplatform-db:pg16-demo communityplatform-api:portfolio-v0.1.0 communityplatform-web:portfolio-v0.1.0 | diff - images.txt
 ```
 
 The runtime Compose file has no build directives. The launcher specifies `--no-build --pull never`. Reserve disk for Docker, image import and rollback, PostgreSQL and backup retention; 8 GiB is the synthetic guest's virtual disk size, not a production storage recommendation. Avoid simultaneously retaining multiple build caches on the public host.

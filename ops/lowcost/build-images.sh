@@ -8,14 +8,14 @@ mkdir "$dest"
 cd "$(dirname "$0")/../.."
 src=$(mktemp -d)
 trap 'rm -rf -- "$src"' EXIT
-base=f055ba2501bff1112e2408ff340b22a31c98ac8e
+base=$(git rev-parse HEAD)
 git archive "$base" backend frontend | tar -xf - -C "$src"
 api=communityplatform-api:portfolio-v0.1.0
 web=communityplatform-web:portfolio-v0.1.0
-db=pgvector/pgvector:0.8.1-pg16
-docker build -q -t "$api" "$src/backend"
-docker build -q -t "$web" "$src/frontend"
-docker pull "$db"
+db=communityplatform-db:pg16-demo
+docker build --pull -q -t "$api" "$src/backend"
+docker build --pull -q -t "$web" "$src/frontend"
+docker build --pull -q -t "$db" - < ops/distribution/db.Dockerfile
 docker image inspect -f '{{.RepoTags}} {{.Id}} {{.Size}}' "$db" "$api" "$web" >"$dest/images.txt"
 docker save "$db" "$api" "$web" | gzip -1 >"$dest/images.tar.gz"
 (cd "$dest" && sha256sum images.tar.gz images.txt >SHA256SUMS)

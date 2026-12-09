@@ -9,14 +9,14 @@ dist="$work/forum-demo"
 out="$RUNNER_TEMP/distribution"
 mkdir "$out"
 bash ops/lowcost/build-images.sh "$dist"
-runtime=1b08a81f8fa7c5a872a0c936daeeeb50ee0eb14b
+runtime=$GITHUB_SHA
 git archive --format=tar.gz -o "$dist/runtime.tar.gz" "$runtime" \
   compose.lowcost.yaml frontend/nginx.conf ops/lowcost/demo ops/lowcost/install-cert.sh \
   ops/lowcost/systemd ops/portfolio/release.py ops/portfolio/demo.sql ops/portfolio/init-db.sh
 
 reports="$dist/scans"
 mkdir "$reports"
-db=pgvector/pgvector:0.8.1-pg16
+db=communityplatform-db:pg16-demo
 api=communityplatform-api:portfolio-v0.1.0
 web=communityplatform-web:portfolio-v0.1.0
 docker image inspect "$db" "$api" "$web" > "$work/inspect.json"
@@ -29,7 +29,14 @@ for pair in "db=$db" "api=$api" "web=$web"; do
     --timeout 8m --format json --output "$reports/${pair%%=*}.json" "${pair#*=}"
 done
 python3 ops/distribution/verify.py "$dist" "$work/inspect.json" "$GITHUB_SHA" "$runtime"
+python3 ops/distribution/review_findings.py "$reports" "$dist/image-manifest.json" "$reports/findings.jsonl"
 (cd "$dist" && sha256sum images.tar.gz images.txt runtime.tar.gz image-manifest.json scans/* > SHA256SUMS && sha256sum -c SHA256SUMS)
+
+cp "$dist/image-manifest.json" "$out/"
+cp -r "$reports" "$out/"
+cat "$reports/summary.md" | tee -a "$GITHUB_STEP_SUMMARY"
+bash ops/distribution/db-upgrade.sh
+bash ops/lowcost/ci/measure.sh "$dist"
 
 # Exercise the packaged runtime against the scanned images, without pulling or compiling.
 mkdir "$work/rehearsal"
@@ -46,7 +53,4 @@ curl --cacert .lowcost/probe.pem -4fsS https://localhost:18544/api/discussions |
 cd "$root"
 tar -cf "$out/forum-demo.tar" -C "$work" forum-demo
 (cd "$out" && sha256sum forum-demo.tar > forum-demo.tar.sha256 && sha256sum -c forum-demo.tar.sha256)
-cp "$dist/image-manifest.json" "$out/"
-cp -r "$reports" "$out/"
 cat "$out/forum-demo.tar.sha256" | tee -a "$GITHUB_STEP_SUMMARY"
-cat "$reports/summary.md" | tee -a "$GITHUB_STEP_SUMMARY"
