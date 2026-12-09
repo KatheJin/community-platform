@@ -54,5 +54,10 @@ test('feed, bookmarks and aggregate counts track current access; changing a pass
     expect((await old.get('/api/auth/me')).status()).toBe(401)
     expect((await login(old,owner)).status()).toBe(401)
     expect((await login(old,{...owner,password:updated})).status()).toBe(204)
+    await page.goto('/login')
+    await page.getByLabel('Handle',{exact:true}).fill(owner.handle)
+    await page.getByLabel('Password',{exact:true}).fill(owner.password)
+    await page.getByRole('button',{name:'Sign in',exact:true}).click()
+    await expect(page.getByRole('alert')).toHaveText('Check your handle and password.')
   }finally{await other.dispose();await old.dispose()}
 })

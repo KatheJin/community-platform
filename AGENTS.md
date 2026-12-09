@@ -1,5 +1,7 @@
 # Engineering guidelines
 
+For the portfolio release, follow ADR 0011, the release operations guide and the PR checks. Work only on the release branch. Use disposable CI projects for migrations, restart, restore and browser verification. Keep the manual acceptance stack and all other projects isolated. Keep the search model and ranking frozen.
+
 For experiment/forum-beta, use ADRs 0006–0009, the beta runbook and the beta review. Verify all four CI jobs before handoff. Use the beta Compose projects and add a regression for any new access boundary.
 
 For experiment/forum-mvp, the owner authorized provisional policy decisions and full vertical implementation. ADR 0006 governs this branch; record policy changes there and run the functional regressions in docs/mvp-development.md. Foundation-only scope below describes the original milestone.

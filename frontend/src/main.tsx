@@ -28,7 +28,8 @@ function Account({register}:{register:boolean}) {
       } else {
         try {await request('/api/auth/login','POST',new URLSearchParams({username:handle,password}))}
         catch(err){if(err instanceof ApiError && err.status===401)throw new Error('Check your handle and password.');throw err}
-        const target=sessionStorage.getItem('forum.request.community'); sessionStorage.removeItem('forum.request.community');
+        let target:string|null=null
+        try{target=sessionStorage.getItem('forum.request.community');sessionStorage.removeItem('forum.request.community')}catch{/* Optional browser storage. */}
         location.assign(target && /^[1-9][0-9]{0,14}$/.test(target)?'/request-access?community='+target:'/')
       }
     }}>

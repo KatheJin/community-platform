@@ -41,6 +41,7 @@ export function CommunityPage({id,boardId,user,demo}:{id:string;boardId?:string;
 export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
   const [rev,reload]=useState(0), [parent,setParent]=useState<number|null>(null)
   const [edit,setEdit]=useState(false), [report,setReport]=useState<number|null|undefined>(undefined)
+  const [commentPublished,setCommentPublished]=useState(false)
   const path=api(id)+'/posts/'+post
   const replyPage=Number(new URLSearchParams(location.search).get('replyPage')??0)
   const detail=useLoad<Detail>(path+'?replyPage='+replyPage,rev), c=useLoad<Community>(api(id),rev)
@@ -66,8 +67,9 @@ export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
         <div className="controls">{thread.writable && !thread.locked && <button onClick={()=>setParent(r.id)}>{t('Reply to #{n}',{n:r.id})}</button>}
         {community.role!=='GUEST' && r.author!==user && <button onClick={()=>setReport(r.id)}>{t('Report comment #{n}',{n:r.id})}</button>}</div></li>)}</ol>
       {(replyPage>0 || thread.hasMoreReplies) && <nav className="controls" aria-label={t("Comments")}>{replyPage>0 && <a href={'?replyPage='+(replyPage-1)+'#replies'}>{t("Previous page")}</a>}{thread.hasMoreReplies && <a href={'?replyPage='+(replyPage+1)+'#replies'}>{t("Next page")}</a>}</nav>}
+      {commentPublished && <p role="status">{t("Comment published.")}</p>}
       {thread.writable && !thread.locked && <Action label={t("Publish comment")} run={async d=>{
-        await request(path+'/replies','POST',{body:value(d,'body'),parentId:parent});setParent(null);update()
+        await request(path+'/replies','POST',{body:value(d,'body'),parentId:parent});setParent(null);setCommentPublished(true);update()
       }}>{parent!==null && <button type="button" onClick={()=>setParent(null)}>{t('Cancel reply to #{n}',{n:parent})}</button>}
         <Field label={t("Comment")} name="body" type="textarea" maxLength={4000}/></Action>}
       {community.role!=='GUEST' && thread.author!==user && <button onClick={()=>setReport(null)}>{t("Report post")}</button>}

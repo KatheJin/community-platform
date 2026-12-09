@@ -16,9 +16,11 @@ if ! curl --retry 40 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:1
   tail -100 "$RUNNER_TEMP/search-api.log"; exit 1
 fi
 python -m unittest discover -s evaluation
-python evaluation/measure.py
-python evaluation/restore.py
-python evaluation/large_real.py
-python evaluation/scale.py
-python evaluation/evidence.py
+if [[ "${SEARCH_FULL_EXPERIMENT:-1}" == "1" ]]; then
+  python evaluation/measure.py
+  python evaluation/restore.py
+  python evaluation/large_real.py
+  python evaluation/scale.py
+  python evaluation/evidence.py
+fi
 (cd frontend && SEARCH_REAL=1 npm run test:e2e -- search.spec.ts private-board.spec.ts)

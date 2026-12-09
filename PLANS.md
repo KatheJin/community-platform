@@ -1,6 +1,6 @@
 # Portfolio release candidate
 
-Base df93d84. Acceptance covers the real feed, composer, scoped endpoints, isolated demo, deployment rehearsal and hiring materials. The frozen retrieval experiment remains available on workflow dispatch.
+Base df93d84. Acceptance covers the real feed, composer, scoped endpoints, isolated demo, deployment rehearsal and hiring materials. The frozen retrieval experiment remains available on workflow dispatch. Draft PR #5 carries the isolated release. Real TLS startup, duplicate seeding, all-table restore, model-off operation, the internal Prometheus scrape and the Grafana dashboard passed on run 48265143320. The browser regression exposed a tag validator and a test client parsing an empty response; both changes are tracked in the release history. Run 48266112760 passed 29 Java tests, 19 frontend tests, 10 model-off browser scenarios and the operations rehearsals. The final release workflow also exercises the real-model browser smoke separately from the frozen benchmarks. See the [RC evidence and remaining gates](docs/portfolio/release.zh-CN.md).
 
 # Multilingual search experiment
 

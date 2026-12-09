@@ -6,6 +6,10 @@ try{
   for(const [lang,width,height] of [['en',1240,860],['ja',390,844],['zh-CN',768,900]]){
     await page.setViewportSize({width,height})
     await page.goto('https://localhost:18541/')
+    await page.keyboard.press('Tab')
+    if(!(await page.locator('a.skip').evaluate(el=>el===document.activeElement)))throw Error('Keyboard skip link unavailable')
+    await page.keyboard.press('Enter')
+    if(!(await page.locator('main').evaluate(el=>el===document.activeElement)))throw Error('Skip link did not move focus')
     await page.locator('header select').selectOption(lang)
     await page.locator('.thread-list .topic').first().waitFor()
     if(await page.locator('.thread-list .topic').count()!==8)throw Error('Missing demo topics')

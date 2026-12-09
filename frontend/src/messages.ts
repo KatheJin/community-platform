@@ -9,6 +9,7 @@ export const messages = {
   "Tags (comma-separated)": ["标签（逗号分隔）","タグ（カンマ区切り）"],
   "Draft saved in this tab.": ["草稿保存在当前标签页。","下書きはこのタブに保存されます。"],
   "Draft storage unavailable.": ["当前无法保存本地草稿。","下書きを保存できません。"],
+  "Comment published.":["评论已发布。","コメントを投稿しました。"],
   "Discussion published.": ["帖子已发布。","スレッドを公開しました。"],
   "Latest discussions": ["最新讨论","新着スレッド"],
   "Recently active": ["最近活跃","最近の更新"],

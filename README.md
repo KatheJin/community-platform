@@ -1,25 +1,75 @@
 # CommunityPlatform
 
-A multi-tenant forum built with Java 25, Spring Boot 4.2.0, PostgreSQL, React, TypeScript and Ant Design. Each community owns its membership, board permissions and moderation process.
+A multilingual discussion forum for independent communities. One account can moderate a board in one community and read another as a guest. Community membership, board permissions and content visibility are checked by the server on every resource read, including feeds, search and saved posts.
 
-## Multilingual hybrid search
+[日本語](README.ja.md) · [Launch the demo](#quick-start) · [API reference](docs/api/README.md) · [Architecture and interview guide](docs/portfolio/interview.md) · [Release checks](https://github.com/KatheJin/CommunityPlatform/pull/5/checks)
 
-This experimental branch extends Product Beta commit c216f9e. Select a community and optional board on the Search page to compare full-text, keyword, semantic and hybrid results in English, 简体中文 or 日本語. The optional CPU encoder also powers related posts and the similar-post check in the composer. Without the encoder the forum serves keyword matches.
+![English discussion feed showing real seeded discussions, reply counts, tags and community navigation](docs/evidence/rc-desktop.jpg)
 
-Start the dedicated database, API, local model and frontend using [the search runbook](docs/search-runbook.md). For measurements and known limitations, see the [Chinese experiment report](docs/semantic-search-report.zh-CN.md), [retrieval protocol](evaluation/README.md) and [search ADR](docs/adr/0010-semantic-search.md).
+## Quick start
 
-## Project map
+From this checkout, with Python 3.10+, Docker Engine with Compose v2 (Docker Desktop on Windows) and network access for the first image build, run:
+
+```sh
+python ops/portfolio/release.py start
+```
+
+Open **https://localhost:18541**. The launcher creates a dedicated PostgreSQL volume and a local self-signed TLS certificate. Inspect the certificate before accepting the browser warning on localhost. The default demo is read-only and includes three sample communities, eight discussions and eight replies. Open a thread, follow its board, filter by tag and switch between English, Japanese and Simplified Chinese. The encoder and monitoring stack are optional.
+
+For registration, posting and management, start an **empty writable installation** with `python ops/portfolio/release.py start --live --port 18542` and register at https://localhost:18542. Each mode has separate configuration, database credentials and data. [Windows, Linux, backup and rollback instructions](docs/portfolio/operations.md)
+
+## What to explore
+
+| User journey | Engineering detail |
+| --- | --- |
+| Discover, discuss and save | Scoped activity feeds, tags, personal bookmarks, Markdown preview, tab-local drafts, reply threads and moderation flags |
+| Manage a community | Invitations, join requests, custom roles, board-level grants, atomic ownership transfer and an overview computed from visible content |
+| Resolve a report | Versioned content, moderation decisions, appeal review by a different reviewer and an audit trail |
+| Follow updates | An unread count and a notification list recheck resource visibility after membership or permission changes |
+| Find a discussion | PostgreSQL full-text and literal substring search; optional experimental multilingual embeddings, hybrid ranking and duplicate suggestions |
+
+## Inside the application
+
+```mermaid
+flowchart TD
+  A["Browser · React / TypeScript / Ant Design"] --> B["NGINX · HTTPS"]
+  B --> C["Spring Boot · session and CSRF"]
+  C --> D["Forum, membership, moderation and search modules"]
+  D --> E["PostgreSQL 16 · Flyway · pgvector"]
+  E --> F["Leased indexing worker"]
+  F --> G["Optional local CPU encoder"]
+  F --> E
+```
+
+The Java 25 modular monolith uses JDBC and composite foreign keys. Scoped queries determine eligible boards before aggregating activity or ranking results. The indexing worker releases database locks before inference and checks the content version again before publishing vectors. A credential generation stored with the account lets a password change invalidate other browser sessions on their next authenticated request.
+
+```mermaid
+erDiagram
+  ACCOUNT ||--o{ MEMBERSHIP : joins
+  COMMUNITY ||--o{ MEMBERSHIP : contains
+  COMMUNITY ||--o{ BOARD : contains
+  BOARD ||--o{ POST : contains
+  POST ||--o{ REPLY : receives
+  ACCOUNT ||--o{ BOOKMARK : saves
+  POST ||--o{ BOOKMARK : references
+```
+
+This diagram shows the reader journey. [Authorization model and tradeoffs](docs/mvp-design.md) · [Schema migrations](backend/src/main/resources/db/migration) · [Release decisions](docs/adr/0011-portfolio-release.md)
+
+## Evidence and limits
+
+The CI workflow runs Java and PostgreSQL/Testcontainers tests, TypeScript, frontend tests and production build, real-browser flows, Docker/TLS startup, backup/restore and optional real ONNX inference. The release rehearsal also exercises a model-disabled demo, private metric scraping and scoped features. [Workflow](.github/workflows/ci.yml) · [Security and release evidence](docs/portfolio/release.zh-CN.md) · [Browser screenshots](docs/portfolio/visual-review.md)
+
+Cross-language retrieval and related discussions are experimental. Long Chinese keyword queries can miss relevant posts; unrelated recommendations were observed. The historical synthetic relevance study reports results by language direction. This release keeps the model and ranking unchanged. [Measured results and failure cases](docs/semantic-search-report.zh-CN.md)
+
+## Repository guide and roadmap
 
 | Path | Responsibility |
 | --- | --- |
-| backend/src/main/java/io/github/kathejin/community/ | Identity, community, membership, authorization, discussions, moderation, notifications, audit and scoped search |
-| backend/src/main/resources/db/migration/ | Append-only PostgreSQL migrations and visibility constraints |
-| frontend/src/ | Localized forum, role and membership management, profiles and inbox |
-| embedding/ | Pinned CPU inference runtime and model contract |
-| evaluation/ | Multilingual collection, rankings, quality and scaling protocols |
-| frontend/e2e/ | Browser workflows against the real API and database |
-| compose.yaml / compose.beta.yaml | Independent development database and full HTTPS container stack |
-| ops/ | Database bootstrap, binary backup, isolated restore and PostgreSQL measurements |
-| .github/workflows/ci.yml | Java and database tests, web checks, browser acceptance and container verification |
+| `backend/` | Spring Security sessions, JDBC application modules, migrations and integration tests |
+| `frontend/` | Trilingual interface, unit tests and Playwright journeys |
+| `embedding/` and `evaluation/` | Pinned local ONNX contract, retrieval corpus and reproducible experiments |
+| `ops/portfolio/` | Isolated launcher, demo fixtures, dashboard, API and rehearsal checks |
+| `docs/` | Product requirements, architecture decisions, historic results and operational handbooks |
 
-The [MVP design](docs/mvp-design.md) includes the permission matrix and relational model. Beta decisions cover [localization and session boundaries](docs/adr/0007-beta-localization-and-security.md), [membership and privacy](docs/adr/0008-membership-and-privacy.md) and [query and deployment trade-offs](docs/adr/0009-query-and-runtime-boundaries.md). Historical reports document the [functional MVP](docs/forum-mvp-report.zh-CN.md) and [foundation](docs/phase-0-1-report.zh-CN.md).
+Next review gates are the repository owner's publication and licensing decisions, a human walkthrough of the redesigned pages and a deployment-specific review of dependencies, backups and traffic limits. Search relevance needs independent human judgments. There is no public deployment claim. Implementation was AI-assisted. Human acceptance reported by the owner and automated evidence are recorded separately in the release report.
