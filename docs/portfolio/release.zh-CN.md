@@ -70,7 +70,7 @@ python ops/portfolio/release.py start --live --port 18542
 
 默认入口为 https://localhost:18541；可写环境为 https://localhost:18542。演示不提供管理员密码。首次运行需 Docker Compose v2、Python 及拉取依赖的网络。生产风格启动使用同一组构建与 TLS 配置。单机 Linux/EC2 的证书、密钥、入口、防火墙、备份、隔离恢复和回滚演练见手册。云资源和真实公网部署均留待所有者决定。[Windows 和 Linux 操作手册](operations.md)
 
-- **公开前**：复核历史邮箱、现有 PR 内容、第三方声明和目标镜像漏洞；当时项目采用 MIT 许可证，当前自有代码采用 [0BSD](../../LICENSE)，仓库公开仍待所有者确认；以实际对外可访问的地址更新作品集。[检查清单](publication.md)
+- **公开前**：复核历史邮箱、现有 PR 内容、第三方声明和目标镜像漏洞；仓库公开仍待所有者确认；以实际对外可访问的地址更新作品集。[检查清单](publication.md)
 - **堆叠顺序**：PR 1 Foundation → PR 2 MVP → PR 3 Beta → PR 4 Search → PR 5 RC。每次合并前复核下一层 base、迁移与 CI，保留旧迁移。改写历史或自动合并均不在本次范围内。[冲突处理建议](publication.md#stacked-prs)
 - **求职材料**：提供英语和日语简历描述、LinkedIn Featured 标题和说明，以及带源码位置的九个面试问题。[简历及面试资料](interview.md)
 

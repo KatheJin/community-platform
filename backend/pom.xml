@@ -14,12 +14,6 @@
     <name>backend</name>
     <description>backend</description>
     <url/>
-    <licenses>
-        <license>
-            <name>BSD Zero Clause License</name>
-            <url>https://spdx.org/licenses/0BSD.html</url>
-        </license>
-    </licenses>
     <developers>
         <developer/>
     </developers>
