@@ -67,12 +67,15 @@ public class Discussion {
 
     @GetMapping("/posts/{post}")
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
-    public Map<String,Object> read(@PathVariable long id,@PathVariable long post,Principal p) {
+    public Map<String,Object> read(@PathVariable long id,@PathVariable long post,
+            @RequestParam(defaultValue="0") @Min(0) @Max(1000000) int replyPage,Principal p) {
         var result=threads.visiblePost(id,post,p);
-        result.put("replies",db.queryForList("""
+        var replies=db.queryForList("""
             select id,author,body,parent_id,created_at from reply
-            where community_id=? and post_id=? and not hidden order by id
-            """,id,post));
+            where community_id=? and post_id=? and not hidden order by id limit 51 offset ?
+            """,id,post,replyPage*50);
+        result.put("hasMoreReplies",replies.size()>50);
+        result.put("replies",replies.subList(0,Math.min(50,replies.size())));
         return result;
     }
 

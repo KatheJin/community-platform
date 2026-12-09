@@ -42,7 +42,8 @@ export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
   const [rev,reload]=useState(0), [parent,setParent]=useState<number|null>(null)
   const [edit,setEdit]=useState(false), [report,setReport]=useState<number|null|undefined>(undefined)
   const path=api(id)+'/posts/'+post
-  const detail=useLoad<Detail>(path,rev), c=useLoad<Community>(api(id),rev)
+  const replyPage=Number(new URLSearchParams(location.search).get('replyPage')??0)
+  const detail=useLoad<Detail>(path+'?replyPage='+replyPage,rev), c=useLoad<Community>(api(id),rev)
   return <Result state={c}>{community=><><CommunityNav id={id} c={community}/><Result state={detail}>{thread=>{
     const update=()=>reload(v=>v+1)
     return <><a href={home(id)+'/boards/'+thread.board_id}>{thread.board_name}</a><h1>{thread.title}</h1>
@@ -60,10 +61,11 @@ export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
       }}><div className="controls"><label><input type="checkbox" name="pinned" defaultChecked={thread.pinned}/>{t("Pin post")}</label>
         <label><input type="checkbox" name="locked" defaultChecked={thread.locked}/>{t("Lock post")}</label></div></Action>}
       <Related id={id} post={post} revision={rev}/><h2>{t("Comments")}</h2>{!thread.replies.length && <p className="empty">{t("No comments yet.")}</p>}
-      <ol className="rows comments">{thread.replies.map(r=><li key={r.id} id={'reply-'+r.id}>
-        <strong>{r.author}</strong>{r.parent_id && <small><a href={'#reply-'+r.parent_id}>{t('Reply to comment #{n}',{n:r.parent_id})}</a></small>}<Markdown source={r.body}/>
+      <ol id="replies" className="rows comments">{thread.replies.map(r=><li key={r.id} id={'reply-'+r.id}>
+        <strong>{r.author}</strong>{r.parent_id && <small>{thread.replies.some(parent=>parent.id===r.parent_id)?<a href={'#reply-'+r.parent_id}>{t('Reply to comment #{n}',{n:r.parent_id})}</a>:t('Reply to comment #{n}',{n:r.parent_id})}</small>}<Markdown source={r.body}/>
         <div className="controls">{thread.writable && !thread.locked && <button onClick={()=>setParent(r.id)}>{t('Reply to #{n}',{n:r.id})}</button>}
         {community.role!=='GUEST' && r.author!==user && <button onClick={()=>setReport(r.id)}>{t('Report comment #{n}',{n:r.id})}</button>}</div></li>)}</ol>
+      {(replyPage>0 || thread.hasMoreReplies) && <nav className="controls" aria-label={t("Comments")}>{replyPage>0 && <a href={'?replyPage='+(replyPage-1)+'#replies'}>{t("Previous page")}</a>}{thread.hasMoreReplies && <a href={'?replyPage='+(replyPage+1)+'#replies'}>{t("Next page")}</a>}</nav>}
       {thread.writable && !thread.locked && <Action label={t("Publish comment")} run={async d=>{
         await request(path+'/replies','POST',{body:value(d,'body'),parentId:parent});setParent(null);update()
       }}>{parent!==null && <button type="button" onClick={()=>setParent(null)}>{t('Cancel reply to #{n}',{n:parent})}</button>}

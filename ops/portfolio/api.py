@@ -12,7 +12,7 @@ models={
  'Draft':'title:s body:s tags:?ss','Edit':'title:s body:s version:i','Flags':'locked:b pinned:b version:i','ReplyDraft':'body:s parentId:?i',
  'Reply':'id:i author:s parent_id:?i body:s created_at:t','Post':'id:i board_id:i board_name:s title:s author:s pinned:b locked:b created_at:t tags:s reply_count:i last_activity:t',
  'Entry':'id:i community_id:i community_name:s board_id:i board_name:s title:s author:s pinned:b locked:b created_at:t tags:s reply_count:i last_activity:t',
- 'Detail':'id:i board_id:i board_name:s title:s author:s body:s version:i pinned:b locked:b writable:b moderatable:b tags:s saved:b created_at:t replies:*Reply',
+ 'Detail':'id:i board_id:i board_name:s title:s author:s body:s version:i pinned:b locked:b writable:b moderatable:b tags:s saved:b hasMoreReplies:b created_at:t replies:*Reply',
  'Overview':'members:i posts:i replies:i week:i requests:i reports:i last_activity:?t','Audit':'id:i actor:s action:s target:s occurred_at:t',
  'Report':'postId:i replyId:?i reason:s','Reason':'reason:s','Decision':'outcome:s reason:s','Review':'outcome:s reason:s',
  'Case':'id:i post_id:i reply_id:?i reporter:s author:s evidence:s reason:s status:s reviewer:?s rationale:?s appeal:?s second_reviewer:?s resolution:?s moderatable:b',
@@ -68,7 +68,7 @@ Roles DELETE C/boards/{board}/moderators/{target} - - roles 200
 Discussions GET /api/discussions - *Entry open 200 sort,page
 Discussions GET C/posts - *Post open 200 board,q,tag,sort,filter,page
 Discussions POST C/boards/{board}/posts Draft Id writer 200
-Discussions GET C/posts/{post} - Detail open 200
+Discussions GET C/posts/{post} - Detail open 200 replyPage
 Discussions PUT C/posts/{post} Edit - author 200
 Discussions DELETE C/posts/{post} - - author 200 version
 Discussions PUT C/posts/{post}/flags Flags - mod 200
@@ -119,7 +119,7 @@ def generate():
         for k in re.findall(r'{(\w+)}',path):
             params.append({'name':k,'in':'path','required':True,'schema':schema('s' if k in ('target','operation','handle') else 'i')})
         for k in query[0].split(',') if query else []:
-            params.append({'name':k,'in':'query','required':k=='version','schema':schema('i' if k in ('page','version','board') else 's')})
+            params.append({'name':k,'in':'query','required':k=='version','schema':schema('i' if k in ('page','replyPage','version','board') else 's')})
         if method!='GET':params.append({'name':'X-CSRF-TOKEN','in':'header','required':True,'schema':schema('s'),'description':'Use the token and header name returned by GET /api/auth/csrf in the same session.'})
         for param in params:
             name=param['name']

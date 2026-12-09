@@ -7,7 +7,7 @@ export interface Community { id:number; name:string; restricted:boolean; role:st
 export interface Board { id:number; name:string; private:boolean; writable:boolean; moderatable:boolean }
 export interface Thread { tags:string; reply_count:number; last_activity:string; id:number; title:string; author:string; board_id:number; board_name:string; pinned:boolean; locked:boolean; created_at:string }
 export interface Reply { id:number; body:string; author:string; parent_id:number|null }
-export interface Detail extends Thread { saved:boolean; body:string; version:number; writable:boolean; moderatable:boolean; replies:Reply[] }
+export interface Detail extends Thread { saved:boolean; hasMoreReplies:boolean; body:string; version:number; writable:boolean; moderatable:boolean; replies:Reply[] }
 
 export function useLoad<T>(path: string, refresh = 0) {
   const [state,set] = useState<{data?:T; error?:Error}>({})

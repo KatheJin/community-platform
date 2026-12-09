@@ -37,6 +37,10 @@ jobs:
         run: |
           ./mvnw -q dependency:list -DincludeScope=runtime -DoutputFile=target/rc-packages.txt
           python3 ../ops/portfolio/dependency_check.py target/rc-packages.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: dependency-license-declarations
+          path: backend/target/portfolio-licenses.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: foundation-api

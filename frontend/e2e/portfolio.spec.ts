@@ -33,7 +33,7 @@ test('feed, bookmarks and aggregate counts track current access; changing a pass
     expect((await send(other,path+'/posts/'+pid+'/bookmark','PUT')).status()).toBe(404)
     const feed=async()=> (await(await other.get('/api/discussions?sort=active')).json()).map((r:{id:number})=>r.id)
     expect(await feed()).not.toContain(pid)
-    await create(path+'/members',{handle:reader.handle})
+    expect((await send(page.request,path+'/members','POST',{handle:reader.handle})).ok()).toBe(true)
     expect(await feed()).toContain(pid)
     const url=path+'/posts/'+pid+'/bookmark'
     const writes=await Promise.all([send(other,url,'PUT'),send(other,url,'PUT')])

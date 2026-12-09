@@ -23,6 +23,8 @@ with subprocess.Popen(["git","cat-file","--batch"],stdin=subprocess.PIPE,stdout=
         if any(re.search(p,data) for p in patterns) or lower.endswith((".onnx",".safetensors",".dump",".key",".pem",".log")) or pathlib.PurePosixPath(lower).name==".env":findings.add(path)
         if re.search(rb"(?i)[a-z]:[\\/]+users[\\/]+[^/\\\s]+",data):personal.add(path)
     proc.stdin.close()
-print(json.dumps({"commits":int(git("rev-list","--all","--count")),"unique_blobs":blobs,"credential_or_artifact_paths":sorted(findings),
+emails=set(git("log","--all","--format=%ae%n%ce").decode().lower().splitlines())
+personal_metadata=sum(1 for addr in emails if not addr.endswith(("@users.noreply.github.com","@noreply.github.com")) and addr not in ("","noreply@github.com"))
+print(json.dumps({"distinct_non_noreply_author_or_committer_addresses":personal_metadata,"commits":int(git("rev-list","--all","--count")),"unique_blobs":blobs,"credential_or_artifact_paths":sorted(findings),
                   "over_5mb":sorted(set(large)),"personal_path_review":sorted(personal)},ensure_ascii=True))
 if findings or large:raise SystemExit(1)

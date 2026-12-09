@@ -1851,6 +1851,15 @@
        "type": "integer",
        "format": "int64"
       }
+     },
+     {
+      "name": "replyPage",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
      }
     ]
    },
@@ -3586,6 +3595,9 @@
      "saved": {
       "type": "boolean"
      },
+     "hasMoreReplies": {
+      "type": "boolean"
+     },
      "created_at": {
       "type": "string",
       "format": "date-time"
@@ -3611,6 +3623,7 @@
      "moderatable",
      "tags",
      "saved",
+     "hasMoreReplies",
      "created_at",
      "replies"
     ]

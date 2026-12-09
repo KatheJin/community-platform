@@ -21,12 +21,16 @@ export function ManagePage({id}:{id:string}) {
 }
 
 function Members({id,owner,rev,changed,section}:{section:string;id:string;owner:boolean;rev:number;changed:()=>void}) {
-  const base=api(id), members=useLoad<Member[]>(base+'/members',rev)
   if(section==='overview')return <Overview id={id}/>
   if(section==='admissions')return <AdmissionPanel id={id} owner={owner} rev={rev} changed={changed}/>
   if(section==='roles' && owner)return <Roles id={id} rev={rev} changed={changed}/>
   if(section==='audit')return <Audit id={id} rev={rev}/>
   if(section==='boards')return <BoardAdmin id={id} rev={rev} changed={changed}/>
+  return <MemberDirectory id={id} owner={owner} rev={rev} changed={changed}/>
+}
+
+function MemberDirectory({id,owner,rev,changed}:{id:string;owner:boolean;rev:number;changed:()=>void}){
+  const base=api(id), members=useLoad<Member[]>(base+'/members',rev)
   return <><section className="panel" id="members"><h2>{t("Members")}</h2><small>{t("Add immediately without an invitation")}</small><Action label={t("Add member")} run={async d=>{
     await request(base+'/members','POST',{handle:value(d,'handle')});changed()
   }}><Field label={t("Existing account handle")} name="handle" maxLength={32}/></Action>

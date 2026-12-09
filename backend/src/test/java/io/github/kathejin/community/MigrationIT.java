@@ -51,6 +51,8 @@ class MigrationIT {
             end $fixture$
             """);
         Flyway.configure().dataSource(source).schemas("beta_upgrade").load().migrate();
+        assertThat(jdbc.queryForObject("select min(credential_version) from beta_upgrade.account",Long.class)).isEqualTo(1L);
+        assertThat(jdbc.queryForObject("select sum(cardinality(tags)) from beta_upgrade.post",Long.class)).isZero();
         assertThat(jdbc.queryForList("select post_id from beta_upgrade.search_job",Long.class)).containsExactly(1L);
         assertThat(jdbc.queryForObject("select count(*) from beta_upgrade.post",Integer.class)).isEqualTo(2);
     }

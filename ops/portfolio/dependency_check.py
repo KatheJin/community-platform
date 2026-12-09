@@ -1,6 +1,5 @@
 """Query OSV using public Maven/PyPI package coordinates only. Save advisory IDs, never environment or source text."""
 import json
-import pathlib
 import re
 import sys
 import urllib.request
@@ -17,6 +16,25 @@ for file in ("requirements.txt","runtime-constraints.txt"):
         if "==" in line:
             name,version=line.strip().split("==");packages.append(("PyPI",name,version))
 packages=sorted(set(packages))
+# Read license declarations from resolved Maven POMs, including inherited licenses.
+import xml.etree.ElementTree as ET
+def pom_licenses(name,version,seen):
+    if (name,version) in seen:return []
+    seen.add((name,version))
+    group,artifact=name.split(":")
+    path=Path.home()/".m2/repository"/group.replace(".","/")/artifact/version/(artifact+"-"+version+".pom")
+    if not path.exists():return []
+    pom=ET.parse(path).getroot()
+    found=[x.text.strip() for x in pom.findall("{*}licenses/{*}license/{*}name") if x.text]
+    parent=pom.find("{*}parent")
+    if found or parent is None:return found
+    info=[parent.findtext("{*}"+k,"") for k in ("groupId","artifactId","version")]
+    return pom_licenses(info[0]+":"+info[1],info[2],seen)
+declarations={name+"@"+ver:pom_licenses(name,ver,set()) for eco,name,ver in packages if eco=="Maven"}
+lock=json.loads((root/"frontend/package-lock.json").read_text())["packages"]
+inventory={"maven":declarations,"npm":{k:v.get("license") for k,v in lock.items() if k},"model":json.loads((root/"embedding/model.lock.json").read_text())["license"]}
+Path(sys.argv[1]).with_name("portfolio-licenses.json").write_text(json.dumps(inventory,indent=2))
+print("LICENSE_REVIEW",json.dumps({"maven":len(declarations),"maven_missing":[k for k,v in declarations.items() if not v],"npm":len(inventory["npm"]),"npm_missing":sum(not v for v in inventory["npm"].values()),"model":inventory["model"]}))
 body={"queries":[{"package":{"ecosystem":eco,"name":name},"version":ver} for eco,name,ver in packages]}
 req=urllib.request.Request("https://api.osv.dev/v1/querybatch",data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
 try:

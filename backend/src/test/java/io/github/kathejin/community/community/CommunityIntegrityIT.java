@@ -25,6 +25,25 @@ class CommunityIntegrityIT {
     @Autowired io.github.kathejin.community.membership.Lifecycle lifecycle;
     @Autowired Communities communities;
     @Autowired Members members;
+    @Autowired io.github.kathejin.community.forum.Discussion discussion;
+
+    @Test
+    void pagesOnlyVisibleRepliesWithinTheAuthorizedThread() {
+        var owner=account();
+        long tenant=communities.create(new Communities.Named("Paged fixture",true),owner).get("id");
+        long board=db.queryForObject("insert into board(community_id,name,private) values (?,'Room',false) returning id",Long.class,tenant);
+        long post=db.queryForObject("insert into post(community_id,board_id,author,title,body) values (?,?,?,'Subject','Body') returning id",
+                Long.class,tenant,board,owner.getName());
+        db.update("insert into reply(community_id,post_id,author,body,hidden) select ?,?,?, n::text,n=1 from generate_series(1,52) n",
+                tenant,post,owner.getName());
+        var first=discussion.read(tenant,post,0,owner);
+        var last=discussion.read(tenant,post,1,owner);
+        assertThat((java.util.List<?>)first.get("replies")).hasSize(50);
+        assertThat(first.get("hasMoreReplies")).isEqualTo(true);
+        assertThat((java.util.List<?>)last.get("replies")).hasSize(1);
+        assertThat(last.get("hasMoreReplies")).isEqualTo(false);
+        assertThatThrownBy(()->discussion.read(tenant,post,1,account())).isInstanceOf(ResponseStatusException.class);
+    }
     @Autowired JdbcTemplate db;
     @Autowired TransactionTemplate tx;
 
