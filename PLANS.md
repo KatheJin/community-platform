@@ -1,3 +1,7 @@
+# Small-host deployment experiment
+
+The branch experiment/low-cost-demo packages the published v0.1.0 application for a read-only demo. See the [deployment guide](docs/low-cost-demo.md) and [budget verification record](docs/low-cost-results.zh-CN.md) for measured versus pending checks.
+
 # Distribution note
 
 The numbered PRs and run IDs below belong to the private development archive. The commit IDs in the current edition refer to the equivalent publication history. See the [verification record](docs/portfolio/verification.md).

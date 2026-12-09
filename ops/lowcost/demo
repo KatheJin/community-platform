@@ -8,7 +8,7 @@ case "${1:-}" in
   init)
     # Allocate this project's subnet using the existing route/IPAM overlap check.
     python3 - "${2:-localhost}" <<'PY'
-import ipaddress, os, pathlib, re, secrets, sys
+import ipaddress, pathlib, re, secrets, sys
 sys.path.insert(0,"ops/portfolio")
 from release import allocated
 domain=sys.argv[1]
@@ -20,19 +20,41 @@ if net is None:raise SystemExit("No available subnet")
 p=pathlib.Path(".lowcost")
 p.mkdir(mode=0o700,exist_ok=False)
 (p/"tls").mkdir(mode=0o700)
+(p/"domain").write_text(domain)
 (p/"stack.env").write_text(f"DEMO_SUBNET={net}\nDEMO_BIND=127.0.0.1\nDEMO_PORT=18544\nAPP_PASSWORD={secrets.token_hex(32)}\nDB_ADMIN_PASSWORD={secrets.token_hex(32)}\n")
 conf=pathlib.Path("frontend/nginx.conf").read_text().replace("worker_processes auto;","worker_processes 1;").replace("server_name localhost;",f"server_name {domain};")
 conf=conf.replace("proxy_pass http://api:18081;","resolver 127.0.0.11 valid=10s;\n            set $backend api:18081;\n            proxy_pass http://$backend;")
+conf=conf.replace("/run/tls/", "/run/tls/current/")
+conf=conf.replace("server {", "limit_req_zone $server_name zone=total:1m rate=12r/s;\n    limit_conn_zone $server_name zone=connections:1m;\n    server {",1)
+conf=conf.replace("limit_req zone=forum", "limit_conn connections 32;\n            limit_req zone=total burst=24 nodelay;\n            limit_req zone=forum")
 (p/"nginx.conf").write_text(conf)
 PY
     exit ;;
 esac
+unset DB_ADMIN_PASSWORD APP_PASSWORD DEMO_PORT DEMO_BIND DEMO_SUBNET
 export COMPOSE_DISABLE_ENV_FILE=1
 c=(docker compose -p communityplatform-lowcost --env-file "$state/stack.env" -f compose.lowcost.yaml)
 sql(){ "${c[@]}" exec -T db psql -XqAt -v ON_ERROR_STOP=1 -U postgres "$@"; }
 case "${1:-}" in
   start)
-    test -s "$state/tls/cert.pem" && test -s "$state/tls/key.pem" || { echo "Install certificate and key first" >&2; exit 1; }
+    test -s "$state/tls/current/cert.pem" && test -s "$state/tls/current/key.pem" || { echo "Install certificate and key first" >&2; exit 1; }
+    python3 - <<'PY'
+import ipaddress, json, pathlib, sys
+sys.path.insert(0,"ops/portfolio")
+from release import allocated, capture
+project="communityplatform-lowcost"
+network=project+"_default"
+config=dict(line.split("=",1) for line in pathlib.Path(".lowcost/stack.env").read_text().splitlines())
+chosen=ipaddress.ip_network(config["DEMO_SUBNET"])
+found=capture("docker","network","ls","--filter","name=^"+network+"$","-q")
+if found:
+    owner=capture("docker","network","inspect","-f",'{{ index .Labels "com.docker.compose.project" }}',network)
+    nets=json.loads(capture("docker","network","inspect","-f","{{json .IPAM.Config}}",network))
+    if owner!=project or not any(n.get("Subnet")==str(chosen) for n in nets):
+        raise SystemExit("Unexpected demo network identity")
+elif any(chosen.overlaps(n) for n in allocated(project)):
+    raise SystemExit("Saved subnet now overlaps an existing network or route")
+PY
     "${c[@]}" up --no-build --pull never -d --wait --wait-timeout 240
     sql -d portfolio_demo <ops/portfolio/demo.sql ;;
   status) "${c[@]}" ps ;;

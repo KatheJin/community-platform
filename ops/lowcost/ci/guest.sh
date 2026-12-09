@@ -2,7 +2,10 @@
 set -euo pipefail
 test -f /opt/guest-budget-test
 cd /opt/forum
-die(){ echo "GUEST_FAILED line=$1" >/dev/ttyS0; systemctl --no-block poweroff; }
+die(){
+  { echo "GUEST_FAILED line=$1"; awk '/^(MemAvailable|MemTotal):/' /proc/meminfo; awk '$1=="oom_kill"' /proc/vmstat; } >/dev/ttyS0
+  systemctl --no-block poweroff
+}
 trap 'die "$LINENO"' ERR
 budget=$(sed -n 's/.*demo_mib=\([0-9]*\).*/\1/p' /proc/cmdline)
 [[ $budget == 1024 || $budget == 2048 ]]
@@ -19,6 +22,7 @@ load_s=$(( $(date +%s) - load_start ))
 bash ops/lowcost/demo init localhost
 sed -i 's/DEMO_BIND=127.0.0.1/DEMO_BIND=0.0.0.0/;s/DEMO_PORT=18544/DEMO_PORT=443/' .lowcost/stack.env
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost -addext subjectAltName=DNS:localhost -keyout .lowcost/tls/key.pem -out .lowcost/tls/cert.pem 2>/dev/null
+bash ops/lowcost/install-cert.sh .lowcost/tls/cert.pem .lowcost/tls/key.pem
 start=$(date +%s)
 sample & sampler=$!
 bash ops/lowcost/demo start

@@ -5,23 +5,17 @@ out="$RUNNER_TEMP/budget-results"
 work=$(mktemp -d "$RUNNER_TEMP/demo-vm.XXXXXXXX")
 mkdir -p "$out" "$work/fs"
 base=$(pwd)
-db=pgvector/pgvector:0.8.1-pg16
-api=communityplatform-api:portfolio-v0.1.0
-web=communityplatform-web:portfolio-v0.1.0
 start=$(date +%s)
-# Build release images outside both memory budgets.
-docker build -q -t "$api" backend
-docker build -q -t "$web" frontend
-docker pull "$db"
-echo "IMAGE_BUILD_SECONDS=$(( $(date +%s) - start ))"
-docker image inspect -f '{{.RepoTags}} {{.Id}} {{.Size}}' "$db" "$api" "$web" | tee "$out/images.txt"
+bash ops/lowcost/build-images.sh "$work/distribution"
+echo "IMAGE_BUILD_EXPORT_SECONDS=$(( $(date +%s) - start ))" | tee "$out/build.txt"
+cp "$work/distribution/images.txt" "$work/distribution/SHA256SUMS" "$out/"
 docker build -q -t demo-vm-os -f ops/lowcost/ci/Guest.Dockerfile ops/lowcost/ci
 container=$(docker create demo-vm-os)
 docker export "$container" | sudo tar --numeric-owner -xf - -C "$work/fs"
 docker rm "$container"
 sudo mkdir -p "$work/fs/opt/forum"
 git archive HEAD | sudo tar -xf - -C "$work/fs/opt/forum"
-docker save "$db" "$api" "$web" | gzip -1 | sudo tee "$work/fs/opt/images.tar.gz" >/dev/null
+sudo mv "$work/distribution/images.tar.gz" "$work/fs/opt/images.tar.gz"
 sudo cp -L "$work"/fs/boot/vmlinuz-* "$work/kernel"
 sudo cp -L "$work"/fs/boot/initrd.img-* "$work/initrd"
 truncate -s 8G "$work/base.raw"
@@ -39,7 +33,7 @@ for mib in 1024 2048; do
   sudo timeout 12m qemu-system-x86_64 -nodefaults -no-reboot -display none -serial "file:$log" \
     -accel "$accel" -cpu "$cpu" -m "$mib" -smp 1 -kernel "$work/kernel" -initrd "$work/initrd" \
     -append "root=/dev/vda rw rootwait console=ttyS0 panic=5 demo_mib=$mib" \
-    -drive "file=$disk,if=virtio,format=qcow2" \
+    -device virtio-rng-pci -drive "file=$disk,if=virtio,format=qcow2" \
     -nic user,model=virtio-net-pci,restrict=on,hostfwd=tcp:127.0.0.1:19443-:443 &
   vm=$!
   for i in {1..210}; do
@@ -59,4 +53,22 @@ for mib in 1024 2048; do
     failed=1
   fi
 done
+python3 - "$out" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+import json, pathlib, sys
+out = pathlib.Path(sys.argv[1])
+print("### Whole-guest memory rehearsal")
+print("| Budget | Cold start | Lowest available | API / DB / web peaks | Four-client requests / p95 | Restore |")
+print("| --- | --- | --- | --- | --- | --- |")
+for mib in (1024, 2048):
+    case = out / f"{mib}.json"
+    if not case.is_file():
+        print(f"| {mib} MiB | Incomplete | — | — | — | — |")
+        continue
+    result = json.loads(case.read_text())
+    peak = result["container_peak_mib"]
+    http = result["http"]["4"]
+    print(f"| {mib} MiB | {result['startup_seconds']} s | {result['min_available_mib']} MiB | "
+          f"{peak['api']} / {peak['db']} / {peak['web']} MiB | "
+          f"{http['requests']} / {http['p95_ms']} ms | {result['restored_tables']} tables |")
+PY
 exit "$failed"
