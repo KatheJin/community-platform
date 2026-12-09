@@ -1,5 +1,7 @@
 # Ubuntu deployment for forum.rongqianjin.com
 
+**Approved distribution for the read-only demo:** use the archive from [run 48343993349](https://github.com/KatheJin/community-platform/actions/runs/48343993349/artifacts/16304653781). Verify the exact tar digest, image IDs and exposure conditions in the [distribution security decision](low-cost-security-48343993349.zh-CN.md). The measured 1 GiB guest for this archive had 960 MiB visible and at least 420 MiB available.
+
 Use a dedicated Ubuntu 24.04 amd64 host. One vCPU and 1 GiB RAM is the smallest tested candidate for the read-only dataset. Enable no additional services on the strength of that measurement. [Measured budgets](low-cost-results.zh-CN.md) · [Security review](low-cost-review.md)
 
 ## 1. Download a scanned Actions distribution
@@ -8,7 +10,7 @@ For the Lightsail target, use a successful **Low-cost demo distribution** run on
 
 On your workstation, inspect `scans/summary.md` and the affected packages, fixed versions and severities in the three JSON reports. Deploy only after reviewing outstanding risk. Copy the inner `forum-demo.tar` by authenticated SSH/SFTP to `/home/ubuntu/forum-demo.tar`. On the target enter `sudo -i`, set `BUNDLE=/home/ubuntu/forum-demo.tar`, then `read -rp 'Trusted tar SHA-256 from Actions: ' EXPECTED_SHA256` and continue at **2. Import on the target**. No GitHub credentials, build toolchain or scanner are required on the server.
 
-The target has 909 MiB visible RAM, with 542 MiB reported available after Docker setup. The 1 GiB guest in CI had 961 MiB visible. Verify disk and memory headroom during import and startup, and kernel OOM counters and container restarts afterwards. The capacity report applies to its recorded images; subsequent builds may have updated base layers.
+The target has 909 MiB visible RAM, with 542 MiB reported available after Docker setup. The 1 GiB guest for the earlier budget rehearsal had 961 MiB visible. Verify disk and memory headroom during import and startup, and kernel OOM counters and container restarts afterwards. The capacity report applies to its recorded images; subsequent builds may have updated base layers.
 
 ### Build provenance
 

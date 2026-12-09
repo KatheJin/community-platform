@@ -1,5 +1,7 @@
 # Low-cost demo review
 
+The [final image security review](low-cost-security-48343993349.zh-CN.md) records the scoped public-demo decision, all 111 Critical/High findings and exact guest-tested image IDs for distribution 48343993349. The design review below records the earlier stage.
+
 Reviewed the deployment delta from v0.1.0 (`f055ba2`) through `1b08a81`, including Compose, seeding, NGINX generation, TLS rotation, backup units, the image builder, guest lifecycle and CI artifact collection. The backend tree matches the release; the frontend delta is a CI browser script. The running API and static assets are built from the pinned release source. The budget job used immutable Action references, read-only repository access, and isolated VMs. [Exact run](https://github.com/KatheJin/community-platform/actions/runs/48322612415) · [Results and limits](low-cost-results.zh-CN.md)
 
 | Boundary | Evidence | Residual risk / deployment action |
