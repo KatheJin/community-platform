@@ -16,7 +16,7 @@ Use `git show --stat <commit>` or `git log --reverse --oneline` to inspect these
 
 ## Original CI
 
-Private RC run 48267331893 passed all six jobs on the source tree of the RC stage above. It covered 29 Java tests, 19 frontend tests, ten model-off and two model-on browser scenarios, and restoration of 18 tables. The owner subsequently completed manual acceptance of the RC homepage. CI for a newly created distribution repository remains pending.
+Private RC run 48267331893 passed all six jobs on the source tree of the RC stage above. It covered 29 Java tests, 19 frontend tests, ten model-off and two model-on browser scenarios, and restoration of 18 tables. The owner subsequently completed manual acceptance of the RC homepage. The distribution repository reports its own runs on the [main workflow](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml?query=branch%3Amain).
 
 - [Release report](release.zh-CN.md) and [browser evidence](visual-review.md)
 - [Retrieval study](../semantic-search-report.zh-CN.md) and [raw results](../evidence/search-experiment.json.gz)

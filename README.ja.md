@@ -1,5 +1,7 @@
 # CommunityPlatform
 
+[![Portfolio RC CI](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml?query=branch%3Amain) · [リポジトリ](https://github.com/KatheJin/community-platform) · [MIT ライセンス](LICENSE)
+
 一つのアカウントで複数のコミュニティに参加できる掲示板です。あるコミュニティで管理者を務めていても、別のコミュニティでは一般メンバーとして扱われます。画面は日本語・英語・簡体字中国語に対応しています。投稿の言語はそのまま保持されます。
 
 [English](README.md) · [API 仕様](docs/api/README.md) · [設計と面接用の解説](docs/portfolio/interview.md) · [検証記録](docs/portfolio/verification.md#original-ci)

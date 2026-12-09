@@ -1,5 +1,7 @@
 # CommunityPlatform
 
+[![Portfolio RC CI](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml?query=branch%3Amain) · [Repository](https://github.com/KatheJin/community-platform) · [MIT license](LICENSE)
+
 A multilingual discussion forum for independent communities. One account can moderate a board in one community and read another as a guest. Community membership, board permissions and content visibility are checked by the server on every resource read, including feeds, search and saved posts.
 
 [日本語](README.ja.md) · [Launch the demo](#quick-start) · [API reference](docs/api/README.md) · [Architecture and interview guide](docs/portfolio/interview.md) · [Verification record](docs/portfolio/verification.md#original-ci)
@@ -72,4 +74,4 @@ Cross-language retrieval and related discussions are experimental. Long Chinese 
 | `ops/portfolio/` | Isolated launcher, demo fixtures, dashboard, API and rehearsal checks |
 | `docs/` | Product requirements, architecture decisions, historic results and operational handbooks |
 
-Next review gates are the repository owner's publication and licensing decisions, a human walkthrough of the redesigned pages beyond the accepted homepage and a deployment-specific review of dependencies, backups and traffic limits. Search relevance needs independent human judgments. There is no public deployment claim. Implementation was AI-assisted. Human acceptance reported by the owner and automated evidence are recorded separately in the release report.
+Next review gates are the repository owner's publication decision, a human walkthrough of the redesigned pages beyond the accepted homepage and a deployment-specific review of dependencies, backups and traffic limits. Search relevance needs independent human judgments. There is no public deployment claim. Implementation was AI-assisted. Human acceptance reported by the owner and automated evidence are recorded separately in the release report.
