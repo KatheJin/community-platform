@@ -1,4 +1,4 @@
-# Disposable VM root filesystem only. The public server does not run this image.
+# Disposable VM root filesystem. measure.sh installs the VM hosts file after docker export.
 FROM ubuntu:24.04
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \

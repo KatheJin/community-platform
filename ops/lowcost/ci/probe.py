@@ -10,16 +10,16 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-TLS = ssl.create_default_context(cafile=".lowcost/tls/cert.pem")
+TLS = ssl.create_default_context(cafile="/opt/test-tls/cert.pem")
 
 class Client:
     def __init__(self):
-        self.http = urllib.request.build_opener(urllib.request.HTTPSHandler(context=TLS),
+        self.http = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=TLS),
             urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         self.csrf = self.call("/api/auth/csrf")
 
     def call(self, path, body=None):
-        req = urllib.request.Request("https://localhost" + path)
+        req = urllib.request.Request("https://127.0.0.1" + path)
         if body is not None:
             req.data = json.dumps(body).encode()
             req.add_header("Content-Type", "application/json")

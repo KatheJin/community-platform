@@ -4,7 +4,6 @@ set -euo pipefail
 out="$RUNNER_TEMP/budget-results"
 work=$(mktemp -d "$RUNNER_TEMP/demo-vm.XXXXXXXX")
 mkdir -p "$out" "$work/fs"
-base=$(pwd)
 start=$(date +%s)
 bash ops/lowcost/build-images.sh "$work/distribution"
 echo "IMAGE_BUILD_EXPORT_SECONDS=$(( $(date +%s) - start ))" | tee "$out/build.txt"
@@ -13,7 +12,15 @@ docker build -q -t demo-vm-os -f ops/lowcost/ci/Guest.Dockerfile ops/lowcost/ci
 container=$(docker create demo-vm-os)
 docker export "$container" | sudo tar --numeric-owner -xf - -C "$work/fs"
 docker rm "$container"
-sudo mkdir -p "$work/fs/opt/forum"
+# Docker supplies /etc/hosts as a runtime mount. Install the VM's own file AFTER export.
+printf '127.0.0.1 localhost\n::1 localhost ip6-localhost\n' | sudo tee "$work/fs/etc/hosts" >/dev/null
+sudo mkdir -p "$work/fs/opt/forum" "$work/fs/opt/test-tls"
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost \
+  -addext subjectAltName=DNS:localhost,IP:127.0.0.1 -keyout "$work/key.pem" -out "$work/cert.pem" 2>/dev/null
+sudo install -m 600 "$work/key.pem" "$work/fs/opt/test-tls/key.pem"
+sudo install -m 644 "$work/cert.pem" "$work/fs/opt/test-tls/cert.pem"
+export DEMO_TEST_SPKI
+DEMO_TEST_SPKI=$(openssl x509 -in "$work/cert.pem" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | openssl base64 -A)
 git archive HEAD | sudo tar -xf - -C "$work/fs/opt/forum"
 sudo mv "$work/distribution/images.tar.gz" "$work/fs/opt/images.tar.gz"
 sudo cp -L "$work"/fs/boot/vmlinuz-* "$work/kernel"
@@ -26,32 +33,52 @@ if [[ -c /dev/kvm ]]; then accel=kvm; cpu=host; fi
 printf 'source=%s\nacceleration=%s\nguest_vcpu=1\n' "$GITHUB_SHA" "$accel" | tee "$out/environment.txt"
 failed=0
 for mib in 1024 2048; do
-  disk="$work/$mib.qcow2"
-  qemu-img create -q -f qcow2 -F raw -b "$work/base.raw" "$disk"
+  disk="$work/$mib.raw"
+  # Independent ext4 copy, readable post-mortem even when QEMU times out.
+  cp --sparse=always --reflink=auto "$work/base.raw" "$disk"
+  control="$work/browser-$mib"
+  mkfifo "$control.in" "$control.out"
+  exec {ack}<>"$control.in" {unused}<>"$control.out"
   log="$work/$mib.log"
   touch "$log"
-  sudo timeout 12m qemu-system-x86_64 -nodefaults -no-reboot -display none -serial "file:$log" \
+  sudo timeout 12m qemu-system-x86_64 -nodefaults -no-reboot -display none -serial "file:$log" -serial "pipe:$control" \
     -accel "$accel" -cpu "$cpu" -m "$mib" -smp 1 -kernel "$work/kernel" -initrd "$work/initrd" \
     -append "root=/dev/vda rw rootwait console=ttyS0 panic=5 demo_mib=$mib" \
-    -device virtio-rng-pci -drive "file=$disk,if=virtio,format=qcow2" \
-    -nic user,model=virtio-net-pci,restrict=on,hostfwd=tcp:127.0.0.1:19443-:443 &
+    -device virtio-rng-pci -drive "file=$disk,if=virtio,format=raw" \
+    -nic user,model=virtio-net-pci,restrict=on,hostfwd=tcp:127.0.0.1:19443-10.0.2.15:443 &
   vm=$!
   for i in {1..210}; do
-    grep -q 'BROWSER_READY' "$log" && break
+    grep -Eq 'BROWSER_READY|GUEST_FAILED' "$log" && break
     kill -0 "$vm" 2>/dev/null || break
     sleep 2
   done
   browser=failed
-  if grep -q 'BROWSER_READY' "$log" && timeout 75s node frontend/scripts/lowcost-review.mjs; then browser=passed; fi
+  browser_log="$work/$mib-browser.log"
+  if grep -q 'BROWSER_READY' "$log"; then
+    if (
+      set -o pipefail
+      curl --ipv4 --noproxy '*' --cacert "$work/cert.pem" --retry 8 --retry-connrefused \
+        --retry-max-time 24 --max-time 4 -fsS https://127.0.0.1:19443/api/site |
+        python3 -c 'import json,sys; assert json.load(sys.stdin)=={"demo":True}' &&
+      timeout 75s node frontend/scripts/lowcost-review.mjs
+    ) >"$browser_log" 2>&1; then browser=passed; fi
+    printf 'BROWSER_%s\n' "${browser^^}" >&"$ack"
+  fi
   vmstatus=0
   wait "$vm" || vmstatus=$?
   if [[ $vmstatus == 0 && $browser == passed ]] && grep -q '^BUDGET_RESULT ' "$log"; then
     sed -n 's/^BUDGET_RESULT //p' "$log" | tr -d '\r' | tee "$out/$mib.json"
   else
     echo "Guest $mib MiB incomplete: browser=$browser vm_exit=$vmstatus" | tee "$out/$mib-failure.txt"
-    tail -70 "$log"
+    diag="$out/$mib-diagnostics"
+    mkdir -p "$diag"
+    if [[ -f $browser_log ]]; then cp "$browser_log" "$diag/browser.log"; fi
+    python3 ops/lowcost/ci/evidence.py "$disk" "$log" "$diag" || echo "Post-mortem collection incomplete" | tee "$diag/collector-status.txt"
+    grep -aE 'GUEST_FAILED|oom_kill|Out of memory|URLError|ERR_CONNECTION' "$diag/serial.log" 2>/dev/null | tail -12 || true
     failed=1
   fi
+  exec {ack}>&- {unused}>&-
+  rm -f -- "$disk"
 done
 python3 - "$out" <<'PY' >> "$GITHUB_STEP_SUMMARY"
 import json, pathlib, sys
