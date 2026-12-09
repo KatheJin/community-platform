@@ -1,0 +1,46 @@
+name: Low-cost demo distribution
+on:
+  push:
+    branches: [experiment/low-cost-demo]
+    paths:
+      - '.github/workflows/low-cost-distribution.yml'
+      - 'ops/distribution/**'
+      - 'ops/lowcost/build-images.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'KatheJin/community-platform' && github.event.repository.private == false && github.ref == 'refs/heads/experiment/low-cost-demo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the pinned scanner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fLsS --retry 3 -o trivy.tgz https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tgz' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/scanner"
+          tar -xzf trivy.tgz -C "$RUNNER_TEMP/scanner" trivy
+          echo "$RUNNER_TEMP/scanner" >> "$GITHUB_PATH"
+      - name: Build, scan, verify and package
+        run: bash ops/distribution/package.sh
+      - name: Upload the actual distribution
+        id: bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: forum-demo-linux-amd64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/distribution/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+      - name: Record download and transport digest
+        run: |
+          echo 'Download: ${{ steps.bundle.outputs.artifact-url }}' | tee -a "$GITHUB_STEP_SUMMARY"
+          echo 'GitHub outer ZIP SHA-256: ${{ steps.bundle.outputs.artifact-digest }}' | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Runs on a fresh public GitHub-hosted runner. No registry push or server access.
+set -euo pipefail
+[[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
+umask 077
+root=$PWD
+work=$(mktemp -d "$RUNNER_TEMP/forum-package.XXXXXXXX")
+dist="$work/forum-demo"
+out="$RUNNER_TEMP/distribution"
+mkdir "$out"
+bash ops/lowcost/build-images.sh "$dist"
+runtime=1b08a81f8fa7c5a872a0c936daeeeb50ee0eb14b
+git archive --format=tar.gz -o "$dist/runtime.tar.gz" "$runtime" \
+  compose.lowcost.yaml frontend/nginx.conf ops/lowcost/demo ops/lowcost/install-cert.sh \
+  ops/lowcost/systemd ops/portfolio/release.py ops/portfolio/demo.sql ops/portfolio/init-db.sh
+
+reports="$dist/scans"
+mkdir "$reports"
+db=pgvector/pgvector:0.8.1-pg16
+api=communityplatform-api:portfolio-v0.1.0
+web=communityplatform-web:portfolio-v0.1.0
+docker image inspect "$db" "$api" "$web" > "$work/inspect.json"
+export TRIVY_CACHE_DIR="$work/trivy-cache"
+trivy image --download-db-only
+trivy image --download-java-db-only
+trivy version > "$reports/scanner-version.txt"
+for pair in "db=$db" "api=$api" "web=$web"; do
+  trivy image --image-src docker --scanners vuln --list-all-pkgs --skip-db-update --skip-java-db-update \
+    --timeout 8m --format json --output "$reports/${pair%%=*}.json" "${pair#*=}"
+done
+python3 ops/distribution/verify.py "$dist" "$work/inspect.json" "$GITHUB_SHA" "$runtime"
+(cd "$dist" && sha256sum images.tar.gz images.txt runtime.tar.gz image-manifest.json scans/* > SHA256SUMS && sha256sum -c SHA256SUMS)
+
+# Exercise the packaged runtime against the scanned images, without pulling or compiling.
+mkdir "$work/rehearsal"
+tar -xzf "$dist/runtime.tar.gz" -C "$work/rehearsal"
+cd "$work/rehearsal"
+chmod 644 ops/portfolio/init-db.sh
+bash ops/lowcost/demo init localhost
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
+  -addext subjectAltName=DNS:localhost -out .lowcost/probe.pem -keyout .lowcost/probe-key.pem 2>/dev/null
+bash ops/lowcost/install-cert.sh .lowcost/probe.pem .lowcost/probe-key.pem
+bash ops/lowcost/demo start
+curl --cacert .lowcost/probe.pem -4fsS https://localhost:18544/api/site | python3 -c 'import sys,json; assert json.load(sys.stdin)=={"demo":True}'
+curl --cacert .lowcost/probe.pem -4fsS https://localhost:18544/api/discussions | python3 -c 'import sys,json; assert len(json.load(sys.stdin))==8'
+cd "$root"
+tar -cf "$out/forum-demo.tar" -C "$work" forum-demo
+(cd "$out" && sha256sum forum-demo.tar > forum-demo.tar.sha256 && sha256sum -c forum-demo.tar.sha256)
+cp "$dist/image-manifest.json" "$out/"
+cp -r "$reports" "$out/"
+cat "$out/forum-demo.tar.sha256" | tee -a "$GITHUB_STEP_SUMMARY"
+cat "$reports/summary.md" | tee -a "$GITHUB_STEP_SUMMARY"

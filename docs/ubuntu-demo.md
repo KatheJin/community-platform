@@ -2,7 +2,15 @@
 
 Use a dedicated Ubuntu 24.04 amd64 host. One vCPU and 1 GiB RAM is the smallest tested candidate for the read-only dataset. Enable no additional services on the strength of that measurement. [Measured budgets](low-cost-results.zh-CN.md) · [Security review](low-cost-review.md)
 
-## 1. Build and package off-server
+## 1. Download a scanned Actions distribution
+
+For the Lightsail target, use a successful **Low-cost demo distribution** run on `experiment/low-cost-demo`. The job uses the pinned runtime revision below. It checks the three archived config digests against the three scan report IDs and starts the demo on its disposable runner. Download the `forum-demo-linux-amd64-<run>-<attempt>` artifact. The ZIP includes `forum-demo.tar`, its SHA-256 file, the image inventory and full Trivy reports. Use the **tar** digest printed in the job summary when checking the tar. The separate Actions transport digest covers the outer ZIP.
+
+On your workstation, inspect `scans/summary.md` and the affected packages, fixed versions and severities in the three JSON reports. Deploy only after reviewing outstanding risk. Copy the inner `forum-demo.tar` by authenticated SSH/SFTP to `/home/ubuntu/forum-demo.tar`. On the target enter `sudo -i`, set `BUNDLE=/home/ubuntu/forum-demo.tar`, then `read -rp 'Trusted tar SHA-256 from Actions: ' EXPECTED_SHA256` and continue at **2. Import on the target**. No GitHub credentials, build toolchain or scanner are required on the server.
+
+The target has 909 MiB visible RAM, with 542 MiB reported available after Docker setup. The 1 GiB guest in CI had 961 MiB visible. Verify disk and memory headroom during import and startup, and kernel OOM counters and container restarts afterwards. The capacity report applies to its recorded images; subsequent builds may have updated base layers.
+
+### Manual builder reference
 
 Run the following on a trusted Linux amd64 builder with Git, Docker, network access, a full clone and sufficient space for layers. The deployment revision below is the one exercised by CI. The application build uses the v0.1.0 source. Base tags may resolve to different images over time. Scan **the actual three distribution images** for current vulnerabilities and rehearse that image set before approving it.
 
@@ -22,7 +30,7 @@ git archive --format=tar.gz -o "$dist/runtime.tar.gz" "$rev" \
 sha256sum "$out/forum-demo.tar"
 ```
 
-Record the outer SHA-256, deployment SHA and image inventory in a trusted release record. Verify the target's SSH host key, then transfer `forum-demo.tar` to a private staging directory with SCP/SFTP. Authenticate the expected outer digest independently of the transferred file. Keep the previous approved bundle off-host. The Actions artifact holds measurements and manifests; it does not distribute runtime images.
+Record the outer SHA-256, deployment SHA and image inventory in a trusted release record. Verify the target's SSH host key, then transfer `forum-demo.tar` to a private staging directory with SCP/SFTP. Authenticate the expected outer digest independently of the transferred file. Keep the previous approved bundle off-host. The budget rehearsal artifact holds measurements; the separate distribution job ships the scanned images.
 
 ## 2. Import on the target
 
