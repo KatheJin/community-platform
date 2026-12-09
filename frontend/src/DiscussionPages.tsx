@@ -1,4 +1,5 @@
-import { Related, DuplicateHint } from './SearchPage'
+import { Composer, Markdown } from './Composer'
+import { Related } from './SearchPage'
 import { confirmAction } from './Confirmation'
 import { t, term, dateTime } from './locale'
 import { useState } from 'react'
@@ -21,15 +22,12 @@ export function CommunityPage({id,boardId,user}:{id:string;boardId?:string;user?
       return <><h1>{board?.name??community.name}</h1><p>{community.restricted?t("Private community"):t("Public community")} · {term(community.role)}</p>
       <div className="columns"><section><h2>{t("Discussions")}</h2>
         <form className="filters" method="get"><a href={'/search?community='+id+(boardId?'&board='+boardId:'')}>{t('Search discussions')}</a>
-          <label>{t("Order")}<select name="sort" defaultValue={query.get('sort')??'newest'}><option value="newest">{t("Newest")}</option><option value="oldest">{t("Oldest")}</option></select></label>
+          <label>{t("Tag")}<input name="tag" maxLength={24} defaultValue={query.get("tag")??""}/></label><label>{t("Order")}<select name="sort" defaultValue={query.get('sort')??'newest'}><option value="newest">{t("Newest")}</option><option value="oldest">{t("Oldest")}</option></select></label>
           <label>{t("Filter")}<select name="filter" defaultValue={query.get('filter')??'all'}><option value="all">{t("All threads")}</option><option value="pinned">{t("Pinned")}</option><option value="locked">{t("Locked")}</option></select></label><button>{t("Apply filters")}</button></form>
         <Result state={threads}>{rows=><>{rows.length?<ul className="rows">{rows.map(thread=><li key={thread.id}><a href={home(id)+'/posts/'+thread.id}>{thread.title}</a>
-          <small>{thread.pinned?t("Pinned")+' · ':''}{thread.locked?t("Locked")+' · ':''}{thread.board_name} · {thread.author}</small></li>)}</ul>:<p className="empty">{t("No matching discussions.")}</p>}
+          <div className="tagline">{thread.tags?.split(',').filter(Boolean).map(tag=><a key={tag} className="tag" href={'?tag='+encodeURIComponent(tag)}>{tag}</a>)}</div><small>{thread.pinned?t("Pinned")+' · ':''}{thread.locked?t("Locked")+' · ':''}{thread.board_name} · {thread.author} · {t('Replies')} {thread.reply_count} · {dateTime(thread.last_activity)}</small></li>)}</ul>:<p className="empty">{t("No matching discussions.")}</p>}
           {(page>0 || rows.length===20) && <nav className="subnav">{page>0 && <a href={pageUrl(page-1)}>{t("Previous page")}</a>}{rows.length===20 && <a href={pageUrl(page+1)}>{t("Next page")}</a>}</nav>}</>}</Result>
-        {board?.writable && <section className="panel"><h2>{t("New discussion")}</h2><Action label={t("Publish post")} run={async d=>{
-          const thread=await request<{id:number}>(api(id)+'/boards/'+board.id+'/posts','POST',{title:value(d,'title'),body:value(d,'body')})
-          location.assign(home(id)+'/posts/'+thread.id)
-        }}><Field label={t("Post title")} name="title" maxLength={160}/><Field label={t("Post body")} name="body" type="textarea" maxLength={16000}/><DuplicateHint id={id} board={board.id}/></Action></section>}
+        {board?.writable && user && <Composer key={board.id} id={id} board={board.id} handle={user}/>}
       </section><aside className="panel" id="board-index"><h2>{t("Boards")}</h2>{list.length?<ul>{list.map(b=><li key={b.id}><a href={home(id)+'/boards/'+b.id}>{b.name}</a>{b.private?' · '+t("Private"):''}</li>)}</ul>:<p>{t("No visible boards.")}</p>}
         {['OWNER','ADMINISTRATOR'].includes(community.role) && <Action label={t("Create board")} run={async d=>{
           await request(api(id)+'/boards','POST',{name:value(d,'name'),restricted:d.has('restricted')});reload(rev+1)
@@ -49,7 +47,10 @@ export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
     const update=()=>reload(v=>v+1)
     return <><a href={home(id)+'/boards/'+thread.board_id}>{thread.board_name}</a><h1>{thread.title}</h1>
       <p>{user ? <a href={'/u/'+thread.author}>{thread.author}</a> : thread.author} · {dateTime(thread.created_at)}{thread.pinned?' · '+t("Pinned"):''}{thread.locked?' · '+t("Locked"):''}</p>
-      <article className="prose">{thread.body}</article>
+      {location.search==='?published=1' && <p role="status">{t('Discussion published.')}</p>}
+      <div className="tagline">{thread.tags?.split(',').filter(Boolean).map(tag=><a key={tag} className="tag" href={home(id)+'?tag='+encodeURIComponent(tag)}>{tag}</a>)}</div>
+      <article><Markdown source={thread.body}/></article>
+      {user && <Action label={t(thread.saved?'Remove bookmark':'Save post to bookmarks')} run={async()=>{await request(path+'/bookmark',thread.saved?'DELETE':'PUT');update()}}/>}
       {thread.writable && !thread.locked && thread.author===user && <div className="controls"><button onClick={()=>setEdit(!edit)}>{t("Edit post")}</button>
         <Action label={t("Delete post")} run={async()=>{if(await confirmAction("Delete this post?")) {await request(path+'?version='+thread.version,'DELETE');location.assign(home(id))}}}/></div>}
       {edit && <Action label={t("Save post")} run={async d=>{await request(path,'PUT',{title:value(d,'title'),body:value(d,'body'),version:thread.version});setEdit(false);update()}}>
@@ -60,7 +61,7 @@ export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
         <label><input type="checkbox" name="locked" defaultChecked={thread.locked}/>{t("Lock post")}</label></div></Action>}
       <Related id={id} post={post} revision={rev}/><h2>{t("Comments")}</h2>{!thread.replies.length && <p className="empty">{t("No comments yet.")}</p>}
       <ol className="rows comments">{thread.replies.map(r=><li key={r.id} id={'reply-'+r.id}>
-        <strong>{r.author}</strong>{r.parent_id && <small>{t('Reply to comment #{n}',{n:r.parent_id})}</small>}<p className="prose">{r.body}</p>
+        <strong>{r.author}</strong>{r.parent_id && <small><a href={'#reply-'+r.parent_id}>{t('Reply to comment #{n}',{n:r.parent_id})}</a></small>}<Markdown source={r.body}/>
         <div className="controls">{thread.writable && !thread.locked && <button onClick={()=>setParent(r.id)}>{t('Reply to #{n}',{n:r.id})}</button>}
         {community.role!=='GUEST' && r.author!==user && <button onClick={()=>setReport(r.id)}>{t('Report comment #{n}',{n:r.id})}</button>}</div></li>)}</ol>
       {thread.writable && !thread.locked && <Action label={t("Publish comment")} run={async d=>{

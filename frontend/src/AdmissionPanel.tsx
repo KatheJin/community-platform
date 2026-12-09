@@ -7,6 +7,7 @@ interface Intent {id:number; kind:'REQUEST'|'INVITE'; recipient:string; expires_
 export function AdmissionPanel({id,owner,rev,changed}:{id:string;owner:boolean;rev:number;changed:()=>void}) {
   const pending=useLoad<Intent[]>(api(id)+'/intents',rev)
   return <section className="panel" id="admissions"><h2>{t('Pending admissions')}</h2>
+    <label>{t('Request link')}<input readOnly value={location.origin+'/request-access?community='+id} onFocus={e=>e.target.select()}/></label><small>{t('Share this link with someone who wants to request access.')}</small>
     <Action label={t('Invite member')} run={async d=>{
       await request(api(id)+'/invitations','POST',{handle:value(d,'target')});changed()
     }}><Field label={t('Handle')} name="target" maxLength={32}/></Action>

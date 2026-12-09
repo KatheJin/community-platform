@@ -19,6 +19,11 @@ public class Inbox {
         return db.queryForList("select * from visible_notifications(?) order by id desc limit 100",actor.getName());
     }
 
+    @GetMapping("/unread-count")
+    public Map<String,Object> unread(Principal actor) {
+        return db.queryForMap("select count(*) count from visible_notifications(?) where unread",actor.getName());
+    }
+
     @PostMapping("/{id}/read")
     public void read(@PathVariable long id,Principal actor) {
         int updated=db.update("""

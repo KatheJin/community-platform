@@ -35,9 +35,10 @@ test('two people participate and an administrator moderates the discussion',asyn
     await expect(other.getByText('At the library.')).toBeVisible()
     const api='/api/communities/'+cid
     expect((await send(other.request,api+'/posts/'+pid+'/flags','PUT',{locked:true,pinned:false,version:1})).status()).toBe(403)
-    await page.goto(community+'/manage')
+    await page.goto(community+'/manage?section=members')
     await page.getByLabel('Role for '+member.handle).selectOption('ADMINISTRATOR')
     await page.getByRole('button',{name:'Update '+member.handle}).click()
+    await page.getByRole('link',{name:'Recent management activity',exact:true}).click()
     await expect(page.getByText('Role changed to Administrator',{exact:false})).toBeVisible()
     await other.reload()
     await other.getByLabel('Lock post').check()

@@ -24,7 +24,7 @@ test('locale survives navigation and refresh, including management and opaque co
     await expect(page.getByRole('link',{name:community,exact:true})).toBeVisible()
     await page.screenshot({path:info.outputPath('directory-'+locale+'.png')})
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
-    await page.goto('/c/'+id+'/manage')
+    await page.goto('/c/'+id+'/manage?section=roles')
     await expect(page.locator('select[name="capability"]').first()).toHaveValue('READ')
     await expect(page.locator('select[name="capability"]').first().locator('option:checked')).toHaveText({en:'Read',ja:'閲覧','zh-CN':'读取'}[locale])
     if(locale==='ja'){

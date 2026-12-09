@@ -28,7 +28,7 @@ public class Discussion {
         this.threads=threads;
     }
 
-    record Draft(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=16000) String body) {}
+    record Draft(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=16000) String body, @Size(max=5) List<@NotNull @Pattern(regexp="[\\\\p{L}\\\\p{N}_-]{1,24}") String> tags) {}
     record Edit(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=16000) String body,@Min(1) int version) {}
     record Reply(@NotBlank @Size(max=4000) String body,Long parentId) {}
     record Flags(@NotNull Boolean pinned,@NotNull Boolean locked,@Min(1) int version) {}
@@ -37,6 +37,7 @@ public class Discussion {
     @GetMapping("/posts")
     public List<Map<String,Object>> list(@PathVariable long id,@RequestParam(required=false) Long board,
             @RequestParam(defaultValue="") @Size(max=160) String q,
+            @RequestParam(defaultValue="") @Size(max=24) String tag,
             @RequestParam(defaultValue="newest") @Pattern(regexp="newest|oldest") String sort,
             @RequestParam(defaultValue="all") @Pattern(regexp="all|locked|pinned") String filter,
             @RequestParam(defaultValue="0") @Min(0) @Max(1000000) int page, Principal p) {
@@ -44,13 +45,15 @@ public class Discussion {
         if (board!=null) scope.board(id,board,p);
         String order=sort.equals("oldest") ? "asc" : "desc";
         return db.queryForList("""
-            select t.id,t.title,t.author,t.board_id,b.name as board_name,t.created_at,t.pinned,t.locked
+            select t.id,t.title,t.author,t.board_id,b.name as board_name,t.created_at,t.pinned,t.locked,array_to_string(t.tags,',') tags,
+              a.reply_count,greatest(t.created_at,a.replied) last_activity
             from post t join board_access(?,?) b on b.id=t.board_id
-            where t.community_id=? and not t.hidden and not t.deleted and (cast(? as bigint) is null or t.board_id=?)
+            cross join lateral (select count(*) reply_count,max(r.created_at) replied from reply r where r.community_id=t.community_id and r.post_id=t.id and not r.hidden) a
+            where (?='' or ?=any(t.tags)) and t.community_id=? and not t.hidden and not t.deleted and (cast(? as bigint) is null or t.board_id=?)
             and (?='' or t.search_document @@ websearch_to_tsquery('simple',?))
             and (?<>'locked' or t.locked) and (?<>'pinned' or t.pinned)
             order by t.pinned desc,t.id """ + " " + order + " limit 20 offset ?",
-            id,handle(p),id,board,board,q.strip(),q.strip(),filter,filter,page*20);
+            id,handle(p),tag,tag,id,board,board,q.strip(),q.strip(),filter,filter,page*20);
     }
 
     @PostMapping("/boards/{board}/posts")
@@ -58,8 +61,8 @@ public class Discussion {
         scope.community(id,p,true);
         require(Boolean.TRUE.equals(scope.board(id,board,p).get("writable")));
         return Map.of("id",db.queryForObject("""
-            insert into post(community_id,board_id,author,title,body) values (?,?,?,?,?) returning id
-            """,Long.class,id,board,p.getName(),draft.title().strip(),draft.body().strip()));
+            insert into post(community_id,board_id,author,title,body,tags) values (?,?,?,?,?,string_to_array(?,',')) returning id
+            """,Long.class,id,board,p.getName(),draft.title().strip(),draft.body().strip(),draft.tags()==null?"":String.join(",",new LinkedHashSet<>(draft.tags()))));
     }
 
     @GetMapping("/posts/{post}")

@@ -13,7 +13,8 @@ test('recipient consent, private requests, profile privacy and current inbox aut
     }
     const {id}=await (await send(owner.request,'/api/communities','POST',{name:'Private circle',restricted:true})).json()
     const path='/api/communities/'+id
-    await owner.goto('/c/'+id+'/manage')
+    await owner.goto('/c/'+id+'/manage?section=admissions')
+    const requestLink=await owner.getByLabel('Request link').inputValue()
     await owner.getByLabel('Handle',{exact:true}).fill(users[1].handle)
     await owner.getByRole('button',{name:'Invite member',exact:true}).click()
     await expect(owner.getByRole('button',{name:'Revoke',exact:true})).toBeVisible()
@@ -26,8 +27,7 @@ test('recipient consent, private requests, profile privacy and current inbox aut
     await member.goto('/notifications')
     await member.getByRole('button',{name:'Accept invitation'}).click()
     await expect(member.getByText('No invitations.')).toBeVisible()
-    await third.goto('/notifications')
-    await third.getByLabel('Private community ID').fill(String(id))
+    await third.goto(requestLink)
     await third.getByRole('button',{name:'Request access'}).click()
     await expect(third.getByText('Request submitted.')).toBeVisible()
     const requests=async()=> (await owner.request.get(path+'/intents')).json()

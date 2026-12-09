@@ -1,3 +1,7 @@
+# Portfolio release candidate
+
+Base df93d84. Acceptance covers the real feed, composer, scoped endpoints, isolated demo, deployment rehearsal and hiring materials. The frozen retrieval experiment remains available on workflow dispatch.
+
 # Multilingual search experiment
 
 Base `c216f9e`, branch `experiment/semantic-search`, draft PR #4 targeting `experiment/forum-beta`. The pinned CPU contract, scoped exact ranking, leased worker, trilingual discovery UI, synthetic relevance evaluation and storage benchmarks are implemented. Run [48118066803](https://github.com/KatheJin/CommunityPlatform/actions/runs/48118066803) passed all five jobs with the 1,000-post real inference workload, three synthetic DB scales, migration/restore checks and both browser configurations. The final PR checks also exercise the fully containerized TLS encoder, startup artifact verification and signed-in foreign-community denial.

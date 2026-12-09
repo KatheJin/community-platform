@@ -29,7 +29,9 @@ export function ActivityPage() {
   const [rev,setRev]=useState(0),[sent,setSent]=useState(false)
   const notifications=useLoad<Notice[]>('/api/notifications',rev)
   const invites=useLoad<Invitation[]>('/api/membership/invitations',rev)
-  const reload=()=>setRev(v=>v+1)
+  const reload=()=>{setRev(v=>v+1);window.dispatchEvent(new Event('forum-notice'))}
+  const shared=new URLSearchParams(location.search).get('community')
+  const target=shared && /^[1-9][0-9]{0,14}$/.test(shared)?Number(shared):null
   return <><h1>{t('Notifications')}</h1><div className="columns"><section>
     <Result state={notifications}>{rows=>rows.length?<ul className="rows">{rows.map(n=><li key={n.id}>
       <strong>{term(n.kind)}</strong> · {t(n.unread?'Unread':'Read notification')}
@@ -42,8 +44,8 @@ export function ActivityPage() {
       <strong>{i.name}</strong><small>{t('Expires {date}',{date:dateTime(i.expires_at)})}</small>
       <Action label={t('Accept invitation')} run={async()=>{await request(api(String(i.community_id))+'/intents/'+i.id+'/accept','POST');reload()}}/>
     </li>)}</ul>:<p>{t('No invitations.')}</p>}</Result>
-    <h2>{t('Join request')}</h2><Action label={t('Request access')} run={async d=>{
-      await request('/api/membership/requests','POST',{communityId:Number(value(d,'community'))});setSent(true)
-    }}><label>{t('Private community ID')}<input name="community" type="number" min="1" max="9007199254740991" required/></label></Action>
+    <h2>{t('Join request')}</h2>{target?<Action label={t('Request access')} run={async()=>{
+      await request('/api/membership/requests','POST',{communityId:target});setSent(true)
+    }}/>:<p>{t('Open an access request link from a community manager.')}</p>}
     {sent && <p role="status">{t('Request submitted.')}</p>}</aside></div></>
 }

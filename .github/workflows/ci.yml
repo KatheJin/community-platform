@@ -1,8 +1,9 @@
-name: Forum Search CI
+name: Portfolio RC CI
 
 on:
   pull_request:
-    branches: [main, chore/project-foundation, experiment/forum-mvp, experiment/forum-beta]
+    branches: [main, chore/project-foundation, experiment/forum-mvp, experiment/forum-beta, experiment/semantic-search]
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -156,6 +157,7 @@ jobs:
           retention-days: 14
 
   retrieval:
+    if: github.event_name == 'workflow_dispatch'
     needs: backend
     runs-on: ubuntu-latest
     timeout-minutes: 25

@@ -51,7 +51,7 @@ class WebSecurity {
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness", "/actuator/health/liveness").permitAll()
                 .requestMatchers("/actuator","/actuator/**").denyAll()
                 .requestMatchers("/api/health", "/api/auth/csrf", "/api/auth/register").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/communities", "/api/communities/*",
+                .requestMatchers(HttpMethod.GET, "/api/discussions", "/api/communities", "/api/communities/*",
                         "/api/communities/*/boards", "/api/communities/*/posts",
                         "/api/communities/*/posts/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/communities/*/search", "/api/communities/*/search/related/*").permitAll()

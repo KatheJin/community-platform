@@ -17,7 +17,7 @@ test('role settings grant private read access and revoke case visibility immedia
     const createBoard=async(name:string,restricted:boolean)=>(await send(owner.request,api+'/boards','POST',{name,restricted})).json()
     const secret=await createBoard('Planning',true), general=await createBoard('General',false)
     const {id:post}=await (await send(owner.request,api+'/boards/'+secret.id+'/posts','POST',{title:'Schedule',body:'Planning meeting'})).json()
-    await owner.goto('/c/'+id+'/manage')
+    await owner.goto('/c/'+id+'/manage?section=roles')
     await owner.getByLabel('Role name',{exact:true}).fill('Planning reader')
     await owner.getByLabel('Role scope').selectOption(String(secret.id))
     await owner.getByRole('button',{name:'Create role',exact:true}).click()

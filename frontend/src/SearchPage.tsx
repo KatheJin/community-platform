@@ -23,7 +23,7 @@ export function SearchPage(){
   const communities=useLoad<Community[]>('/api/communities')
   const initial=new URLSearchParams(location.search)
   const [selected,select]=useState(initial.get('community')??'')
-  return <><h1>{t('Search discussions')}</h1><Result state={communities}>{rows=>{
+  return <><h1>{t('Search discussions')}</h1><p className="experiment">{t('Experimental search')} · {t('Semantic')} / {t('Hybrid')}</p><Result state={communities}>{rows=>{
     const id=rows.find(c=>String(c.id)===selected)?.id??rows[0]?.id
     if(!id) return <p className="empty">{t('No communities are visible yet.')}</p>
     return <><label>{t('Community')}<select value={id} onChange={e=>select(e.target.value)}>{rows.map(c=>
@@ -65,7 +65,7 @@ export function Related({id,post,revision}:{id:string;post:string;revision:numbe
       .catch(error=>{if(active)set({error})})
     return ()=>{active=false}
   },[id,post,revision])
-  return <section><h2>{t('Related discussions')}</h2><Results id={id} state={state}/></section>
+  return <section><h2>{t('Related discussions')}</h2><small>{t('Experimental search')}</small><Results id={id} state={state}/></section>
 }
 export function DuplicateHint({id,board}:{id:string;board:number}){
   const [state,set]=useState<State>({})
