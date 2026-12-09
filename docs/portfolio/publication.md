@@ -6,7 +6,7 @@
 - Review historic commit author/committer names and email addresses. The publication copy uses the owner's GitHub no-reply address. The private archive retains its original metadata. Review display names and timestamps as well.
 - Verify no real accounts, private posts, model weights, data dumps, CI secrets, TLS keys or workstation paths appear in the planned presentation. Read-only sample author handles are synthetic. Known snapshot dates and locale differences come from the CI fixtures.
 - Check required status checks, protect the default branch and confirm the public README points to a revision accessible to the target reader. Use the actual screenshots until a public demo exists. Confirm an owner-controlled contact/abuse process before allowing real registrations.
-- The owner selected the [MIT license](../../LICENSE) for this project. Retain applicable third-party notices when distributing dependencies, binaries or containers.
+- Project-owned code is distributed under the [BSD Zero Clause License (0BSD)](../../LICENSE). Retain applicable third-party notices when distributing dependencies, binaries or containers.
 - Re-run dependency and container image reviews against the exact release digests immediately before deployment. The advisory snapshot can change. Record the operating system packages and license notices for any images actually redistributed.
 
 ## Third-party components

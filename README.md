@@ -1,6 +1,6 @@
 # CommunityPlatform
 
-[![Portfolio RC CI](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml?query=branch%3Amain) · [MIT License](LICENSE) · [Repository](https://github.com/KatheJin/community-platform)
+[![Portfolio RC CI](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml?query=branch%3Amain) · [![License: 0BSD](https://img.shields.io/badge/license-0BSD-blue.svg)](LICENSE) · [Live Demo](https://forum.rongqianjin.com) · [Repository](https://github.com/KatheJin/community-platform)
 
 [日本語](#ja) · [English](#english)
 

@@ -1,6 +1,7 @@
 {
   "name": "community-platform-web",
   "private": true,
+  "license": "0BSD",
   "version": "0.0.1",
   "type": "module",
   "engines": { "node": ">=24.0.0" },
