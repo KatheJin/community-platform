@@ -1,3 +1,4 @@
+import { Home } from './Home'
 import { Feed, InboxLink } from './Feed'
 import { ApiError } from './transport'
 import { SearchPage } from './SearchPage'
@@ -9,7 +10,7 @@ import { StrictMode, useState, useSyncExternalStore, useLayoutEffect } from 'rea
 import { createRoot } from 'react-dom/client'
 import { ConfigProvider } from 'antd'
 import { HealthPanel } from './HealthPanel'
-import { Action, Field, Result, useLoad, signedOut, value, home, type Community } from './shared'
+import { Action, Result, useLoad, signedOut, value, home, type Community } from './shared'
 import { CommunityPage, PostPage } from './DiscussionPages'
 import { ManagePage } from './ManagePage'
 import { CasesPage } from './CasesPage'
@@ -27,7 +28,8 @@ function Account({register}:{register:boolean}) {
       } else {
         try {await request('/api/auth/login','POST',new URLSearchParams({username:handle,password}))}
         catch(err){if(err instanceof ApiError && err.status===401)throw new Error('Check your handle and password.');throw err}
-        location.assign('/')
+        const target=sessionStorage.getItem('forum.request.community'); sessionStorage.removeItem('forum.request.community');
+        location.assign(target && /^[1-9][0-9]{0,14}$/.test(target)?'/request-access?community='+target:'/')
       }
     }}>
       {location.search==='?changed=1' && <p role="status">{t('Password changed. Sign in again.')}</p>}
@@ -39,29 +41,21 @@ function Account({register}:{register:boolean}) {
     </Action><a href={register?'/login':'/register'}>{register?t("Already registered? Sign in"):t("Create an account")}</a></section></>
 }
 
-function Discover({user}:{user?:string}) {
+function Discover() {
   const communities=useLoad<Community[]>('/api/communities')
   const [search,setSearch]=useState('')
-  const [expanded,setExpanded]=useState(false)
-  return <><div className="masthead"><h1>{location.pathname==='/'?t("Communities"):t("Community directory")}</h1><label>{t("Search communities")}<input type="search" value={search} onChange={e=>setSearch(e.target.value)} /></label></div><div className="columns"><section>
-    {location.pathname==='/' && <><Feed/><h2>{t("Community directory")}</h2></>}<Result state={communities}>{all=>{const items=all.filter(c=>c.name.toLocaleLowerCase().includes(search.toLocaleLowerCase().trim())); return items.length ? <ul className="directory">{items.map(c=><li key={c.id}>
-      <span aria-hidden="true" className={'monogram tone-'+(c.id%4)}>{Array.from(c.name)[0]}</span><div><a href={home(c.id)}>{c.name}</a><small>{c.restricted?t("Private"):t("Public")}</small></div></li>)}</ul> :
-      <p className="empty">{t("No communities are visible yet.")}</p>}}</Result></section>
-    <aside className="panel">{user && location.pathname==='/' && <Result state={communities}>{all=>{
-      const joined=all.filter(c=>c.role!=='GUEST').slice(0,6)
-      return joined.length>0 && <><h2>{t('Your spaces')}</h2><ul>{joined.map(c=><li key={c.id}><a href={home(c.id)}>{c.name}</a></li>)}</ul></>
-    }}</Result>}<h2>{t("Start a community")}</h2>{user ? <>
-      {!expanded && <button onClick={()=>setExpanded(true)}>{t("New community")}</button>}
-      {expanded && <Action label={t("Create community")} run={async d=>{
-        const c=await request<{id:number}>('/api/communities','POST',{name:value(d,'name'),restricted:d.has('restricted')})
-        location.assign(home(c.id))
-      }}><Field label={t("Community name")} name="name" maxLength={80}/><label><input type="checkbox" name="restricted"/>{t("Private community")}</label></Action>}
-    </> : <a href="/login">{t("Sign in to create a community")}</a>}</aside></div></>
+  return <><div className="masthead"><h1>{t('Community directory')}</h1>
+    <label>{t('Search communities')}<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label></div>
+    <Result state={communities}>{all=>{
+      const items=all.filter(c=>c.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
+      return items.length?<ul className="directory">{items.map(c=><li key={c.id}><span aria-hidden="true" className={'avatar tone-'+c.id%4}>{Array.from(c.name)[0]}</span>
+        <div><a href={home(c.id)}>{c.name}</a><small>{t(c.restricted?'Private community':'Public community')} · {term(c.role)}</small></div></li>)}</ul>:<p className="empty">{t('No communities are visible yet.')}</p>
+    }}</Result></>
 }
 
 function Profile({handle}:{handle:string}) {
   const memberships=useLoad<Community[]>('/api/communities')
-  return <><div className="profile-heading"><span aria-hidden="true" className="monogram tone-0">{handle[0].toUpperCase()}</span><h1>{handle}</h1></div><ProfileDetails handle={handle}/><Feed saved/><section className="panel"><h2>{t("Your communities")}</h2>
+  return <><div className="profile-heading"><span aria-hidden="true" className="monogram tone-0">{handle[0].toUpperCase()}</span><h1>{handle}</h1></div><ProfileDetails handle={handle}/><div id="saved"><Feed saved/></div><section className="panel"><h2>{t("Your communities")}</h2>
     <Result state={memberships}>{list=>{
       const joined=list.filter(c=>c.role!=='GUEST')
       return joined.length?<ul className="rows">{joined.map(c=><li key={c.id}><a href={home(c.id)}>{c.name}</a><small>{term(c.role)}</small></li>)}</ul>:
@@ -83,10 +77,12 @@ function App() {
   if(route==='/status') page=<><h1>{t("Service status")}</h1><HealthPanel/></>
   else if(route==='/login' || route==='/register') page=<Account register={route==='/register'}/>
   else if(route==='/search') page=<SearchPage/>
+  else if(route==='/request-access' && signedOut(session.error)) page=<section className="panel"><h1>{t('Request access')}</h1><a href="/login" onClick={()=>{const id=new URLSearchParams(location.search).get('community');if(id && /^[1-9][0-9]{0,14}$/.test(id))sessionStorage.setItem('forum.request.community',id)}}>{t('Sign in')}</a></section>
   else if(route==='/notifications' || route==='/request-access') page=<Result state={session}>{()=> <ActivityPage/>}</Result>
   else if(path[1]==='u' && path[2]) page=<PublicProfile handle={path[2]}/>
   else if(route==='/profile') page=<Result state={session}>{user=><Profile handle={user.handle}/>}</Result>
-  else if(route==='/' || route==='/discover') page=<Discover user={who}/>
+  else if(route==='/') page=<Home user={who} demo={site.data?.demo===true}/>
+  else if(route==='/discover') page=<Discover/>
   else if(path[1]==='c' && /^\d+$/.test(path[2]??'')) {
     const id=path[2]
     if(!path[3] || path[3]==='boards') page=<CommunityPage id={id} boardId={path[4]} user={who}/>
@@ -97,7 +93,7 @@ function App() {
   return <ConfigProvider locale={antLocales[language]} theme={{token:{colorPrimary:'#364ebb',borderRadius:8}}}>
     <a className="skip" href="#content">{t('Skip to content')}</a>
     <header><div className="bar"><a className="brand" href="/"><span className="brand-mark" aria-hidden="true">C</span>CommunityPlatform</a><nav aria-label={t("Main navigation")}>
-      <a href="/discover">{t("Discover")}</a><a href="/search">{t('Search')}</a>{who?<><InboxLink/><a href="/profile">{who}</a><Action label={t("Sign out")} run={async()=>{await request('/api/auth/logout','POST');try{Object.keys(sessionStorage).filter(k=>k.startsWith('forum.draft.')).forEach(k=>sessionStorage.removeItem(k))}catch{/* storage unavailable */}location.assign('/')}}/></>:
+      <a href="/discover">{t("Discover")}</a><a href="/search">{t('Search')}</a>{who?<><InboxLink/><a href="/profile">{who}</a><details className="user-menu"><summary>{t("Account settings")}</summary><div><a href="/profile">{t("Account settings")}</a><a href="/profile#saved">{t("Saved posts")}</a><Action label={t("Sign out")} run={async()=>{await request('/api/auth/logout','POST');try{Object.keys(sessionStorage).filter(k=>k.startsWith('forum.draft.')).forEach(k=>sessionStorage.removeItem(k))}catch{/* storage unavailable */}location.assign('/')}}/></div></details></>:
       !site.data?.demo && <><a href="/login">{t("Sign in")}</a><a href="/register">{t("Register")}</a></>}<label className="language"><span className="sr-only">{t('Language')}</span><select value={language} onChange={e=>selectLocale(e.target.value)}>
         <option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="ja" lang="ja">日本語</option></select></label></nav></div></header>
     <main className={path[1]==='c'?'tenant':undefined} onInvalidCapture={e=>{

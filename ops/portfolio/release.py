@@ -92,6 +92,7 @@ def main():
         token=work/"metrics-token"
         if a.monitor:
             token.write_text(cfg["PORTFOLIO_METRICS_TOKEN"],encoding="ascii")
+            token.chmod(0o444)
         if a.semantic and not (ROOT/".search-model/model.onnx").is_file(): raise ValueError("Provision the pinned model before enabling its profile")
         run("up","--build","-d","--wait","--wait-timeout","180")
         if not a.live: sql((ROOT/"ops/portfolio/demo.sql").read_text(encoding="utf8"))

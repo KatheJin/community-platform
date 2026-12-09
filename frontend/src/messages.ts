@@ -1,4 +1,5 @@
 export const messages = {
+  "Community forum":["社区论坛","コミュニティフォーラム"],
   "Read-only demo · Sample communities and discussions":["只读演示 · 社区和帖子均为演示数据","閲覧専用デモ · コミュニティと投稿はサンプルです"],
   "Change password":["修改密码","パスワードを変更"],
   "New password":["新密码","新しいパスワード"],

@@ -70,7 +70,6 @@ services:
   prometheus:
     image: prom/prometheus:v3.5.0
     profiles: [monitor]
-    user: "0:0"
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
