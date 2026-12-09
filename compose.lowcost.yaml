@@ -1,0 +1,78 @@
+name: communityplatform-lowcost
+x-logging: &logs
+  driver: json-file
+  options: {max-size: "4m", max-file: "2"}
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg16
+    restart: unless-stopped
+    logging: *logs
+    mem_limit: 160m
+    memswap_limit: 160m
+    shm_size: 48m
+    command: [postgres, -c, shared_buffers=24MB, -c, work_mem=1MB, -c, maintenance_work_mem=16MB, -c, max_connections=20, -c, max_parallel_workers_per_gather=0, -c, log_min_error_statement=panic, -c, log_error_verbosity=terse, -c, log_parameter_max_length_on_error=0]
+    environment:
+      POSTGRES_DB: portfolio_demo
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?initialize first}
+      BETA_DB_PASSWORD: ${APP_PASSWORD:?initialize first}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./ops/portfolio/init-db.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, portfolio_demo]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+  api:
+    image: communityplatform-api:portfolio-v0.1.0
+    restart: unless-stopped
+    logging: *logs
+    mem_limit: 416m
+    memswap_limit: 416m
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m -Xss512k -XX:+UseSerialGC -XX:MaxDirectMemorySize=32m -XX:ReservedCodeCacheSize=48m -XX:ActiveProcessorCount=1 -XX:+ExitOnOutOfMemoryError"
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/portfolio_demo
+      SPRING_DATASOURCE_USERNAME: forum_app
+      COMMUNITY_DB_PASSWORD: ${APP_PASSWORD}
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "4"
+      SPRING_DATASOURCE_HIKARI_MINIMUMIDLE: "1"
+      SPRING_DATASOURCE_HIKARI_CONNECTIONTIMEOUT: "3000"
+      SERVER_TOMCAT_THREADS_MAX: "16"
+      SERVER_TOMCAT_THREADS_MINSPARE: "2"
+      COMMUNITY_BIND_ADDRESS: 0.0.0.0
+      COMMUNITY_COOKIE_SECURE: "true"
+      COMMUNITY_DEMO_READ_ONLY: "true"
+      SEARCH_INDEX_ENABLED: "false"
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health
+    read_only: true
+    tmpfs: [/tmp:size=16m]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:18081/api/health?probe=readiness"]
+      interval: 5s
+      timeout: 4s
+      retries: 40
+  web:
+    image: communityplatform-web:portfolio-v0.1.0
+    restart: unless-stopped
+    logging: *logs
+    mem_limit: 32m
+    memswap_limit: 32m
+    read_only: true
+    tmpfs: [/tmp:size=4m, /var/cache/nginx:size=8m]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["${DEMO_BIND:-127.0.0.1}:${DEMO_PORT:-18544}:8443"]
+    volumes:
+      - ./.lowcost/tls:/run/tls:ro
+      - ./.lowcost/nginx.conf:/etc/nginx/nginx.conf:ro
+volumes:
+  data: {}
+networks:
+  default:
+    ipam:
+      config: [{subnet: "${DEMO_SUBNET:?initialize first}"}]

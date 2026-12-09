@@ -27,3 +27,4 @@ __pycache__/
 .search-venv/
 
 .portfolio/
+.lowcost/
