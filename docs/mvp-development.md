@@ -1,6 +1,6 @@
 # Running the functional forum
 
-Check out experiment/forum-mvp, based on aa60834. Use Temurin 25, Docker Compose v2+, Node 24 or later, and the committed Maven and npm lockfiles. Commands below start local services on loopback only. The postgres Spring profile is required for accounts and forum operations.
+Check out experiment/forum-mvp, based on cab7559. Use Temurin 25, Docker Compose v2+, Node 24 or later, and the committed Maven and npm lockfiles. Commands below start local services on loopback only. The postgres Spring profile is required for accounts and forum operations.
 
 ## Windows
 

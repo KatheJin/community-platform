@@ -1,6 +1,8 @@
 # CommunityPlatform · Phase 0 / 1 开发报告
 
-交付分支为 `chore/project-foundation`，基线为 `e940e2f`。Windows 独立检出位于 `C:\GitHub\CommunityPlatform\foundation-checkout`。原仓库的 Git 元数据在开发会话中只读，因此在子目录建立独立检出。审阅入口为 [Draft PR #1](https://github.com/KatheJin/CommunityPlatform/pull/1)。
+本文记载原私有开发阶段的 PR 和 CI。发行版使用重建后的提交 ID；测试时间及结果沿用当时的记录。[发行验证索引](portfolio/verification.md)
+
+交付分支为 `chore/project-foundation`，基线为 `184af92`。Windows 独立检出位于 `<checkout>`。原仓库的 Git 元数据在开发会话中只读，因此在子目录建立独立检出。审阅入口为 [Draft PR 1](portfolio/verification.md#development-history)。
 
 ## 交付清单
 
@@ -19,7 +21,7 @@
 
 ## 测试结果
 
-以下完整回归来自 [Actions 运行 48083606077](https://github.com/KatheJin/CommunityPlatform/actions/runs/48083606077)。同一轮的三个作业均成功。PR 的 Checks 页面保留后续工作流修订及报告提交的独立运行记录。
+以下完整回归来自 [Actions 运行 48083606077](portfolio/verification.md#original-ci)。同一轮的三个作业均成功。PR 的 Checks 页面保留后续工作流修订及报告提交的独立运行记录。
 
 | 环境 | 命令或检查 | 实测结果 |
 | --- | --- | --- |
@@ -35,7 +37,7 @@
 
 * 在测试 JVM 启动时加载 Boot 管理版本的 Mockito，解决 Java 25 动态附加告警。保留初始上下文测试；故障路径通过真实的 DOWN 健康指标验证。
 * HTTP 实测区分两份契约。公开 API 仅返回 status；Actuator 根健康端点同时列出公开探针组名。精确断言覆盖这两种响应，另有 400、405、404、CORS 和 503 检查。
-* PostgreSQL 默认绑定 127.0.0.1:55432，使用 communityplatform-dev_pgdata。密码从环境读取。迁移检查使用 Testcontainers 独立数据库。审阅覆盖专属资源命名、敏感文件忽略规则和锁文件中 145 项包记录的来源及完整性。开发期间未操作 Status Monitor 的数据库、容器或卷。
+* PostgreSQL 默认绑定 127.0.0.1:55432，使用 communityplatform-dev_pgdata。密码从环境读取。迁移检查使用 Testcontainers 独立数据库。审阅覆盖专属资源命名、敏感文件忽略规则和锁文件中 145 项包记录的来源及完整性。开发期间保持其他项目的数据库、容器和卷独立。
 * 首期只有一个后端部署单元。浏览器通过同源路径调用 API。数据库基础设施独立于租户策略，应用默认可在无库模式启动。涉及库可用性的验收显式启用 postgres profile。
 * CI 回归与静态审查覆盖本阶段的代码和配置。前端生产构建仍有来自依赖的非阻断性指令提示。业务权限、租户数据泄漏测试和生产部署需要在对应功能形成后验证。
 
@@ -56,13 +58,13 @@
 
 | 工作内容 | 已发布提交（按组） |
 | --- | --- |
-| 工程文档、产品需求、模块设计 | `333ed4b`、`1980226`、`785c082` |
-| HTTP 基础、数据库和 Mockito 修复 | `f885ede`、`4e276a3`、`e9837a9` |
-| 前端与开发代理 | `c3d3eea`、`9cbfb2c` |
-| 测试、CI、依赖锁 | `39127cd`、`27d7aad`、`649bdcd` |
-| 健康契约、Compose 端到端验收、真实故障指标 | `deac92f`、`a351e8f`、`14a84d9` |
-| 固定 Actions 版本及 npm 缓存 | `97f8bfe` |
+| 工程文档、产品需求、模块设计 | `7ac66d9`、`4e16e43`、`86e44a1` |
+| HTTP 基础、数据库和 Mockito 修复 | `c3d3d6f`、`d7ff9f5`、`2f1df63` |
+| 前端与开发代理 | `b480033`、`a46eaf2` |
+| 测试、CI、依赖锁 | `204d30c`、`5ff82b2`、`c75bbc9` |
+| 健康契约、Compose 端到端验收、真实故障指标 | `4a052ff`、`8de9a23`、`848b644` |
+| 固定 Actions 版本及 npm 缓存 | `8500f02` |
 
-包含本报告提交的完整列表可从 [PR 提交记录](https://github.com/KatheJin/CommunityPlatform/pull/1/commits) 或 `git log --reverse --oneline e940e2f..HEAD` 查看。
+包含本报告提交的完整列表可从 [阶段提交索引](portfolio/verification.md#development-history) 或 `git log --reverse --oneline 184af92..HEAD` 查看。
 
 下一阶段建议先由项目所有者确认认证来源、社区可见性、租户隔离方式、所有者数量及权限优先级。然后实现“创建社区并原子建立首位所有者”，以事务回滚、并发创建和跨社区访问拒绝为首批业务验收案例。

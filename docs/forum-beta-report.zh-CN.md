@@ -1,6 +1,8 @@
 # CommunityPlatform 产品 Beta 开发报告
 
-2026 年 12 月 9 日。实验分支 `experiment/forum-beta` 从 Functional MVP 的 `0e741fe` 创建。交付入口为[独立 Draft PR #3](https://github.com/KatheJin/CommunityPlatform/pull/3)，目标分支为 `experiment/forum-mvp`。
+本文记载原私有开发阶段的 PR 和 CI。发行版使用重建后的提交 ID；测试时间及结果沿用当时的记录。[发行验证索引](portfolio/verification.md)
+
+2026 年 12 月 9 日。实验分支 `experiment/forum-beta` 从 Functional MVP 的 `ca0631a` 创建。交付入口为[独立 Draft PR 3](portfolio/verification.md#development-history)，目标分支为 `experiment/forum-mvp`。
 
 ## 已实现与验收
 
@@ -15,7 +17,7 @@
 
 ## 测试与实测
 
-代码提交 `80a6b92` 已通过 Java 25 Maven Wrapper 的 14 个 Surefire 用例、8 个 Failsafe/PostgreSQL 用例，以及 Node 24 下的 17 个前端用例、类型检查和生产构建。Windows 沙盒内 `npm.cmd test` 的 17 项全部通过，Compose 配置检查通过。本地离线 Maven 缓存缺少 Failsafe 3.6.1，npm 离线缓存缺少 Vite，Docker 管道访问被拒绝。完整构建和数据库验收使用 [GitHub Actions](https://github.com/KatheJin/CommunityPlatform/actions/runs/48108237175)。
+代码提交 `00b058f` 已通过 Java 25 Maven Wrapper 的 14 个 Surefire 用例、8 个 Failsafe/PostgreSQL 用例，以及 Node 24 下的 17 个前端用例、类型检查和生产构建。Windows 沙盒内 `npm.cmd test` 的 17 项全部通过，Compose 配置检查通过。本地离线 Maven 缓存缺少 Failsafe 3.6.1，npm 离线缓存缺少 Vite，Docker 管道访问被拒绝。完整构建和数据库验收使用 [GitHub Actions](portfolio/verification.md#original-ci)。
 
 同一提交的 **8 个 Playwright 用例全部通过**。浏览器经过 Vite 同源代理访问真实 Spring Boot 和 PostgreSQL。合计 **47 项测试通过**（14 + 8 + 17 + 8）。此外，独立的 operations 作业验证两个镜像、TLS、Secure Cookie、数据库恢复及性能场景。这些运维检查单独计数。
 
@@ -41,7 +43,7 @@
 
 ![社区发现、版块、帖子、个人资料、通知、审核与管理页实拍](evidence/beta-browser.jpg)
 
-人工检查缩略图可见移动端导航换行、搜索与发帖控件保留、桌面侧栏和多语言文字布局。发现版块列表不足一页时仍会渲染空分页条，交付时已移除空导航。CI 自动检查可视宽度，并通过键盘取消删除。可下载 [11 张原尺寸 PNG](https://github.com/KatheJin/CommunityPlatform/actions/runs/48108237175/artifacts/16187204926) 和 [PostgreSQL 执行计划](https://github.com/KatheJin/CommunityPlatform/actions/runs/48108237175/artifacts/16188929313)。Actions 制品保留 14 天，仓库内缩略图和本报告可长期查阅。
+人工检查缩略图可见移动端导航换行、搜索与发帖控件保留、桌面侧栏和多语言文字布局。发现版块列表不足一页时仍会渲染空分页条，交付时已移除空导航。CI 自动检查可视宽度，并通过键盘取消删除。原始 CI 制品限时保留。可查阅仓库内的[浏览器缩略图](evidence/beta-browser.jpg)及本报告记录的 PostgreSQL 结果。
 
 ## 接口与数据变更
 
@@ -69,4 +71,4 @@
 
 Windows 开发栈可使用 `http://127.0.0.1:15175`，完整容器栈使用 `https://localhost:18443`。演示命令创建随机账户、社区和帖子，项目中没有固定演示口令。具体命令见[本地运行、演示及恢复手册](beta-runbook.md)。
 
-设计记录见 [ADR 0007](adr/0007-beta-localization-and-security.md)、[ADR 0008](adr/0008-membership-and-privacy.md)、[ADR 0009](adr/0009-query-and-runtime-boundaries.md) 和[独立安全审查](beta-review.md)。完整提交记录可在 [PR 提交页](https://github.com/KatheJin/CommunityPlatform/pull/3/commits) 查看。
+设计记录见 [ADR 0007](adr/0007-beta-localization-and-security.md)、[ADR 0008](adr/0008-membership-and-privacy.md)、[ADR 0009](adr/0009-query-and-runtime-boundaries.md) 和[独立安全审查](beta-review.md)。完整提交记录可在 [阶段提交索引](portfolio/verification.md#development-history) 查看。

@@ -1,6 +1,8 @@
 # CommunityPlatform 功能 MVP 开发报告
 
-实验基线为 `aa60834`。实验分支为 `experiment/forum-mvp`，审阅目标为 `chore/project-foundation`。[Draft PR #2](https://github.com/KatheJin/CommunityPlatform/pull/2) 包含代码、文档及完整提交记录。
+本文记载原私有开发阶段的 PR 和 CI。发行版使用重建后的提交 ID；测试时间及结果沿用当时的记录。[发行验证索引](portfolio/verification.md)
+
+实验基线为 `cab7559`。实验分支为 `experiment/forum-mvp`，审阅目标为 `chore/project-foundation`。[Draft PR 2](portfolio/verification.md#development-history) 包含代码、文档及完整提交记录。
 
 ## 实际实现
 
@@ -16,7 +18,7 @@
 
 ## 测试与环境
 
-以下结果来自包含完整业务用例的[回归运行 48094353535](https://github.com/KatheJin/CommunityPlatform/actions/runs/48094353535)，对应提交 `4d211f3`。报告提交本身的独立验证可在 [PR Checks](https://github.com/KatheJin/CommunityPlatform/pull/2/checks) 查看。
+以下结果来自包含完整业务用例的[回归运行 48094353535](portfolio/verification.md#original-ci)，对应提交 `57afe4d`。报告提交本身的独立验证可在 [历史验证记录](portfolio/verification.md#original-ci) 查看。
 
 | 目录 / 环境 | 命令 | 实测结果 |
 | --- | --- | --- |
@@ -44,7 +46,7 @@ Windows 宿主机的 Docker 管道与依赖下载在当前沙盒受限，完整�
 
 ## 本地使用与演示
 
-Windows 检出目录为 `C:\GitHub\CommunityPlatform\foundation-checkout`。运行手册提供可直接复制的 PowerShell 命令以及 POSIX 对应方式。默认数据库项目为 `communityplatform-mvp`，端口为 55433，API 为 18081，Web 为 15173。应用需使用 `postgres` profile。演示环境建议采用独立 Compose 项目、卷及端口，并从 frontend 运行 `npm.cmd run demo`。每次产生一组新的演示凭据。
+Windows 检出目录为 `<checkout>`。运行手册提供可直接复制的 PowerShell 命令以及 POSIX 对应方式。默认数据库项目为 `communityplatform-mvp`，端口为 55433，API 为 18081，Web 为 15173。应用需使用 `postgres` profile。演示环境建议采用独立 Compose 项目、卷及端口，并从 frontend 运行 `npm.cmd run demo`。每次产生一组新的演示凭据。
 
 [启动、停止、独立演示环境与复现测试](mvp-development.md)
 
@@ -60,35 +62,35 @@ Windows 检出目录为 `C:\GitHub\CommunityPlatform\foundation-checkout`。运�
 
 | Git 提交 | 内容 |
 | --- | --- |
-| `3591adb` | docs: accept provisional MVP rules and establish experiment checkpoints |
-| `3a30936` | feat: register local accounts and authenticate CSRF-protected sessions |
-| `1de4bbe` | feat: enforce atomic ownership and tenant-scoped membership and board grants |
-| `2477901` | feat: publish scoped discussions with replies, search and versioned moderation |
-| `40348dc` | test: preserve V1 migration contract and verify functional schema |
-| `f540ed4` | feat: build account and discovery flows with session-aware forms |
-| `0066d74` | feat: connect board, discussion and membership management screens |
-| `dcefbdc` | test: verify real two-user workflow and scoped authorization boundaries |
-| `19dc678` | feat: surface scoped case reviews and community audit activity |
-| `51f3df3` | test: check ownership rollback, concurrent joins and tenant integrity |
-| `eb6b8fe` | feat: edit and retire delegated roles within the owning community |
-| `4219f52` | feat: delegate moderator duties to individual boards |
-| `45fac10` | feat: show joined communities and local roles on account profiles |
-| `7dd54bc` | feat: generate isolated local demonstration accounts and conversations |
-| `7a0545d` | test: verify board duties, thread conflicts, replies and search pagination |
-| `a0056bb` | feat: implement scoped reports, content hiding and independent appeals |
-| `aa2a6e2` | test: verify moderation and independent appeal through real browser sessions |
-| `d61bc22` | refactor: separate membership, delegation, audit and forum lookup boundaries |
-| `8bfe76a` | fix: preserve active owners and verify session and delegation invariants |
-| `240a835` | chore: isolate experiment database and document repeatable local startup |
-| `8cb3b96` | fix: version password hashes and test salted credential storage |
-| `02a346d` | test: identify governance interaction failures and label decision controls |
-| `95d14c2` | docs: publish functional module contracts, access matrix and database diagrams |
-| `ec39d01` | test: verify private board roles and case isolation across tenants |
-| `bbb6df7` | security: restrict anonymous reads to explicit public resource routes |
-| `e73f5bf` | fix: require explicit visibility choices and bound moderation transitions |
-| `cdc3571` | test: cover role retirement, membership lifecycle and alternate review outcomes |
-| `efbd87f` | docs: distinguish implemented MVP behavior from foundation proposals |
-| `5ddb350` | ci: keep browser failure logs scoped to Playwright diagnostics |
-| `4d211f3` | test: select the account profile by its exact accessible name |
+| `173f41c` | docs: accept provisional MVP rules and establish experiment checkpoints |
+| `3183e20` | feat: register local accounts and authenticate CSRF-protected sessions |
+| `57b8106` | feat: enforce atomic ownership and tenant-scoped membership and board grants |
+| `2c99b80` | feat: publish scoped discussions with replies, search and versioned moderation |
+| `6132d0f` | test: preserve V1 migration contract and verify functional schema |
+| `22cfe89` | feat: build account and discovery flows with session-aware forms |
+| `5abef47` | feat: connect board, discussion and membership management screens |
+| `75c65cf` | test: verify real two-user workflow and scoped authorization boundaries |
+| `a29f8cc` | feat: surface scoped case reviews and community audit activity |
+| `c34a1c3` | test: check ownership rollback, concurrent joins and tenant integrity |
+| `742d086` | feat: edit and retire delegated roles within the owning community |
+| `8b4b7ce` | feat: delegate moderator duties to individual boards |
+| `025ca62` | feat: show joined communities and local roles on account profiles |
+| `4cae0f8` | feat: generate isolated local demonstration accounts and conversations |
+| `8d34c53` | test: verify board duties, thread conflicts, replies and search pagination |
+| `8fc41d3` | feat: implement scoped reports, content hiding and independent appeals |
+| `05b4537` | test: verify moderation and independent appeal through real browser sessions |
+| `e71c9ce` | refactor: separate membership, delegation, audit and forum lookup boundaries |
+| `5bea285` | fix: preserve active owners and verify session and delegation invariants |
+| `47bbbe3` | chore: isolate experiment database and document repeatable local startup |
+| `45532e1` | fix: version password hashes and test salted credential storage |
+| `5546be2` | test: identify governance interaction failures and label decision controls |
+| `886007d` | docs: publish functional module contracts, access matrix and database diagrams |
+| `5917fff` | test: verify private board roles and case isolation across tenants |
+| `7f1f7bd` | security: restrict anonymous reads to explicit public resource routes |
+| `3a235ae` | fix: require explicit visibility choices and bound moderation transitions |
+| `0fe66b8` | test: cover role retirement, membership lifecycle and alternate review outcomes |
+| `2b98df3` | docs: distinguish implemented MVP behavior from foundation proposals |
+| `208c19e` | ci: keep browser failure logs scoped to Playwright diagnostics |
+| `57afe4d` | test: select the account profile by its exact accessible name |
 
-包含本报告及后续验收记录的完整 SHA、差异和顺序可在 [PR 提交列表](https://github.com/KatheJin/CommunityPlatform/pull/2/commits) 查看。
+包含本报告及后续验收记录的完整 SHA、差异和顺序可在 [阶段提交索引](portfolio/verification.md#development-history) 查看。

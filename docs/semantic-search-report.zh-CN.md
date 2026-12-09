@@ -1,6 +1,8 @@
 # 多语言混合搜索开发与验收报告
 
-本次在 Beta 提交 c216f9e 上实现了四种实际检索模式、相关文章和发帖前相似内容提示。默认使用混合检索。帖子、评论、草稿和搜索词都在本地处理。三语言界面保留用户原文。服务端从当前会话重新计算社区及版块权限。
+本文记载原私有开发阶段的 PR 和 CI。发行版使用重建后的提交 ID；测试时间及结果沿用当时的记录。[发行验证索引](portfolio/verification.md)
+
+本次在 Beta 提交 57edc02 上实现了四种实际检索模式、相关文章和发帖前相似内容提示。默认使用混合检索。帖子、评论、草稿和搜索词都在本地处理。三语言界面保留用户原文。服务端从当前会话重新计算社区及版块权限。
 
 ## 留出集结果
 
@@ -77,7 +79,7 @@ Ubuntu CI，Python 3.12.16，可用逻辑 CPU 数 2。模型为固定提交的 m
 
 - Windows 本地通过 npm.cmd test 和 python -X utf8 -m unittest discover -s evaluation。当前检出缺少本地 tsc 可执行文件，TypeScript 检查、生产构建、PostgreSQL、CPU 模型和 Chromium 的判定来自独立 CI。
 - CI 执行 ./mvnw --batch-mode --no-transfer-progress verify、npm ci、npm run typecheck、npm test、npm run build、npm run test:e2e，以及 bash evaluation/run-ci.sh。原始实验保存于[版本化压缩包](evidence/search-experiment.json.gz)，SHA-256 为 bc0fc38505483faf305a2416bf7a945d73fe8a6be6afa5a834bda72515e44099。用 Python gzip.open 与 json.load 可直接阅读。
-- [实验与浏览器作业](https://github.com/KatheJin/CommunityPlatform/actions/runs/48118066803) · [启动与恢复手册](search-runbook.md) · [模型与权限设计 ADR](adr/0010-semantic-search.md) · [检索数据与协议](../evaluation/README.md) · [Draft PR #4](https://github.com/KatheJin/CommunityPlatform/pull/4)。
+- [实验与浏览器作业](portfolio/verification.md#original-ci) · [启动与恢复手册](search-runbook.md) · [模型与权限设计 ADR](adr/0010-semantic-search.md) · [检索数据与协议](../evaluation/README.md) · [Draft PR 4](portfolio/verification.md#development-history)。
 
 ## 局限与下一步
 

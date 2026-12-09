@@ -1,6 +1,6 @@
 # ADR 0011 · Portfolio distribution, visibility and credentials
 
-Status: provisional release decision. Base: df93d84. The existing authorization contract and frozen search model continue to apply.
+Status: provisional release decision. Base: 9622aed. The existing authorization contract and frozen search model continue to apply.
 
 **Reader-facing aggregation.** V13 introduces post tags, a personal bookmark relation and a set-returning discussion feed. Resolve boards through the existing access relation before selecting posts, counting visible replies or sorting. Bookmark storage records intent; access is computed again at read time, including after a member is removed. Composite post keys reject mismatched board or community IDs. A cache of global activity or unfiltered counts would add an invalidation boundary. Set-based reads avoid one application query per discussion, though aggregate work still grows with the number of visible rows. Last activity is computed from the post and visible replies. The seven-day statistic is a rolling count of visible posts. No global popularity service or claim about production traffic.
 

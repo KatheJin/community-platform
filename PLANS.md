@@ -1,20 +1,24 @@
+# Distribution note
+
+The numbered PRs and run IDs below belong to the private development archive. The commit IDs in the current edition refer to the equivalent publication history. See the [verification record](docs/portfolio/verification.md).
+
 # Portfolio release candidate
 
-Base df93d84. Acceptance covers the real feed, composer, scoped endpoints, isolated demo, deployment rehearsal and hiring materials. The frozen retrieval experiment remains available on workflow dispatch. Draft PR #5 carries the isolated release. Real TLS startup, duplicate seeding, all-table restore, model-off operation, the internal Prometheus scrape and the Grafana dashboard passed on run 48265143320. The browser regression exposed a tag validator and a test client parsing an empty response; both changes are tracked in the release history. Run 48266112760 passed 29 Java tests, 19 frontend tests, 10 model-off browser scenarios and the operations rehearsals. The final release workflow also exercises the real-model browser smoke separately from the frozen benchmarks. See the [RC evidence and remaining gates](docs/portfolio/release.zh-CN.md).
+Base 9622aed. Acceptance covers the real feed, composer, scoped endpoints, isolated demo, deployment rehearsal and hiring materials. The frozen retrieval experiment remains available on workflow dispatch. Draft PR 5 carries the isolated release. Real TLS startup, duplicate seeding, all-table restore, model-off operation, the internal Prometheus scrape and the Grafana dashboard passed on run 48265143320. The browser regression exposed a tag validator and a test client parsing an empty response; both changes are tracked in the release history. Run 48266112760 passed 29 Java tests, 19 frontend tests, 10 model-off browser scenarios and the operations rehearsals. The final release workflow also exercises the real-model browser smoke separately from the frozen benchmarks. See the [RC evidence and remaining gates](docs/portfolio/release.zh-CN.md).
 
 # Multilingual search experiment
 
-Base `c216f9e`, branch `experiment/semantic-search`, draft PR #4 targeting `experiment/forum-beta`. The pinned CPU contract, scoped exact ranking, leased worker, trilingual discovery UI, synthetic relevance evaluation and storage benchmarks are implemented. Run [48118066803](https://github.com/KatheJin/CommunityPlatform/actions/runs/48118066803) passed all five jobs with the 1,000-post real inference workload, three synthetic DB scales, migration/restore checks and both browser configurations. The final PR checks also exercise the fully containerized TLS encoder, startup artifact verification and signed-in foreign-community denial.
+Base `57edc02`, branch `experiment/semantic-search`, draft PR 4 targeting `experiment/forum-beta`. The pinned CPU contract, scoped exact ranking, leased worker, trilingual discovery UI, synthetic relevance evaluation and storage benchmarks are implemented. Run [48118066803](docs/portfolio/verification.md#original-ci) passed all five jobs with the 1,000-post real inference workload, three synthetic DB scales, migration/restore checks and both browser configurations. The final PR checks also exercise the fully containerized TLS encoder, startup artifact verification and signed-in foreign-community denial.
 
 See the [Chinese report](docs/semantic-search-report.zh-CN.md), raw rankings and [runbook](docs/search-runbook.md). Future review priorities are independent human relevance judgements, abstention on unrelated topics and representative long-text/concurrent workloads.
 
 # Product beta checkpoint
 
-Base `0e741fe`, branch `experiment/forum-beta`, draft PR #3. Run 48108237175 passed all four jobs and all 47 tests. It produced 11 real screenshots, a verified HTTPS backup/restore and PostgreSQL plans. The visual review removed the empty pagination bar. See the [beta report](docs/forum-beta-report.zh-CN.md) for results and follow-ups. Run the same CI workflow for subsequent changes.
+Base `ca0631a`, branch `experiment/forum-beta`, draft PR 3. Run 48108237175 passed all four jobs and all 47 tests. It produced 11 real screenshots, a verified HTTPS backup/restore and PostgreSQL plans. The visual review removed the empty pagination bar. See the [beta report](docs/forum-beta-report.zh-CN.md) for results and follow-ups. Run the same CI workflow for subsequent changes.
 
 # Foundation milestones
 
-The baseline is main at e940e2f. Delivery branch: chore/project-foundation. Check the phase report for observed results.
+The baseline is main at 184af92. Delivery branch: chore/project-foundation. Check the phase report for observed results.
 
 | Task | Acceptance criterion |
 | --- | --- |
@@ -35,7 +39,7 @@ Obtain owner decisions on community visibility, authentication, tenant isolation
 
 ## Functional MVP experiment
 
-Base aa60834. Delivery branch experiment/forum-mvp targets chore/project-foundation. ADR 0006 records the reversible decisions authorized for this experiment.
+Base cab7559. Delivery branch experiment/forum-mvp targets chore/project-foundation. ADR 0006 records the reversible decisions authorized for this experiment.
 
 | Checkpoint | Acceptance |
 | --- | --- |
@@ -55,4 +59,4 @@ Review: the database now protects an active owner membership, no-op role updates
 
 ## Functional acceptance
 
-All seven functional stages verified on 4d211f3 in Actions run 48094353535. The backend completed 11 Surefire and 6 PostgreSQL integration tests, the frontend completed 15 client tests and a production build, and the real-stack job completed demo generation and 6 Playwright cases. The latest Chinese report is docs/forum-mvp-report.zh-CN.md. Human review items include private admission, administrator visibility, small-community appeals and production hardening. No additional implementation stage is open in this experiment.
+All seven functional stages verified on 57afe4d in Actions run 48094353535. The backend completed 11 Surefire and 6 PostgreSQL integration tests, the frontend completed 15 client tests and a production build, and the real-stack job completed demo generation and 6 Playwright cases. The latest Chinese report is docs/forum-mvp-report.zh-CN.md. Human review items include private admission, administrator visibility, small-community appeals and production hardening. No additional implementation stage is open in this experiment.
