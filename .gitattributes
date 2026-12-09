@@ -2,3 +2,4 @@
 Dockerfile text eol=lf
 *.sql text eol=lf
 ops/lowcost/demo text eol=lf
+docs/evidence/48322612415/* -text

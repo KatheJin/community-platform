@@ -1,6 +1,6 @@
 # Small-host deployment experiment
 
-The branch experiment/low-cost-demo packages the published v0.1.0 application for a read-only demo. See the [deployment guide](docs/low-cost-demo.md) and [budget verification record](docs/low-cost-results.zh-CN.md) for measured versus pending checks.
+The branch experiment/low-cost-demo packages the published v0.1.0 application for a read-only demo. See the [deployment guide](docs/low-cost-demo.md) and [budget verification record](docs/low-cost-results.zh-CN.md) for the verified 1 GiB and 2 GiB results. [Ubuntu operations](docs/ubuntu-demo.md) and [security review](docs/low-cost-review.md) track the remaining public-launch checks.
 
 # Distribution note
 

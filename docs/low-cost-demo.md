@@ -2,6 +2,8 @@
 
 This experimental deployment takes its application images from CommunityPlatform v0.1.0 (`f055ba2501bf`). It serves the React production build, Spring Boot API and a real PostgreSQL 16 database. Public visitors can open the seeded communities, posts and replies, filter content, search and change languages. Eight sample posts and eight replies across three communities are created transactionally in a dedicated volume. The pgvector extension remains available for Flyway compatibility. There is no encoder process, indexing scheduler, Prometheus or Grafana in this Compose project.
 
+For the approved target hostname, offline distribution steps and public-launch acceptance, see the [Ubuntu operator guide](ubuntu-demo.md), [measured results](low-cost-results.zh-CN.md) and [security review](low-cost-review.md).
+
 ### Resource envelope
 
 | Component | Limits and rationale |
