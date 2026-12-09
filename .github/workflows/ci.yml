@@ -28,9 +28,15 @@ jobs:
           java-version: '25'
           cache: maven
           cache-dependency-path: backend/pom.xml
+      - run: python3 ops/portfolio/api.py --check
       - name: Verify JUnit and PostgreSQL migrations
         working-directory: backend
         run: ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Review resolved application dependencies
+        working-directory: backend
+        run: |
+          ./mvnw -q dependency:list -DincludeScope=runtime -DoutputFile=target/rc-packages.txt
+          python3 ../ops/portfolio/dependency_check.py target/rc-packages.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: foundation-api
@@ -54,6 +60,10 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Record npm advisory findings
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node -e "const a=require(process.env.RUNNER_TEMP+'/npm-audit.json'); console.log('NPM_REVIEW',JSON.stringify(a.metadata?.vulnerabilities??{unverified:true}),Object.keys(a.vulnerabilities??{}))"
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
@@ -224,8 +234,9 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - run: python3 ops/portfolio/history_check.py
       - run: python3 ops/portfolio/release.py start
-      - run: python3 ops/portfolio/release.py start
+      - run: python3 ops/portfolio/release.py start --monitor
       - run: python3 ops/portfolio/verify.py
       - working-directory: frontend
         run: |

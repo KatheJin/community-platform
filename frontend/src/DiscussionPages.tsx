@@ -7,7 +7,7 @@ import { Action, Field, Result, CommunityNav, api, home, useLoad, value } from '
 import type { Board, Community, Detail, Thread } from './shared'
 import { request } from './transport'
 
-export function CommunityPage({id,boardId,user}:{id:string;boardId?:string;user?:string}) {
+export function CommunityPage({id,boardId,user,demo}:{id:string;boardId?:string;user?:string;demo:boolean}) {
   const [rev,reload]=useState(0)
   const c=useLoad<Community>(api(id),rev), boards=useLoad<Board[]>(api(id)+'/boards',rev)
   const query=new URLSearchParams(location.search)
@@ -32,7 +32,7 @@ export function CommunityPage({id,boardId,user}:{id:string;boardId?:string;user?
         {['OWNER','ADMINISTRATOR'].includes(community.role) && <Action label={t("Create board")} run={async d=>{
           await request(api(id)+'/boards','POST',{name:value(d,'name'),restricted:d.has('restricted')});reload(rev+1)
         }}><Field label={t("Board name")} name="name" maxLength={80}/><label><input type="checkbox" name="restricted"/>{t("Private board")}</label></Action>}
-        {community.role==='GUEST' && (user?<Action label={t("Join community")} run={async()=>{await request(api(id)+'/join','POST');reload(rev+1)}}/>:<a href="/login">{t("Sign in to join")}</a>)}
+        {!demo && community.role==='GUEST' && (user?<Action label={t("Join community")} run={async()=>{await request(api(id)+'/join','POST');reload(rev+1)}}/>:<a href="/login">{t("Sign in to join")}</a>)}
         {!['OWNER','GUEST'].includes(community.role) && <Action label={t("Leave community")} run={async()=>{await request(api(id)+'/leave','POST');location.assign('/')}}/>}
       </aside></div></>
     }}</Result></>}</Result>

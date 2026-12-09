@@ -28,7 +28,7 @@ public class Discussion {
         this.threads=threads;
     }
 
-    record Draft(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=16000) String body, @Size(max=5) List<@NotNull @Pattern(regexp="[\\\\p{L}\\\\p{N}_-]{1,24}") String> tags) {}
+    record Draft(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=16000) String body, @Size(max=5) List<@NotNull @Pattern(regexp="[\\p{L}\\p{N}_-]{1,24}") String> tags) {}
     record Edit(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=16000) String body,@Min(1) int version) {}
     record Reply(@NotBlank @Size(max=4000) String body,Long parentId) {}
     record Flags(@NotNull Boolean pinned,@NotNull Boolean locked,@Min(1) int version) {}

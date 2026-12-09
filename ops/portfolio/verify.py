@@ -36,3 +36,19 @@ try:client.open(request)
 except urllib.error.HTTPError as e: assert e.code==403
 else:raise AssertionError("Demo accepted registration")
 print("Demo read-only mode, private metrics, restart and isolated restore verified:",len(before),"tables")
+
+# Verify the provisioned dashboard and a real authenticated datasource query through Grafana.
+import base64, time
+credentials=base64.b64encode(("admin:"+env["PORTFOLIO_GRAFANA_PASSWORD"]).encode()).decode()
+def grafana(path):
+    request=urllib.request.Request("http://127.0.0.1:18543"+path,headers={"Authorization":"Basic "+credentials})
+    with urllib.request.urlopen(request,timeout=5) as r:return json.load(r)
+for attempt in range(24):
+    try:
+        dashboard=grafana("/api/dashboards/uid/forum-rc")
+        series=grafana("/api/datasources/proxy/uid/forum/api/v1/query?query=up%7Bjob%3D%22forum%22%7D")
+        if dashboard["dashboard"]["uid"]=="forum-rc" and any(x["value"][1]=="1" for x in series["data"]["result"]):break
+    except (OSError,KeyError):pass
+    time.sleep(3)
+else:raise AssertionError("Grafana dashboard or Prometheus scrape unavailable")
+print("Optional dashboard and internal scrape verified.")

@@ -15,12 +15,12 @@ try{
       const jpg=await page.screenshot({type:'jpeg',quality:65})
       await mkdir('.portfolio-shots',{recursive:true})
       await writeFile('.portfolio-shots/'+name+'.jpg',jpg)
-      const data=jpg.toString('base64');for(let i=0;i<data.length;i+=4000)console.log('RC_SHOT '+name+' '+i+' '+data.slice(i,i+4000))
     }
     if(lang!=='zh-CN')await save(lang==='en'?'desktop':'mobile')
     await links.first().click()
     await page.locator('article .markdown').waitFor()
     if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Post overflows')
+    await page.locator('article + section [aria-live="polite"]').waitFor({state:'hidden'})
     if(lang==='en')await save('thread')
   }
 }finally{await browser.close()}

@@ -75,7 +75,7 @@ function App() {
   const path=route.split('/')
   let page
   if(route==='/status') page=<><h1>{t("Service status")}</h1><HealthPanel/></>
-  else if(route==='/login' || route==='/register') page=<Account register={route==='/register'}/>
+  else if(route==='/login' || route==='/register') page=site.data?.demo?<a href="/">{t('Community forum')}</a>:<Account register={route==='/register'}/>
   else if(route==='/search') page=<SearchPage/>
   else if(route==='/request-access' && signedOut(session.error)) page=<section className="panel"><h1>{t('Request access')}</h1><a href="/login" onClick={()=>{const id=new URLSearchParams(location.search).get('community');if(id && /^[1-9][0-9]{0,14}$/.test(id))sessionStorage.setItem('forum.request.community',id)}}>{t('Sign in')}</a></section>
   else if(route==='/notifications' || route==='/request-access') page=<Result state={session}>{()=> <ActivityPage/>}</Result>
@@ -85,7 +85,7 @@ function App() {
   else if(route==='/discover') page=<Discover/>
   else if(path[1]==='c' && /^\d+$/.test(path[2]??'')) {
     const id=path[2]
-    if(!path[3] || path[3]==='boards') page=<CommunityPage id={id} boardId={path[4]} user={who}/>
+    if(!path[3] || path[3]==='boards') page=<CommunityPage demo={site.data?.demo===true} id={id} boardId={path[4]} user={who}/>
     else if(path[3]==='posts' && path[4]) page=<PostPage id={id} post={path[4]} user={who}/>
     else if(path[3]==='manage') page=<ManagePage id={id}/>
     else if(path[3]==='cases') page=<CasesPage id={id} user={who}/>

@@ -1,0 +1,4077 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "CommunityPlatform API",
+  "version": "0.1.0-rc",
+  "description": "Same-origin cookie sessions with CSRF. The read-only demo blocks account and content changes."
+ },
+ "paths": {
+  "/api/health": {
+   "get": {
+    "tags": [
+     "System"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "probe",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "overall",
+        "readiness",
+        "liveness"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/api/site": {
+   "get": {
+    "tags": [
+     "System"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Site"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   }
+  },
+  "/api/auth/csrf": {
+   "get": {
+    "tags": [
+     "Authentication"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Token"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Login"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/auth/register": {
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Registration"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/me": {
+   "get": {
+    "tags": [
+     "Authentication"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Handle"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   }
+  },
+  "/api/auth/password": {
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordChange"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities": {
+   "get": {
+    "tags": [
+     "Communities"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Community"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Communities"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Named"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}": {
+   "get": {
+    "tags": [
+     "Communities"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Community"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/overview": {
+   "get": {
+    "tags": [
+     "Communities"
+    ],
+    "description": "Owner or administrator within the community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/boards": {
+   "get": {
+    "tags": [
+     "Boards"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Board"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Boards"
+    ],
+    "description": "Owner or administrator within the community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Named"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/join": {
+   "post": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/leave": {
+   "post": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Current community member. Hidden resources remain unavailable.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/members": {
+   "get": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Owner or administrator within the community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Member"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Owner or administrator within the community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Handle"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/members/{target}": {
+   "put": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Tenant manager. Administrators have restricted target roles and cannot delegate administrator status.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "target",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChangeRole"
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Tenant manager. Administrators have restricted target roles and cannot delegate administrator status.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "target",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/invitations": {
+   "post": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Owner or administrator within the community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Handle"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/membership/requests": {
+   "post": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Destination"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/intents": {
+   "get": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Owner or administrator within the community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Intent"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   }
+  },
+  "/api/membership/invitations": {
+   "get": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Invitation"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/intents/{intent}/{operation}": {
+   "post": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Pending, unexpired intent. Only its recipient can accept an invite; a tenant manager approves/rejects requests or revokes invitations.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "intent",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "operation",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "accept",
+        "revoke",
+        "approve",
+        "reject"
+       ]
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/owner": {
+   "post": {
+    "tags": [
+     "Membership"
+    ],
+    "description": "Current community owner only.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Handle"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/roles": {
+   "get": {
+    "tags": [
+     "Roles"
+    ],
+    "description": "Owner only. Assignments and board scopes must belong to the same community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Role"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Roles"
+    ],
+    "description": "Owner only. Assignments and board scopes must belong to the same community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Grant"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/duties": {
+   "get": {
+    "tags": [
+     "Roles"
+    ],
+    "description": "Owner only. Assignments and board scopes must belong to the same community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Duty"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/roles/{role}": {
+   "put": {
+    "tags": [
+     "Roles"
+    ],
+    "description": "Owner only. Assignments and board scopes must belong to the same community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "role",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Grant"
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Roles"
+    ],
+    "description": "Owner only. Assignments and board scopes must belong to the same community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "role",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/roles/{role}/members/{target}": {
+   "put": {
+    "tags": [
+     "Roles"
+    ],
+    "description": "Owner only. Assignments and board scopes must belong to the same community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "role",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "target",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Roles"
+    ],
+    "description": "Owner only. Assignments and board scopes must belong to the same community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "role",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "target",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/boards/{board}/moderators/{target}": {
+   "put": {
+    "tags": [
+     "Roles"
+    ],
+    "description": "Owner only. Assignments and board scopes must belong to the same community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "board",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "target",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Roles"
+    ],
+    "description": "Owner only. Assignments and board scopes must belong to the same community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "board",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "target",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/discussions": {
+   "get": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Entry"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "newest",
+        "active"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/posts": {
+   "get": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Post"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "board",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tag",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "newest",
+        "oldest"
+       ]
+      }
+     },
+     {
+      "name": "filter",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "pinned",
+        "locked"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/boards/{board}/posts": {
+   "post": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Current board write permission; locked discussions reject ordinary writes.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "board",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Draft"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/posts/{post}": {
+   "get": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Detail"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "post",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Author with current board write permission and matching content version.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "post",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Edit"
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Author with current board write permission and matching content version.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "post",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "version",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/posts/{post}/flags": {
+   "put": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Current board moderation permission and matching version.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "post",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Flags"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/posts/{post}/replies": {
+   "post": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Current board write permission; locked discussions reject ordinary writes.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "post",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReplyDraft"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/bookmarks": {
+   "get": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Entry"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/posts/{post}/bookmark": {
+   "put": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "post",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Discussions"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "post",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/reports": {
+   "get": {
+    "tags": [
+     "Moderation"
+    ],
+    "description": "Visible case participant or assigned moderator. Decisions require a board moderator independent of author and reporter; appeal requires the affected author; review requires a different moderator.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Case"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Moderation"
+    ],
+    "description": "Current community member. Hidden resources remain unavailable.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Report"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/reports/{ticket}/decision": {
+   "post": {
+    "tags": [
+     "Moderation"
+    ],
+    "description": "Visible case participant or assigned moderator. Decisions require a board moderator independent of author and reporter; appeal requires the affected author; review requires a different moderator.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "ticket",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Decision"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/reports/{ticket}/appeal": {
+   "post": {
+    "tags": [
+     "Moderation"
+    ],
+    "description": "Visible case participant or assigned moderator. Decisions require a board moderator independent of author and reporter; appeal requires the affected author; review requires a different moderator.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "ticket",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Reason"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/reports/{ticket}/review": {
+   "post": {
+    "tags": [
+     "Moderation"
+    ],
+    "description": "Visible case participant or assigned moderator. Decisions require a board moderator independent of author and reporter; appeal requires the affected author; review requires a different moderator.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "ticket",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Review"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/audit": {
+   "get": {
+    "tags": [
+     "Moderation"
+    ],
+    "description": "Owner or administrator within the community.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Audit"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ]
+   }
+  },
+  "/api/notifications": {
+   "get": {
+    "tags": [
+     "Notifications"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Notice"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   }
+  },
+  "/api/notifications/unread-count": {
+   "get": {
+    "tags": [
+     "Notifications"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Count"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   }
+  },
+  "/api/notifications/{id}/read": {
+   "post": {
+    "tags": [
+     "Notifications"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/profiles/me": {
+   "put": {
+    "tags": [
+     "Profiles"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success"
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BioEdit"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/profiles/{handle}": {
+   "get": {
+    "tags": [
+     "Profiles"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Profile"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "handle",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/profiles/me/posts": {
+   "get": {
+    "tags": [
+     "Profiles"
+    ],
+    "description": "Signed-in account; operations concern the current account.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ProfilePost"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/search": {
+   "post": {
+    "tags": [
+     "Search"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Results"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Search"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/communities/{id}/search/related/{post}": {
+   "post": {
+    "tags": [
+     "Search"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Results"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "post",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ]
+   }
+  },
+  "/api/communities/{id}/search/duplicates": {
+   "post": {
+    "tags": [
+     "Search"
+    ],
+    "description": "Current board write permission; locked discussions reject ordinary writes.",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Results"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "X-CSRF-TOKEN",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Use the token and header name returned by GET /api/auth/csrf in the same session."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Similar"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "session": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "JSESSIONID"
+   }
+  },
+  "schemas": {
+   "Problem": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "code": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "required": [
+     "status",
+     "code"
+    ]
+   },
+   "Id": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "Health": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ]
+   },
+   "Site": {
+    "type": "object",
+    "properties": {
+     "demo": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "demo"
+    ]
+   },
+   "Token": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string"
+     },
+     "header": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "token",
+     "header"
+    ]
+   },
+   "Handle": {
+    "type": "object",
+    "properties": {
+     "handle": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "handle"
+    ]
+   },
+   "Registration": {
+    "type": "object",
+    "properties": {
+     "handle": {
+      "type": "string"
+     },
+     "password": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "handle",
+     "password"
+    ]
+   },
+   "Login": {
+    "type": "object",
+    "properties": {
+     "username": {
+      "type": "string"
+     },
+     "password": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "username",
+     "password"
+    ]
+   },
+   "PasswordChange": {
+    "type": "object",
+    "properties": {
+     "currentPassword": {
+      "type": "string"
+     },
+     "newPassword": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "currentPassword",
+     "newPassword"
+    ]
+   },
+   "Named": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "restricted": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name",
+     "restricted"
+    ]
+   },
+   "Community": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     },
+     "restricted": {
+      "type": "boolean"
+     },
+     "role": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "restricted",
+     "role"
+    ]
+   },
+   "Board": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     },
+     "private": {
+      "type": "boolean"
+     },
+     "writable": {
+      "type": "boolean"
+     },
+     "moderatable": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "private",
+     "writable",
+     "moderatable"
+    ]
+   },
+   "Role": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     },
+     "board_id": {
+      "type": "integer",
+      "format": "int64",
+      "nullable": true
+     },
+     "capability": {
+      "type": "string"
+     },
+     "holders": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "capability",
+     "holders"
+    ]
+   },
+   "Grant": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "boardId": {
+      "type": "integer",
+      "format": "int64",
+      "nullable": true
+     },
+     "capability": {
+      "type": "string",
+      "enum": [
+       "READ",
+       "WRITE",
+       "MODERATE"
+      ]
+     }
+    },
+    "required": [
+     "name",
+     "capability"
+    ]
+   },
+   "Duty": {
+    "type": "object",
+    "properties": {
+     "board_id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "handle": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "board_id",
+     "handle"
+    ]
+   },
+   "Member": {
+    "type": "object",
+    "properties": {
+     "handle": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "handle",
+     "role"
+    ]
+   },
+   "ChangeRole": {
+    "type": "object",
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "MEMBER",
+       "MODERATOR",
+       "ADMINISTRATOR",
+       "BANNED"
+      ]
+     }
+    },
+    "required": [
+     "role"
+    ]
+   },
+   "Destination": {
+    "type": "object",
+    "properties": {
+     "communityId": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    "required": [
+     "communityId"
+    ]
+   },
+   "Intent": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "recipient": {
+      "type": "string"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "recipient",
+     "expires_at"
+    ]
+   },
+   "Invitation": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "community_id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "community_id",
+     "name",
+     "expires_at"
+    ]
+   },
+   "Draft": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+       "type": "string",
+       "maxLength": 24
+      },
+      "nullable": true
+     }
+    },
+    "required": [
+     "title",
+     "body"
+    ]
+   },
+   "Edit": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    "required": [
+     "title",
+     "body",
+     "version"
+    ]
+   },
+   "Flags": {
+    "type": "object",
+    "properties": {
+     "locked": {
+      "type": "boolean"
+     },
+     "pinned": {
+      "type": "boolean"
+     },
+     "version": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    "required": [
+     "locked",
+     "pinned",
+     "version"
+    ]
+   },
+   "ReplyDraft": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "type": "string"
+     },
+     "parentId": {
+      "type": "integer",
+      "format": "int64",
+      "nullable": true
+     }
+    },
+    "required": [
+     "body"
+    ]
+   },
+   "Reply": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "author": {
+      "type": "string"
+     },
+     "parent_id": {
+      "type": "integer",
+      "format": "int64",
+      "nullable": true
+     },
+     "body": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "author",
+     "body",
+     "created_at"
+    ]
+   },
+   "Post": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "board_id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "board_name": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "author": {
+      "type": "string"
+     },
+     "pinned": {
+      "type": "boolean"
+     },
+     "locked": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "tags": {
+      "type": "string"
+     },
+     "reply_count": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "last_activity": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "board_id",
+     "board_name",
+     "title",
+     "author",
+     "pinned",
+     "locked",
+     "created_at",
+     "tags",
+     "reply_count",
+     "last_activity"
+    ]
+   },
+   "Entry": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "community_id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "community_name": {
+      "type": "string"
+     },
+     "board_id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "board_name": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "author": {
+      "type": "string"
+     },
+     "pinned": {
+      "type": "boolean"
+     },
+     "locked": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "tags": {
+      "type": "string"
+     },
+     "reply_count": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "last_activity": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "community_id",
+     "community_name",
+     "board_id",
+     "board_name",
+     "title",
+     "author",
+     "pinned",
+     "locked",
+     "created_at",
+     "tags",
+     "reply_count",
+     "last_activity"
+    ]
+   },
+   "Detail": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "board_id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "board_name": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "author": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "pinned": {
+      "type": "boolean"
+     },
+     "locked": {
+      "type": "boolean"
+     },
+     "writable": {
+      "type": "boolean"
+     },
+     "moderatable": {
+      "type": "boolean"
+     },
+     "tags": {
+      "type": "string"
+     },
+     "saved": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "replies": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Reply"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "board_id",
+     "board_name",
+     "title",
+     "author",
+     "body",
+     "version",
+     "pinned",
+     "locked",
+     "writable",
+     "moderatable",
+     "tags",
+     "saved",
+     "created_at",
+     "replies"
+    ]
+   },
+   "Overview": {
+    "type": "object",
+    "properties": {
+     "members": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "posts": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "replies": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "week": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "requests": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "reports": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "last_activity": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     }
+    },
+    "required": [
+     "members",
+     "posts",
+     "replies",
+     "week",
+     "requests",
+     "reports"
+    ]
+   },
+   "Audit": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "actor": {
+      "type": "string"
+     },
+     "action": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string"
+     },
+     "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "actor",
+     "action",
+     "target",
+     "occurred_at"
+    ]
+   },
+   "Report": {
+    "type": "object",
+    "properties": {
+     "postId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "replyId": {
+      "type": "integer",
+      "format": "int64",
+      "nullable": true
+     },
+     "reason": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "postId",
+     "reason"
+    ]
+   },
+   "Reason": {
+    "type": "object",
+    "properties": {
+     "reason": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ]
+   },
+   "Decision": {
+    "type": "object",
+    "properties": {
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "HIDE",
+       "DISMISS"
+      ]
+     },
+     "reason": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "outcome",
+     "reason"
+    ]
+   },
+   "Review": {
+    "type": "object",
+    "properties": {
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "UPHOLD",
+       "RESTORE"
+      ]
+     },
+     "reason": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "outcome",
+     "reason"
+    ]
+   },
+   "Case": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "post_id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "reply_id": {
+      "type": "integer",
+      "format": "int64",
+      "nullable": true
+     },
+     "reporter": {
+      "type": "string"
+     },
+     "author": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "reviewer": {
+      "type": "string",
+      "nullable": true
+     },
+     "rationale": {
+      "type": "string",
+      "nullable": true
+     },
+     "appeal": {
+      "type": "string",
+      "nullable": true
+     },
+     "second_reviewer": {
+      "type": "string",
+      "nullable": true
+     },
+     "resolution": {
+      "type": "string",
+      "nullable": true
+     },
+     "moderatable": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "post_id",
+     "reporter",
+     "author",
+     "evidence",
+     "reason",
+     "status",
+     "moderatable"
+    ]
+   },
+   "BioEdit": {
+    "type": "object",
+    "properties": {
+     "bio": {
+      "type": "string"
+     },
+     "visible": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "bio",
+     "visible"
+    ]
+   },
+   "Profile": {
+    "type": "object",
+    "properties": {
+     "handle": {
+      "type": "string"
+     },
+     "bio": {
+      "type": "string"
+     },
+     "bio_visible": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "handle",
+     "bio",
+     "bio_visible"
+    ]
+   },
+   "ProfilePost": {
+    "type": "object",
+    "properties": {
+     "community_id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "title": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "community_id",
+     "id",
+     "title"
+    ]
+   },
+   "Count": {
+    "type": "object",
+    "properties": {
+     "count": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    "required": [
+     "count"
+    ]
+   },
+   "Notice": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "community_id": {
+      "type": "integer",
+      "format": "int64",
+      "nullable": true
+     },
+     "name": {
+      "type": "string",
+      "nullable": true
+     },
+     "post_id": {
+      "type": "integer",
+      "format": "int64",
+      "nullable": true
+     },
+     "unread": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "unread",
+     "created_at"
+    ]
+   },
+   "Search": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "FTS",
+       "KEYWORD",
+       "SEMANTIC",
+       "HYBRID"
+      ]
+     },
+     "board": {
+      "type": "integer",
+      "format": "int64",
+      "nullable": true
+     },
+     "page": {
+      "type": "integer",
+      "format": "int64",
+      "nullable": true
+     },
+     "sort": {
+      "type": "string",
+      "nullable": true
+     },
+     "filter": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "required": [
+     "query",
+     "mode"
+    ]
+   },
+   "Similar": {
+    "type": "object",
+    "properties": {
+     "board": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "title": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "board",
+     "title",
+     "body"
+    ]
+   },
+   "Results": {
+    "type": "object",
+    "properties": {
+     "effectiveMode": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Hit"
+      }
+     },
+     "hasMore": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "effectiveMode",
+     "status",
+     "items",
+     "hasMore"
+    ]
+   },
+   "Hit": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "board_id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "board_name": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "author": {
+      "type": "string"
+     },
+     "content_version": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "score": {
+      "type": "number"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "board_id",
+     "board_name",
+     "title",
+     "summary",
+     "author",
+     "content_version",
+     "score",
+     "created_at"
+    ]
+   }
+  },
+  "responses": {
+   "Problem": {
+    "description": "400 validation, 401 authentication, 403 permission or CSRF, 404 unavailable resource, 409 conflict, 429 auth budget or 503 health. JSON problem bodies carry stable codes where applicable.",
+    "content": {
+     "application/problem+json": {
+      "schema": {
+       "$ref": "#/components/schemas/Problem"
+      }
+     }
+    }
+   }
+  }
+ }
+}

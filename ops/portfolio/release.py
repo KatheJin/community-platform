@@ -35,7 +35,7 @@ def configure(args,work,project,db):
     if path.exists():
         settings=dict(line.split("=",1) for line in path.read_text().splitlines() if line)
     else:
-        if args.operation!="start": raise SystemExit("Start this isolated stack first")
+        if args.operation not in ("start","init"): raise SystemExit("Start this isolated stack first")
         if not 1<=args.port<=65535: raise ValueError("Invalid TLS port")
         with socket.socket() as sock: sock.bind(("127.0.0.1",args.port))
         nets=allocated(project)
@@ -55,7 +55,7 @@ def configure(args,work,project,db):
 def main():
     os.umask(0o077)
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation",choices=["start","status","stop","backup","restore","verify"])
+    parser.add_argument("operation",choices=["init","start","status","stop","backup","restore","verify"])
     parser.add_argument("--live",action="store_true",help="Separate writable installation; no sample content")
     parser.add_argument("--port",type=int,default=18541)
     parser.add_argument("--file",type=Path)
@@ -66,6 +66,10 @@ def main():
     project="communityplatform-"+db.replace("_","-")
     work=ROOT/".portfolio"/db
     cfg=configure(a,work,project,db)
+    if a.operation=="init":
+        (work/"tls").mkdir(exist_ok=True)
+        print(work/"stack.env")
+        return
     env={**os.environ,**cfg,"SEARCH_INDEX_ENABLED":str(a.semantic).lower()}
     compose=["docker","compose","-p",project,"--env-file",str(work/"stack.env"),"-f",str(ROOT/"compose.portfolio.yaml")]
     if a.monitor: compose+=["--profile","monitor"]
@@ -91,8 +95,11 @@ def main():
                                 *cmd,"-keyout","/tls/key.pem","-out","/tls/cert.pem"],check=True)
         token=work/"metrics-token"
         if a.monitor:
-            token.write_text(cfg["PORTFOLIO_METRICS_TOKEN"],encoding="ascii")
-            token.chmod(0o444)
+            if not token.exists() or token.read_text()!=cfg["PORTFOLIO_METRICS_TOKEN"]:
+                staged=work/("metrics-"+uuid.uuid4().hex)
+                staged.write_text(cfg["PORTFOLIO_METRICS_TOKEN"],encoding="ascii")
+                staged.chmod(0o444)
+                staged.replace(token)
         if a.semantic and not (ROOT/".search-model/model.onnx").is_file(): raise ValueError("Provision the pinned model before enabling its profile")
         run("up","--build","-d","--wait","--wait-timeout","180")
         if not a.live: sql((ROOT/"ops/portfolio/demo.sql").read_text(encoding="utf8"))
