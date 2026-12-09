@@ -32,3 +32,41 @@ jobs:
           name: original-scan-review-48340582945
           path: ${{ runner.temp }}/original
           retention-days: 14
+  distribution-evidence:
+    if: github.repository == 'KatheJin/community-platform' && github.ref == 'refs/heads/experiment/low-cost-demo' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect the archived distribution without rebuilding images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh api repos/KatheJin/community-platform/actions/artifacts/16305093390/zip > evidence.zip
+          echo 'fd61efafcc90c2b52f32d0a99feda9f376b575335fa6707888babeddc994927a  evidence.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import json, zipfile
+          with zipfile.ZipFile("evidence.zip") as z:
+              assert z.testzip() is None
+              def read(ending):
+                  name, = [p for p in z.namelist() if p.endswith("/" + ending)]
+                  return z.read(name)
+              manifest = json.loads(read("image-manifest.json"))
+              assert manifest["packaging_commit"] == "17540e124036dffab74b1d50402a6cadb75b82c0"
+              inventory = read("images.txt").decode().splitlines()
+              for image in ("db", "api", "web"):
+                  info = manifest["images"][image]
+                  scan = json.loads(read(image + ".json"))
+                  assert scan["Metadata"]["ImageID"] == info["image_id"]
+                  assert any(info["tag"] in line and info["image_id"] in line for line in inventory)
+                  print(image, info["image_id"])
+                  if image == "db":
+                      for result in scan["Results"]:
+                          if result["Type"] == "gobinary":
+                              print("Go binary:", result["Target"])
+                          if result["Class"] == "os-pkgs":
+                              pkgs = {p["Name"]: p["Version"] for p in result["Packages"]}
+                              for name in ("libminizip1", "minizip", "libsqlite3-0", "sqlite3", "krb5-kdc", "krb5-admin-server", "python3-libxml2", "libxml2", "systemd-homed"):
+                                  print(name, pkgs.get(name, "not in OS inventory"))
+              print(next(line for line in read("SHA256SUMS").decode().splitlines() if line.endswith("  images.tar.gz")))
+          PY
