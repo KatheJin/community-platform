@@ -32,6 +32,14 @@ jobs:
       - name: Verify JUnit and PostgreSQL migrations
         working-directory: backend
         run: ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Verify individual and global controlled admission thresholds
+        working-directory: backend
+        run: |
+          ./mvnw -q dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/rate-classpath.txt
+          mkdir -p target/rate-evidence
+          cp="target/rate-evidence:target/classes:$(cat target/rate-classpath.txt)"
+          javac -proc:none -cp "$cp" -d target/rate-evidence ../docs/evidence/controlled/RateMatrix.java
+          java -Xmx96m -cp "$cp" io.github.kathejin.community.identity.RateMatrix
       - name: Review resolved application dependencies
         working-directory: backend
         run: |
