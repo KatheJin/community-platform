@@ -34,7 +34,7 @@ class PasswordStorageIT {
     }
 
     private String register(String handle,String password) {
-        accounts.register(new Accounts.Registration(handle,password));
+        accounts.register(new Accounts.Registration(handle,password,null,null),new org.springframework.mock.web.MockHttpServletRequest());
         return db.queryForObject("select password_hash from account where handle=?",String.class,handle);
     }
 }

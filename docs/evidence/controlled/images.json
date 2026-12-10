@@ -1,0 +1,56 @@
+{
+  "commit": "8a07f18047bf085fc41746c1ffa63f1c875c6a11",
+  "run": 48549452480,
+  "tar_sha256": "3e0d7cce9839556d30a5cdf015e0aa26faf8c9fd20c38f5e461a2a94d323f2e5",
+  "config_sha256": {
+    "db": "sha256:ba323714cae9bffde48ed5deebe3d7e344258c029ace63e310f4aa9c4b2410c3",
+    "api": "sha256:484e65ef8df4cd7d0af8441031f6620da7233b207b342fb29716a5c19c546732",
+    "web": "sha256:2154d7b61b011c6c92cdf190e525c14e8554dcd6c7483af2517a4032e3fab5a3"
+  },
+  "scan_severity_order": [
+    "critical",
+    "high",
+    "medium",
+    "low",
+    "unknown"
+  ],
+  "scan": {
+    "db": [
+      4,
+      107,
+      235,
+      202,
+      32
+    ],
+    "api": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "web": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "high_critical_package_findings": 111,
+  "unique_high_critical_ids": 60,
+  "artifacts": [
+    {
+      "name": "image-security-review-48549452480-1",
+      "id": 16408560606,
+      "digest": "sha256:c99f4f8426802dc66a17a1c85f1516e69b086a4767bb89955ce36071d85c02a4",
+      "expires_at": "2026-12-24T13:00:55Z"
+    },
+    {
+      "name": "forum-demo-linux-amd64-48549452480-1",
+      "id": 16406559765,
+      "digest": "sha256:3c10a4a45a4000d82d89b2de8e50cf163eeeea4db65d97f49538ba7717cb52df",
+      "expires_at": "2026-12-13T13:00:56Z"
+    }
+  ]
+}

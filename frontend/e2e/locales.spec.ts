@@ -1,6 +1,20 @@
 import { test, expect } from '@playwright/test'
 import { account, login, send } from './clients'
 
+test('registration status and entry points follow the site gates',async({page})=>{
+  let registration=false
+  await page.route('**/api/site',route=>route.fulfill({json:{controlled:true,demo:false,writes:true,registration}}))
+  for (const open of [false,true]) {
+    registration=open
+    await page.goto('/')
+    await expect(page.locator('footer')).toContainText(open?'Registration is open.':'Registration is closed.')
+    await expect(page.locator('header a[href="/register"]')).toHaveCount(open?1:0)
+    await expect(page.locator('footer a[href="https://github.com/KatheJin/community-platform"]')).toBeVisible()
+    await page.goto('/login')
+    await expect(page.locator('main a[href="/register"]')).toHaveCount(open?1:0)
+  }
+})
+
 test('locale survives navigation and refresh, including management and opaque community names',async({page},info)=>{
   test.setTimeout(90000)
   const owner=account()

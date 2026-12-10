@@ -13,7 +13,7 @@ python3 -m unittest discover -s ops/distribution -p "test_*.py"
 bash ops/lowcost/build-images.sh "$dist"
 runtime=$GITHUB_SHA
 git archive --format=tar.gz -o "$dist/runtime.tar.gz" "$runtime" \
-  compose.lowcost.yaml frontend/nginx.conf ops/lowcost/demo ops/lowcost/install-cert.sh ops/lowcost/http-redirect.py ops/lowcost/compose.http.yaml \
+  compose.controlled.yaml ops/controlled/custody.sql ops/controlled/account-status.sql ops/controlled/hide.sql ops/controlled/prepare-db.py ops/controlled/runtime-grants.sql ops/controlled/steward.py ops/controlled/encrypted-backup.sh ops/controlled/recover-backup.sh ops/controlled/freeze.sh compose.lowcost.yaml frontend/nginx.conf ops/lowcost/demo ops/lowcost/install-cert.sh ops/lowcost/http-redirect.py ops/lowcost/compose.http.yaml \
   ops/lowcost/systemd ops/portfolio/release.py ops/portfolio/demo.sql ops/portfolio/init-db.sh
 
 reports="$dist/scans"
@@ -48,6 +48,18 @@ cp "$dist/image-manifest.json" "$out/"
 cat "$dist/image-manifest.json"
 cp -r "$reports" "$out/"
 cat "$reports/summary.md" | tee -a "$GITHUB_STEP_SUMMARY"
+# Retain the full reports before enforcing the gosu compiler/finding gate.
+python3 - "$out/scans/db.json" <<'PYSCAN'
+import json, sys
+matches = [r for r in json.load(open(sys.argv[1]))["Results"]
+           if r.get("Type") == "gobinary" and r["Target"].lstrip("/") == "usr/local/bin/gosu"]
+pins = {("stdlib", "v1.27.5"), ("golang.org/x/sys", "v0.44.0")}
+if len(matches) != 1 or not pins <= {(p["Name"], p["Version"]) for p in matches[0].get("Packages", [])}:
+    raise SystemExit("Expected complete gosu inventory with the pinned Go standard library and syscall module")
+if any(v["Severity"] in ("HIGH", "CRITICAL") or v.get("FixedVersion")
+       for v in matches[0].get("Vulnerabilities") or []):
+    raise SystemExit("Review remaining severe or fixable gosu findings before packaging")
+PYSCAN
 bash ops/distribution/db-upgrade.sh
 bash ops/lowcost/ci/measure.sh "$dist"
 

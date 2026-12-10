@@ -51,10 +51,14 @@ export function term(code: string): string {
 const errors: Record<string, Message> = {
   INVALID_REQUEST:'Invalid request', UNAUTHENTICATED:'Authentication required', FORBIDDEN:'Access denied',
   NOT_FOUND:'Resource unavailable', CONFLICT:'State conflict', HANDLE_UNAVAILABLE:'Handle unavailable',
+  REGISTRATION_FORM_EXPIRED:'Reload the registration form and try again.',
+  QUOTA_EXHAUSTED:'This resource has reached its limit.', BODY_TOO_LONG:'Posts and replies allow up to 2,000 characters.',
+  ACCOUNT_SUSPENDED:'This account is suspended.', REGISTRATION_CLOSED:'Registration is closed.', WRITES_CLOSED:'Posting is paused.',
   AUTH_THROTTLED:'Too many attempts',
 }
 export function errorText(error: unknown) {
   if (!(error instanceof Error)) return t('Request failed.')
+  if ('retryAfter' in error && typeof error.retryAfter==='number' && error.retryAfter>0) return t('Try again in {n} seconds.',{n:error.retryAfter})
   if (Object.hasOwn(errors,error.message)) return t(errors[error.message])
   const http = /^Health check failed \(HTTP (\d{3})\)\.$/.exec(error.message)
   if (http) return t('Health check failed (HTTP {n}).',{n:http[1]})

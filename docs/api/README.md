@@ -1,12 +1,13 @@
 # HTTP API
 
-[OpenAPI 3.0 document](openapi.json). The portfolio exposes a static contract. To exercise a write, fetch /api/auth/csrf, retain its session cookie, and send its token using the returned header name. Login takes form-encoded username and password. Registration takes JSON handle and password. Refresh the token after login. A successful password change signs out prior sessions. A shareable request link can submit a pending request; an invitation is tied to an authenticated recipient.
+[OpenAPI 3.0 document](openapi.json). The portfolio exposes a static contract. To exercise a write, fetch /api/auth/csrf, retain its session cookie, and send its token using the returned header name. Login takes form-encoded username and password. Controlled registration also requires an open gate, a same-session ticket aged 2 seconds to 10 minutes, and an empty website field. A resource quota returns 409; rate budgets return 429 and Retry-After. Refresh the token after login. A successful password change signs out prior sessions. A shareable request link can submit a pending request; an invitation is tied to an authenticated recipient.
 
 | Group | Endpoint | Request → response | Authorization |
 |---|---|---|---|
 | System | `GET /api/health` | - → Health | Public. Resource reads apply current community and board visibility. |
 | System | `GET /api/site` | - → Site | Public. Resource reads apply current community and board visibility. |
 | Authentication | `GET /api/auth/csrf` | - → Token | Public. Resource reads apply current community and board visibility. |
+| Authentication | `GET /api/auth/registration-ticket` | - → Ticket | Public. Resource reads apply current community and board visibility. |
 | Authentication | `POST /api/auth/login` | Login → - | Public. Resource reads apply current community and board visibility. |
 | Authentication | `POST /api/auth/logout` | - → - | Signed-in account; operations concern the current account. |
 | Authentication | `POST /api/auth/register` | Registration → - | Public. Resource reads apply current community and board visibility. |

@@ -68,3 +68,16 @@ All seven functional stages verified on 57afe4d in Actions run 48094353535. The 
 ## Public read-only deployment
 
 The operator recorded the 2026-12-10 Lightsail acceptance in [the deployment record](docs/lightsail-acceptance.zh-CN.md). Off-host backups and ongoing monitoring remain open. Recheck the exact candidate artifact and config digests before any separate server update. [Import, web-only rollout and rollback](docs/ubuntu-demo.md)
+
+## Controlled public forum
+
+Base 63b52b3. Work only on feature/controlled-public-forum. Reuse the existing session, tenant ACL, moderation, membership and discussion endpoints.
+
+1. Add a separately selected controlled deployment profile, transactional hard quotas, migration preflight and independent registration/write switches.
+2. Bound authentication and mutation attempts, operator access and secondary records. Surface stable errors and operating mode in all three languages.
+3. Exercise boundary populations, concurrent commits, TLS, browsers, backup/restore and both no-swap budgets against the exact scanned image set. Compare evidence to the restricted write policy before any operator decision.
+4. Record isolated evidence and residual risks. Leave production and main unchanged.
+
+The continuation preserves the seven original feature commits and the six recovered evidence files in 1b917ea. Candidate a40c556 adds registration retry, consistent admission keys, browser enrollment, member publication in all three seeded communities and hot certificate rotation during rollback rehearsal. The [Chinese acceptance report](docs/controlled-report.zh-CN.md) identifies the exact binaries, CI runs, resource measurements and outstanding operator decisions.
+
+The release-hardening continuation separates schema migration from the running web identity, rebuilds gosu and exercises steward login, encrypted recovery and persistent emergency closure. The [release decision](docs/controlled-hardening.zh-CN.md) and [operator procedure](docs/controlled-operations.md) govern the next acceptance window.

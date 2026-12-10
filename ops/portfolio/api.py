@@ -4,8 +4,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 C='/api/communities/{id}'
 models={
- 'Problem':'status:i code:s title:?s','Id':'id:i','Health':'status:s','Site':'demo:b','Token':'token:s header:s','Handle':'handle:s',
- 'Registration':'handle:s password:s','Login':'username:s password:s','PasswordChange':'currentPassword:s newPassword:s',
+ 'Problem':'status:i code:s title:?s','Id':'id:i','Health':'status:s','Site':'demo:b controlled:?b registration:?b writes:?b','Ticket':'ticket:s','Token':'token:s header:s','Handle':'handle:s',
+ 'Registration':'handle:s password:s ticket:?s website:?s','Login':'username:s password:s','PasswordChange':'currentPassword:s newPassword:s',
  'Named':'name:s restricted:b','Community':'id:i name:s restricted:b role:s','Board':'id:i name:s private:b writable:b moderatable:b',
  'Role':'id:i name:s board_id:?i capability:s holders:s','Grant':'name:s boardId:?i capability:s','Duty':'board_id:i handle:s',
  'Member':'handle:s role:s','ChangeRole':'role:s','Destination':'communityId:i','Intent':'id:i kind:s recipient:s expires_at:t','Invitation':'id:i community_id:i name:s expires_at:t',
@@ -33,6 +33,7 @@ routes="""
 System GET /api/health - Health open 200 probe
 System GET /api/site - Site open 200
 Authentication GET /api/auth/csrf - Token open 200
+Authentication GET /api/auth/registration-ticket - Ticket open 200
 Authentication POST /api/auth/login Login - open 204
 Authentication POST /api/auth/logout - - user 204
 Authentication POST /api/auth/register Registration - open 201
@@ -150,7 +151,7 @@ if __name__=='__main__':
     assert operations==controllers(),operations^controllers()
     intro="""# HTTP API
 
-[OpenAPI 3.0 document](openapi.json). The portfolio exposes a static contract. To exercise a write, fetch /api/auth/csrf, retain its session cookie, and send its token using the returned header name. Login takes form-encoded username and password. Registration takes JSON handle and password. Refresh the token after login. A successful password change signs out prior sessions. A shareable request link can submit a pending request; an invitation is tied to an authenticated recipient.
+[OpenAPI 3.0 document](openapi.json). The portfolio exposes a static contract. To exercise a write, fetch /api/auth/csrf, retain its session cookie, and send its token using the returned header name. Login takes form-encoded username and password. Controlled registration also requires an open gate, a same-session ticket aged 2 seconds to 10 minutes, and an empty website field. A resource quota returns 409; rate budgets return 429 and Retry-After. Refresh the token after login. A successful password change signs out prior sessions. A shareable request link can submit a pending request; an invitation is tied to an authenticated recipient.
 
 | Group | Endpoint | Request → response | Authorization |
 |---|---|---|---|

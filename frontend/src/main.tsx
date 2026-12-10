@@ -6,7 +6,7 @@ import { t, term, currentLocale, selectLocale, subscribe } from './locale'
 import enUS from 'antd/locale/en_US'
 import zhCN from 'antd/locale/zh_CN'
 import jaJP from 'antd/locale/ja_JP'
-import { StrictMode, useState, useSyncExternalStore, useLayoutEffect } from 'react'
+import { StrictMode, useEffect, useState, useSyncExternalStore, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ConfigProvider } from 'antd'
 import { HealthPanel } from './HealthPanel'
@@ -19,12 +19,33 @@ import { ProfileDetails, ActivityPage, PublicProfile } from './AccountPages'
 import { Confirmation } from './Confirmation'
 import './styles.css'
 
-function Account({register}:{register:boolean}) {
+function Account({register,controlled,registrationOpen}:{register:boolean;controlled:boolean;registrationOpen:boolean}) {
+  const needsTicket = register && controlled
+  const [attempt, setAttempt] = useState(0)
+  const ticket = useLoad<{ticket:string}>(needsTicket ? '/api/auth/registration-ticket' : null, attempt)
+  const [readyTicket, setReadyTicket] = useState<string>()
+  useEffect(() => {
+    if (!ticket.data) return
+    const token = ticket.data.ticket
+    // The server requires two seconds between issuing a ticket and submission.
+    const timer = window.setTimeout(() => setReadyTicket(token), 2000)
+    return () => window.clearTimeout(timer)
+  }, [ticket.data])
   return <><h1>{register?t("Create an account"):t("Sign in")}</h1>
-    <section className="panel"><Action label={register?t("Register"):t("Sign in")} run={async d=>{
+    <section className="panel">{needsTicket && ticket.error && <Result state={ticket}>{() => null}</Result>}
+    <Action disabled={needsTicket && (!readyTicket || readyTicket !== ticket.data?.ticket)} label={register?t("Register"):t("Sign in")} run={async d=>{
       const handle=value(d,'handle'), password=value(d,'password')
       if (register) {
-        await request('/api/auth/register','POST',{handle,password}); location.assign('/login?registered=1')
+        try {
+          await request('/api/auth/register','POST',{handle,password,ticket:ticket.data?.ticket,website:value(d,'website')})
+        } catch (error) {
+          if (needsTicket) {
+            setReadyTicket(undefined)
+            setAttempt(previous => previous + 1)
+          }
+          throw error
+        }
+        location.assign('/login?registered=1')
       } else {
         try {await request('/api/auth/login','POST',new URLSearchParams({username:handle,password}))}
         catch(err){if(err instanceof ApiError && err.status===401)throw new Error('Check your handle and password.');throw err}
@@ -38,8 +59,10 @@ function Account({register}:{register:boolean}) {
       <label>{t("Handle")}<input name="handle" required pattern="[a-z][a-z0-9_]{2,31}" maxLength={32} autoComplete="username"/></label>
       {register && <small>{t("Use 3–32 lowercase letters, digits or underscores. Start with a letter.")}</small>}
       <label>{t("Password")}<input name="password" type="password" required minLength={register?12:1} maxLength={128} autoComplete={register?'new-password':'current-password'}/></label>
+      {needsTicket && <input hidden name="website" tabIndex={-1} autoComplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true"/>}
       {register && <small>{t("Use at least 12 characters.")}</small>}
-    </Action><a href={register?'/login':'/register'}>{register?t("Already registered? Sign in"):t("Create an account")}</a></section></>
+      {needsTicket && <small>{t("The forum supports up to 10,000 accounts.")}</small>}
+    </Action>{(register || registrationOpen) && <a href={register?'/login':'/register'}>{register?t("Already registered? Sign in"):t("Create an account")}</a>}</section></>
 }
 
 function Discover() {
@@ -71,23 +94,27 @@ function App() {
   useLayoutEffect(() => { document.documentElement.lang = language },[language])
   const route=location.pathname.replace(/\/$/,'') || '/'
   const session=useLoad<{handle:string}>('/api/auth/me')
-  const site=useLoad<{demo:boolean}>('/api/site')
+  const site=useLoad<{demo:boolean; controlled?:boolean; registration?:boolean; writes?:boolean}>('/api/site')
+  const registrationOpen = !!site.data && !site.data.demo && (site.data.controlled ? site.data.registration===true : site.data.registration!==false)
   const who=session.data?.handle
   const path=route.split('/')
   let page
   if(route==='/status') page=<><h1>{t("Service status")}</h1><HealthPanel/></>
-  else if(route==='/login' || route==='/register') page=site.data?.demo?<a href="/">{t('Community forum')}</a>:<Account register={route==='/register'}/>
+  else if(route==='/login' || route==='/register') page=<Result state={site}>{mode =>
+    route==='/register' && !registrationOpen && mode.controlled ? <p>{t('Registration is closed.')}</p> :
+    mode.demo ? <a href="/">{t('Community forum')}</a> : <Account register={route==='/register'} controlled={mode.controlled===true} registrationOpen={registrationOpen}/>
+  }</Result>
   else if(route==='/search') page=<SearchPage/>
   else if(route==='/request-access' && signedOut(session.error)) page=<section className="panel"><h1>{t('Request access')}</h1><a href="/login" onClick={()=>{const id=new URLSearchParams(location.search).get('community');if(id && /^[1-9][0-9]{0,14}$/.test(id))sessionStorage.setItem('forum.request.community',id)}}>{t('Sign in')}</a></section>
   else if(route==='/notifications' || route==='/request-access') page=<Result state={session}>{()=> <ActivityPage/>}</Result>
   else if(path[1]==='u' && path[2]) page=<PublicProfile handle={path[2]}/>
   else if(route==='/profile') page=<Result state={session}>{user=><Profile handle={user.handle}/>}</Result>
-  else if(route==='/') page=<Home user={who} demo={site.data?.demo===true}/>
+  else if(route==='/') page=<Home user={who} demo={site.data?.demo===true} controlled={site.data?.controlled===true}/>
   else if(route==='/discover') page=<Discover/>
   else if(path[1]==='c' && /^\d+$/.test(path[2]??'')) {
     const id=path[2]
-    if(!path[3] || path[3]==='boards') page=<CommunityPage demo={site.data?.demo===true} id={id} boardId={path[4]} user={who}/>
-    else if(path[3]==='posts' && path[4]) page=<PostPage id={id} post={path[4]} user={who}/>
+    if(!path[3] || path[3]==='boards') page=<CommunityPage controlled={site.data?.controlled===true} demo={site.data?.demo===true} id={id} boardId={path[4]} user={who}/>
+    else if(path[3]==='posts' && path[4]) page=<PostPage controlled={site.data?.controlled===true} id={id} post={path[4]} user={who}/>
     else if(path[3]==='manage') page=<ManagePage id={id}/>
     else if(path[3]==='cases') page=<CasesPage id={id} user={who}/>
   }
@@ -95,17 +122,20 @@ function App() {
     <a className="skip" href="#content">{t('Skip to content')}</a>
     <header><div className="bar"><a className="brand" href="/"><span className="brand-mark" aria-hidden="true">C</span>CommunityPlatform</a><nav aria-label={t("Main navigation")}>
       <a href="/discover">{t("Discover")}</a><a href="/search">{t('Search')}</a>{who?<><InboxLink/><a href="/profile">{who}</a><details className="user-menu"><summary>{t("Account settings")}</summary><div><a href="/profile">{t("Account settings")}</a><a href="/profile#saved">{t("Saved posts")}</a><Action label={t("Sign out")} run={async()=>{await request('/api/auth/logout','POST');try{Object.keys(sessionStorage).filter(k=>k.startsWith('forum.draft.')).forEach(k=>sessionStorage.removeItem(k))}catch{/* storage unavailable */}location.assign('/')}}/></div></details></>:
-      !site.data?.demo && <><a href="/login">{t("Sign in")}</a><a href="/register">{t("Register")}</a></>}<label className="language"><span className="sr-only">{t('Language')}</span><select value={language} onChange={e=>selectLocale(e.target.value)}>
+      site.data && !site.data.demo && <><a href="/login">{t("Sign in")}</a>{registrationOpen && <a href="/register">{t("Register")}</a>}</>}<label className="language"><span className="sr-only">{t('Language')}</span><select value={language} onChange={e=>selectLocale(e.target.value)}>
         <option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="ja" lang="ja">日本語</option></select></label></nav></div></header>
     <main className={path[1]==='c'?'tenant':undefined} onInvalidCapture={e=>{
       const field = e.target as HTMLInputElement
       if (field.validity) field.setCustomValidity(t(field.validity.valueMissing?'Fill in this field.':'Enter a valid value.'))
     }} onInputCapture={e=>{const field=e.target as HTMLInputElement;field.setCustomValidity?.('')}} id="content" tabIndex={-1}>{session.error && !signedOut(session.error) && <p role="alert">{t("Unable to load your session.")} <a href={location.href}>{t("Retry")}</a></p>}
-      {site.data?.demo && <p className="experiment demo-label">{t('Read-only demo · Sample communities and discussions')}
-        {route==='/' && <><br/>{t('For security and ease of maintenance, this public demo is read-only. The platform supports registration, authentication, role-based access control (RBAC), community management, and content editing. These features are disabled in the public demo.')}{' '}
-          <a href="https://github.com/KatheJin/community-platform">{t('View the source on GitHub')}</a></>}
+      {site.data?.demo && !site.data.controlled && <p className="experiment demo-label">{t('Read-only demo · Sample communities and discussions')}
+        {route==='/' && <><br/>{t('For security and ease of maintenance, this public demo is read-only. The platform supports registration, authentication, role-based access control (RBAC), community management, and content editing. These features are disabled in the public demo.')}</>}
       </p>}
-      {page??<h1>{t("Page not found")}</h1>}</main><footer><a href="/status">{t("View service status")}</a></footer>
+      {site.data?.controlled && !site.data.writes && <p className="experiment">{t('Posting is paused.')}</p>}
+      {page??<h1>{t("Page not found")}</h1>}</main><footer>
+      {route==='/' && site.data && <p>{t(registrationOpen?'Registration is open.':'Registration is closed.')}</p>}
+      <a href="/status">{t("View service status")}</a> · <a href="https://github.com/KatheJin/community-platform">{t('View the source on GitHub')}</a>
+    </footer>
   <Confirmation/></ConfigProvider>
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>)

@@ -15,7 +15,7 @@ def collect(disk, serial, dest):
     dest.mkdir(exist_ok=True)
     settings = debugfs(disk, "cat /opt/forum/.lowcost/stack.env").decode(errors="replace")
     secrets = [s.partition("=")[2] for s in settings.splitlines()
-               if s.startswith(("APP_PASSWORD=", "DB_ADMIN_PASSWORD=")) and s.partition("=")[2]]
+               if s.startswith(("APP_PASSWORD=", "DB_ADMIN_PASSWORD=", "FORUM_RUNTIME_PASSWORD=")) and s.partition("=")[2]]
 
     def save(name, data):
         value = data.decode(errors="replace")

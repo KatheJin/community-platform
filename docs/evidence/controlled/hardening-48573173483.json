@@ -1,0 +1,429 @@
+{
+  "commit": "91fb9d121b25d9255fef68b957c047e1bc8e791d",
+  "workflow_run": 48573173483,
+  "manifest": {
+    "application_commit": "91fb9d121b25d9255fef68b957c047e1bc8e791d",
+    "runtime_commit": "91fb9d121b25d9255fef68b957c047e1bc8e791d",
+    "packaging_commit": "91fb9d121b25d9255fef68b957c047e1bc8e791d",
+    "reused_db_api_distribution": null,
+    "images": {
+      "db": {
+        "tag": "communityplatform-db:pg16-demo",
+        "inspect_id": "sha256:52fc216ec48532e70bda66ceb3d46a40b32cb97aebca5d0b48fe7141e540ea10",
+        "image_id": "sha256:52fc216ec48532e70bda66ceb3d46a40b32cb97aebca5d0b48fe7141e540ea10",
+        "platform": "linux/amd64",
+        "size_bytes": 508519236,
+        "registry_digests": []
+      },
+      "api": {
+        "tag": "communityplatform-api:portfolio-v0.1.0",
+        "inspect_id": "sha256:022c29891d83c159ce7b4c407742a12b622e34833fde7038748cff8b28e85f10",
+        "image_id": "sha256:022c29891d83c159ce7b4c407742a12b622e34833fde7038748cff8b28e85f10",
+        "platform": "linux/amd64",
+        "size_bytes": 275016191,
+        "registry_digests": []
+      },
+      "web": {
+        "tag": "communityplatform-web:portfolio-v0.1.0",
+        "inspect_id": "sha256:88700aea77edd58cde6905949d52382c95e42df0864b0ab8b107ce07accdf39b",
+        "image_id": "sha256:88700aea77edd58cde6905949d52382c95e42df0864b0ab8b107ce07accdf39b",
+        "platform": "linux/amd64",
+        "size_bytes": 26796120,
+        "registry_digests": []
+      }
+    }
+  },
+  "tar_sha256": "fee50808944ffeb23757414b4c00e2795b531c7ad689d9f948d3d74e15d23d9c",
+  "scan_severity_order": [
+    "critical",
+    "high",
+    "medium",
+    "low",
+    "unknown"
+  ],
+  "scan": {
+    "db": [
+      3,
+      82,
+      204,
+      199,
+      30
+    ],
+    "api": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "web": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "high_critical_package_findings": 85,
+  "unique_high_critical_ids": 34,
+  "guests": [
+    {
+      "controlled": {
+        "min_available_mib": 393,
+        "container_peak_mib": {
+          "api": 187.7,
+          "db": 160,
+          "web": 4.8
+        },
+        "accounts": 10000,
+        "communities": 100,
+        "boards": 1000,
+        "posts": 10000,
+        "replies": 50000,
+        "last_slot_winners": 1,
+        "restored_tables": 22,
+        "http": {
+          "clients": 2,
+          "requests": 10,
+          "writes": 6,
+          "reads": 4,
+          "errors": 0,
+          "at_capacity": {
+            "seconds": 20,
+            "writes": 56,
+            "reads": 52,
+            "errors": 0,
+            "p50_ms": 40.32,
+            "p95_ms": 126.8
+          },
+          "p50_ms": 17.45,
+          "p95_ms": 26.3
+        }
+      },
+      "rehearsal": {
+        "budget_mib": 1024,
+        "vcpus": 1,
+        "kernel": "6.8.0-155-generic",
+        "mem_total_mib": 961,
+        "swap_mib": 0,
+        "min_available_mib": 393,
+        "load_seconds": 12,
+        "startup_seconds": 18,
+        "container_peak_mib": {
+          "api": 277.4,
+          "db": 136,
+          "web": 4.7
+        },
+        "http": {
+          "1": {
+            "seconds": 15,
+            "requests": 23,
+            "errors": 0,
+            "p50_ms": 15.98,
+            "p95_ms": 20.58,
+            "max_ms": 67.68
+          },
+          "4": {
+            "seconds": 90,
+            "requests": 546,
+            "errors": 0,
+            "p50_ms": 9.95,
+            "p95_ms": 21.54,
+            "max_ms": 85.44
+          }
+        },
+        "oom_kills": 0,
+        "restored_tables": 18,
+        "daemon_restart": true
+      }
+    },
+    {
+      "controlled": {
+        "min_available_mib": 1384,
+        "container_peak_mib": {
+          "api": 188.2,
+          "db": 160,
+          "web": 4.4
+        },
+        "accounts": 10000,
+        "communities": 100,
+        "boards": 1000,
+        "posts": 10000,
+        "replies": 50000,
+        "last_slot_winners": 1,
+        "restored_tables": 22,
+        "http": {
+          "clients": 2,
+          "requests": 10,
+          "writes": 6,
+          "reads": 4,
+          "errors": 0,
+          "at_capacity": {
+            "seconds": 20,
+            "writes": 56,
+            "reads": 52,
+            "errors": 0,
+            "p50_ms": 40.66,
+            "p95_ms": 121.83
+          },
+          "p50_ms": 20.83,
+          "p95_ms": 32.8
+        }
+      },
+      "rehearsal": {
+        "budget_mib": 2048,
+        "vcpus": 1,
+        "kernel": "6.8.0-155-generic",
+        "mem_total_mib": 1967,
+        "swap_mib": 0,
+        "min_available_mib": 1384,
+        "load_seconds": 12,
+        "startup_seconds": 17,
+        "container_peak_mib": {
+          "api": 205.6,
+          "db": 127.5,
+          "web": 4.2
+        },
+        "http": {
+          "1": {
+            "seconds": 15,
+            "requests": 23,
+            "errors": 0,
+            "p50_ms": 16.78,
+            "p95_ms": 23.5,
+            "max_ms": 60.92
+          },
+          "4": {
+            "seconds": 90,
+            "requests": 544,
+            "errors": 0,
+            "p50_ms": 11.55,
+            "p95_ms": 23.55,
+            "max_ms": 37.07
+          }
+        },
+        "oom_kills": 0,
+        "restored_tables": 18,
+        "daemon_restart": true
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16419278733,
+      "name": "image-security-review-48573173483-1",
+      "digest": "sha256:012714669bcc1beca3a310ee8d10ba1149b7e76a02ad3a4be67533434fa862ec",
+      "expires_at": "2026-12-24T15:06:24Z"
+    },
+    {
+      "id": 16418953068,
+      "name": "forum-demo-linux-amd64-48573173483-1",
+      "digest": "sha256:1af607f8079782c16351c947c94229817814523a508c476d3d2ab4016845cbd8",
+      "expires_at": "2026-12-13T15:06:26Z"
+    }
+  ],
+  "syscall_module": {
+    "removed_finding": "CVE-2026-39824",
+    "severity": "UNKNOWN",
+    "previous": "v0.1.0",
+    "candidate": "v0.44.0"
+  },
+  "retired_gosu_findings": [
+    {
+      "severity": "CRITICAL",
+      "id": "CVE-2025-68121",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.24.13, 1.25.7, 1.26.0-rc.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2025-61726",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.24.12, 1.25.6"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2025-61729",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.24.11, 1.25.5"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-111943",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.26.10, 1.27.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-25679",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.8, 1.26.1"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-27145",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.11, 1.26.4"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-32280",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.9, 1.26.2"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-32281",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.9, 1.26.2"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-32283",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.9, 1.26.2"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-33811",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.10, 1.26.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-33814",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.10, 1.26.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-33818",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-39820",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.10, 1.26.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-39821",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-39822",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.12, 1.26.5, 1.27.0-rc.2"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-39836",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.10, 1.26.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-42499",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.10, 1.26.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-42504",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.11, 1.26.4"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-56853",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-56858",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-56859",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-56860",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-56862",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-78667",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.26.9, 1.27.2"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-78669",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.26.9, 1.27.2"
+    },
+    {
+      "severity": "HIGH",
+      "id": "CVE-2026-97031",
+      "package": "stdlib",
+      "previous_version": "v1.24.6",
+      "fixed": "1.26.9, 1.27.2"
+    }
+  ],
+  "verified_rollback": [
+    "Encrypted recovery matched every table and protected configuration",
+    "Prior release binary served 8 discussions",
+    "Certificate hook rejected the wrong key"
+  ],
+  "pr_ci_run": 48573193458,
+  "components": {
+    "postgres": "16.16",
+    "pgvector": "0.8.7-2.pgdg12+1",
+    "glibc": "2.36-9+deb12u15",
+    "gosu": "1.20",
+    "go": "1.27.5",
+    "x_sys": "v0.44.0"
+  }
+}

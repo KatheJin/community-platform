@@ -26,6 +26,13 @@ sudo install -m 644 "$work/cert.pem" "$work/fs/opt/test-tls/cert.pem"
 export DEMO_TEST_SPKI
 DEMO_TEST_SPKI=$(openssl x509 -in "$work/cert.pem" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | openssl base64 -A)
 git archive HEAD | sudo tar -xf - -C "$work/fs/opt/forum"
+if [[ ${CONTROLLED_ACCEPTANCE:-0} == 1 ]]; then
+  sudo touch "$work/fs/opt/controlled-budget-test"
+  openssl rand -hex 24 >"$work/browser-password"
+  chmod 600 "$work/browser-password"
+  sudo install -m 600 "$work/browser-password" "$work/fs/opt/test-tls/browser-password"
+  export CONTROLLED_BROWSER_PASSWORD_FILE="$work/browser-password"
+fi
 if [[ -f "$distribution/image-manifest.json" ]]; then
   sudo cp "$distribution/image-manifest.json" "$work/fs/opt/image-manifest.json"
 fi
@@ -72,9 +79,26 @@ for mib in 1024 2048; do
     ) >"$browser_log" 2>&1; then browser=passed; fi
     printf 'BROWSER_%s\n' "${browser^^}" >&"$ack"
   fi
+  if [[ ${CONTROLLED_ACCEPTANCE:-0} == 1 && $browser == passed ]]; then
+    browser=not-started
+    for tick in {1..180}; do
+      grep -Eq 'CONTROLLED_BROWSER_READY|GUEST_FAILED' "$log" && break
+      kill -0 "$vm" 2>/dev/null || break
+      sleep 2
+    done
+    if grep -q 'CONTROLLED_BROWSER_READY' "$log"; then
+      browser=failed
+      if timeout 75s node frontend/scripts/controlled-review.mjs >>"$browser_log" 2>&1; then browser=passed; fi
+      printf 'BROWSER_%s\n' "${browser^^}" >&"$ack"
+    fi
+  fi
   vmstatus=0
   wait "$vm" || vmstatus=$?
   if [[ $vmstatus == 0 && $browser == passed ]] && grep -q '^BUDGET_RESULT ' "$log"; then
+    if [[ ${CONTROLLED_ACCEPTANCE:-0} == 1 ]]; then
+      grep -q '^CONTROLLED_RESULT ' "$log" || exit 1
+      sed -n 's/^CONTROLLED_RESULT //p' "$log" | tr -d '\r' | tee "$out/$mib-controlled.json"
+    fi
     sed -n 's/^BUDGET_RESULT //p' "$log" | tr -d '\r' | tee "$out/$mib.json"
   else
     echo "Guest $mib MiB incomplete: browser=$browser vm_exit=$vmstatus" | tee "$out/$mib-failure.txt"
@@ -85,7 +109,7 @@ for mib in 1024 2048; do
       grep -E ' HTTP (429|5[0-9]{2})$|lowcost-review\.mjs:[0-9]+' "$browser_log" | tail -12 || true
     fi
     python3 ops/lowcost/ci/evidence.py "$disk" "$log" "$diag" || echo "Post-mortem collection incomplete" | tee "$diag/collector-status.txt"
-    grep -aE 'GUEST_FAILED|oom_kill|Out of memory|HTTPError|URLError|ERR_CONNECTION' "$diag/serial.log" 2>/dev/null | tail -12 || true
+    grep -aE 'GUEST_FAILED|oom_kill|Out of memory|AssertionError|ERROR:|HTTPError|URLError|ERR_CONNECTION' "$diag/serial.log" 2>/dev/null | tail -12 || true
     failed=1
   fi
   exec {ack}>&- {unused}>&-

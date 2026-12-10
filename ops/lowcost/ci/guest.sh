@@ -118,6 +118,7 @@ curl --noproxy '*' -4fsS --max-time 6 --cacert /opt/test-tls/cert.pem https://lo
 fingerprint portfolio_demo >/tmp/restarted.rows
 cmp /tmp/live.rows /tmp/restarted.rows
 test "$(curl --noproxy '*' -sS -o /dev/null -w '%{http_code} %{redirect_url}' http://localhost/api/site)" = "308 https://localhost/api/site"
+if [[ -f /opt/controlled-budget-test ]]; then source ops/controlled/ci/guest.sh; fi
 kill "$sampler"; wait "$sampler" || true
 test "$(awk '$1=="oom_kill"{print $2}' /proc/vmstat)" = 0
 export budget load_s cold_s

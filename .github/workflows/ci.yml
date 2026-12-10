@@ -32,6 +32,14 @@ jobs:
       - name: Verify JUnit and PostgreSQL migrations
         working-directory: backend
         run: ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Verify individual and global controlled admission thresholds
+        working-directory: backend
+        run: |
+          ./mvnw -q dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/rate-classpath.txt
+          mkdir -p target/rate-evidence
+          cp="target/rate-evidence:target/classes:$(cat target/rate-classpath.txt)"
+          javac -proc:none -cp "$cp" -d target/rate-evidence ../docs/evidence/controlled/RateMatrix.java
+          java -Xmx96m -cp "$cp" io.github.kathejin.community.identity.RateMatrix
       - name: Review resolved application dependencies
         working-directory: backend
         run: |
@@ -74,7 +82,7 @@ jobs:
 
   connectivity:
     needs: [backend, frontend]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -172,7 +180,7 @@ jobs:
 
   retrieval:
     needs: backend
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -227,7 +235,7 @@ jobs:
           if-no-files-found: warn
 
   portfolio:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

@@ -9,11 +9,12 @@ export interface Thread { tags:string; reply_count:number; last_activity:string;
 export interface Reply { id:number; body:string; author:string; parent_id:number|null }
 export interface Detail extends Thread { saved:boolean; hasMoreReplies:boolean; body:string; version:number; writable:boolean; moderatable:boolean; replies:Reply[] }
 
-export function useLoad<T>(path: string, refresh = 0) {
+export function useLoad<T>(path: string | null, refresh = 0) {
   const [state,set] = useState<{data?:T; error?:Error}>({})
   useEffect(() => {
     let active = true
     set({})
+    if (path===null) return
     request<T>(path).then(data => { if (active) set({data}) })
       .catch(error => { if (active) set({error}) })
     return () => { active = false }
@@ -27,12 +28,12 @@ export function Result<T>({state,children}:{state:{data?:T;error?:Error};childre
   return <>{children(state.data)}</>
 }
 
-export function Action({label,run,children}:{label:string;run:(data:FormData)=>Promise<void>;children?:ReactNode}) {
+export function Action({label,run,children,disabled=false}:{label:string;disabled?:boolean;run:(data:FormData)=>Promise<void>;children?:ReactNode}) {
   const [pending,setPending] = useState(false)
   const [error,setError] = useState<Error | null>(null)
   async function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (pending) return
+    if (pending || disabled) return
     const form=e.currentTarget
     setPending(true); setError(null)
     try { await run(new FormData(form)); form.reset() }
@@ -40,7 +41,7 @@ export function Action({label,run,children}:{label:string;run:(data:FormData)=>P
     finally { setPending(false) }
   }
   return <form onSubmit={submit} className="action">{children}
-    <Button htmlType="submit" loading={pending}>{label}</Button>
+    <Button htmlType="submit" disabled={disabled} loading={pending}>{label}</Button>
     {error && <span role="alert">{errorText(error)}</span>}</form>
 }
 
