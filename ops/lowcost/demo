@@ -39,6 +39,12 @@ if [[ -f "$state/nginx-http.conf" ]]; then c+=(-f ops/lowcost/compose.http.yaml)
 sql(){ "${c[@]}" exec -T db psql -XqAt -v ON_ERROR_STOP=1 -U postgres "$@"; }
 case "${1:-}" in
   start)
+    if [[ -f "$state/controlled" ]]; then
+      for conf in "$state/nginx.conf" "$state/nginx-http.conf"; do
+        [[ -f "$conf" ]] || continue
+        grep -Fq 'proxy_set_header X-Real-IP $remote_addr;' "$conf" || { echo "Review the trusted proxy header before starting controlled mode" >&2; exit 1; }
+      done
+    fi
     test -s "$state/tls/current/cert.pem" && test -s "$state/tls/current/key.pem" || { echo "Install certificate and key first" >&2; exit 1; }
     python3 - <<'PY'
 import ipaddress, json, pathlib, sys

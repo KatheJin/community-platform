@@ -4,10 +4,10 @@
 BEGIN;
 LOCK TABLE community IN SHARE ROW EXCLUSIVE MODE;
 CREATE TEMP TABLE handover ON COMMIT DROP AS
-SELECT c.id,c.owner_handle, CASE WHEN c.name='Field Notes' THEN :'steward_b' ELSE :'steward_a' END AS steward
+SELECT c.id,c.name,c.owner_handle, CASE WHEN c.name='Field Notes' THEN :'steward_b' ELSE :'steward_a' END AS steward
 FROM community c JOIN membership m ON m.community_id=c.id AND m.handle='demo_curator'
 WHERE c.name IN ('Systems Workshop','Interface Studio','Field Notes');
-SELECT count(*)=3 AND count(DISTINCT steward)=2 AND bool_and(
+SELECT count(*)=3 AND count(DISTINCT name)=3 AND count(DISTINCT steward)=2 AND bool_and(
     EXISTS(SELECT 1 FROM account a WHERE a.handle=steward AND a.handle NOT IN ('demo_curator','demo_reader'))
     AND (owner_handle='demo_curator' OR owner_handle=steward)) AS ready FROM handover \gset
 \if :ready
@@ -21,6 +21,5 @@ DO $$ BEGIN
 END $$;
 COMMIT;
 \else
-ROLLBACK;
-\quit 1
+DO $ BEGIN RAISE EXCEPTION 'Expected three verified seed communities and two trusted accounts'; END $;
 \endif

@@ -1,0 +1,24 @@
+# Controlled forum · operator runbook
+
+Use a dedicated isolated clone of the deployment and a separately named volume while rehearsing. Keep the currently deployed read-only images, runtime files, configuration and verified pre-upgrade dump. The [Ubuntu guide](ubuntu-demo.md) covers TLS, internal networking, scan identity and isolated restore. The [HTTP guide](http-redirect.md) covers standalone renewal. Keep the model, Prometheus and Grafana off.
+
+1. Install the scanned candidate runtime on an isolated host. Start the existing read-only configuration, seed once for a fresh installation, verify the three communities, and perform backup plus a complete restore comparison. Never seed a copy of a controlled business database.
+2. Provision two named trusted operator-controlled accounts on the isolated staging system using normal registration through a loopback-only maintenance instance. Keep credential material off the command line. Verify both identities and community memberships before handover. For a real migration, provision verified accounts during a closed maintenance window. The following commands assume a root shell in the runtime directory, with the project name, database and env file from the existing runbook.
+
+```bash
+dc=(docker compose -p communityplatform-lowcost --env-file .lowcost/stack.env -f compose.lowcost.yaml)
+# Set STEWARD_A and STEWARD_B to distinct existing, verified handles.
+"${dc[@]}" exec -T db psql -X -U postgres -d portfolio_demo \
+  -v steward_a="${STEWARD_A:?}" -v steward_b="${STEWARD_B:?}" <ops/controlled/custody.sql
+touch .lowcost/controlled
+bash ops/lowcost/demo start
+```
+
+3. Before enabling the marker on an upgraded installation, review the effective HTTPS `/api/` location in the saved NGINX configuration. Install the candidate configuration with `proxy_set_header X-Real-IP $remote_addr;`, regenerate the HTTP overlay for its bridge, validate `nginx -t` and reload Web. Keep the API port unpublished. The start command checks the saved configurations for the overwrite. The marker selects the controlled Compose overlay. V15 counts and validates existing rows, pins stewardship and installs quotas. Verify /api/site reports controlled=true, demo=true, registration=false and writes=false. Investigate a failed migration with the service closed. Preserve every account and discussion.
+4. Exercise independent gates only on the isolated installation. FORUM_READ_ONLY, FORUM_REGISTRATION and FORUM_WRITES belong in its protected .lowcost/stack.env. Restart the API to apply a configuration change; the existing web, DB, TLS and volume remain in place. Emergency closure sets read-only true, registration false and writes false, then recreates the API. Do not change these switches on the public host until authorized.
+5. For host-only moderation, pass an existing handle and action (suspend or restore) to ops/controlled/account-status.sql via the same psql invocation. Suspending rejects new logins and invalidates active sessions. For emergency content removal, pass numeric tenant, post and reply (0 for the post) to ops/controlled/hide.sql. The regular report, appeal and review interfaces remain available to authorized participants. Review operator actions in platform_event. Keep credentials, database ports and the Docker socket private.
+6. Review resource_usage and free disk space during operations. Back up regularly and restore to a separate target. Verify every table's row count and content digest and verify login with a designated test account. Save the matching scanned runtime, protected configuration and the backup separately from the instance.
+
+## Rollback
+
+Close registration and writes first. Back up the current controlled database and verify a separate restore before changing anything. A read-only freeze using the same controlled schema retains all accepted writes. A binary/schema rollback uses the previous verified image set and a **separate restored pre-V15 database**; preserve the newer database and its subsequent writes for reconciliation. Never run an old writable application against V15 or roll back by deleting Flyway rows. Verify TLS, 308, read-only API, credential handling and content checksums before switching traffic. The guest test rehearses snapshot rollback using the compatibility profile of the candidate binary; testing the previous release binary against a restored copy is a separate operator step.

@@ -1,4 +1,7 @@
 export const messages = {
+  "Posting limits":["发帖和容量限制","投稿と容量の上限"],
+  "Per community: 10 boards and 1,000 posts. Site-wide: 10,000 accounts, 100 communities, 1,000 boards, 10,000 posts and 50,000 replies.":["每个社区限 10 个版块、1,000 篇帖子。全站限 10,000 个账号、100 个社区、1,000 个版块、10,000 篇帖子和 50,000 条回复。","1コミュニティにつきボード10件、投稿1,000件までです。サイト全体の上限はアカウント10,000件、コミュニティ100件、ボード1,000件、投稿10,000件、返信50,000件です。"],
+  "Per account: create 2 communities per hour, 3 boards and 3 posts per 5 minutes, and 5 replies per minute.":["每个账号每小时最多创建 2 个社区，每 5 分钟最多创建 3 个版块、发布 3 篇帖子，每分钟最多回复 5 条。","1アカウントにつき、コミュニティの作成は1時間に2件、ボードの作成と新規投稿はそれぞれ5分間に3件、返信は1分間に5件までです。"],
   "Reload the registration form and try again.":["请刷新注册页面后重试。","登録画面を読み込み直して、もう一度お試しください。"],
   "Registration is closed.":["注册暂未开放。","現在、新規登録を受け付けていません。"],
   "Posting is paused.":["发帖及其他写入已暂停。","現在、投稿や編集を一時停止しています。"],

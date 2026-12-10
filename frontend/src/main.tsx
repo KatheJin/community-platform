@@ -109,6 +109,8 @@ function App() {
           <a href="https://github.com/KatheJin/community-platform">{t('View the source on GitHub')}</a></>}
       </p>}
       {site.data?.controlled && !site.data.demo && route==='/' && <p className="experiment">{t(site.data.writes?'Join a community to post or reply. You can own up to two communities.':'Posting is paused.')} {t('Posts and replies allow up to 2,000 characters.')} {site.data.registration===false && t('Registration is closed.')} {' '}<a href="https://github.com/KatheJin/community-platform">{t('View the source on GitHub')}</a></p>}
+      {site.data?.controlled && !site.data.demo && route==='/' && <details><summary>{t('Posting limits')}</summary>
+        <p>{t('Per community: 10 boards and 1,000 posts. Site-wide: 10,000 accounts, 100 communities, 1,000 boards, 10,000 posts and 50,000 replies.')}</p><p>{t('Per account: create 2 communities per hour, 3 boards and 3 posts per 5 minutes, and 5 replies per minute.')}</p></details>}
       {page??<h1>{t("Page not found")}</h1>}</main><footer><a href="/status">{t("View service status")}</a></footer>
   <Confirmation/></ConfigProvider>
 }

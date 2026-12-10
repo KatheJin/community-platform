@@ -10,6 +10,8 @@ site(){ curl --noproxy '*' --cacert /opt/test-tls/cert.pem -4fsS --max-time 8 ht
 site | python3 -c 'import json,sys;assert json.load(sys.stdin)==dict(controlled=True,demo=True,writes=False,registration=False)'
 export FORUM_READ_ONLY=false FORUM_WRITES=true FORUM_REGISTRATION=true
 "${ctl[@]}" up --no-build --pull never -d --no-deps --wait api
+sample_start=$(wc -l </var/log/budget-available-kib)
+python3 ops/controlled/ci/http_probe.py prepare
 browser_pending=1
 echo CONTROLLED_BROWSER_READY >/dev/ttyS0
 await_browser
@@ -26,7 +28,15 @@ digest(){
 digest portfolio_demo >/tmp/full-live
 digest "$copy" >/tmp/full-copy
 cmp /tmp/full-live /tmp/full-copy
-python3 -c 'import json;print("CONTROLLED_RESULT "+json.dumps(dict(accounts=10000,communities=100,boards=1000,posts=10000,replies=50000,last_slot_winners=1,restored_tables=len(open("/tmp/full-live").readlines()),http=json.load(open("/tmp/controlled-http.json")))))' >/dev/ttyS0
+tail -n +"$((sample_start+1))" /var/log/budget-available-kib | sort -n | head -1 >/tmp/controlled-min-kib
+for service in api db web; do
+  id=$("${ctl[@]}" ps -q "$service")
+  test "$(docker inspect -f '{{.RestartCount}} {{.State.OOMKilled}}' "$id")" = '0 false'
+  pid=$(docker inspect -f '{{.State.Pid}}' "$id")
+  cg=$(sed -n 's/^0:://p' "/proc/$pid/cgroup")
+  cat "/sys/fs/cgroup$cg/memory.peak" >"/tmp/controlled-peak-$service"
+done
+python3 -c 'import json;print("CONTROLLED_RESULT "+json.dumps(dict(min_available_mib=int(open("/tmp/controlled-min-kib").read())//1024,container_peak_mib={s:round(int(open("/tmp/controlled-peak-"+s).read())/1048576,1) for s in ("api","db","web")},accounts=10000,communities=100,boards=1000,posts=10000,replies=50000,last_slot_winners=1,restored_tables=len(open("/tmp/full-live").readlines()),http=json.load(open("/tmp/controlled-http.json")))))' >/dev/ttyS0
 # Roll back the service configuration onto the independently restored PRE-migration database.
 export SPRING_DATASOURCE_URL="jdbc:postgresql://db:5432/$restored"
 printf 'services:\n  api:\n    environment:\n      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:?}\n' >/tmp/rollback.yaml

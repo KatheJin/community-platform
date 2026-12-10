@@ -15,8 +15,14 @@ class RegistrationTicket {
     private record Ticket(String token,Instant issued) {}
     private static final String KEY=RegistrationTicket.class.getName();
 
+    private final org.springframework.core.env.Environment env;
+    RegistrationTicket(org.springframework.core.env.Environment env) { this.env=env; }
+
     @GetMapping("/api/auth/registration-ticket")
-    ResponseEntity<Map<String,String>> issue(HttpSession session) {
+    ResponseEntity<Map<String,String>> issue(jakarta.servlet.http.HttpServletRequest request) {
+        if (env.getProperty("community.demo.read-only",Boolean.class,false) || !env.getProperty("community.controlled.registration",Boolean.class,false))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
+        HttpSession session=request.getSession();
         var ticket=new Ticket(UUID.randomUUID().toString(),Instant.now());
         synchronized(session) { session.setAttribute(KEY,ticket); }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("ticket",ticket.token()));

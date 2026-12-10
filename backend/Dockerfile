@@ -2,7 +2,7 @@ FROM eclipse-temurin:25-jdk AS build
 WORKDIR /src
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
-RUN chmod +x mvnw
+RUN chmod +x mvnw && (./mvnw --version || (sleep 8 && ./mvnw --version) || (sleep 20 && ./mvnw --version))
 COPY src src
 RUN ./mvnw --batch-mode --no-transfer-progress -Dmaven.test.skip=true package
 

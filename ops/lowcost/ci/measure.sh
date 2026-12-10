@@ -26,7 +26,13 @@ sudo install -m 644 "$work/cert.pem" "$work/fs/opt/test-tls/cert.pem"
 export DEMO_TEST_SPKI
 DEMO_TEST_SPKI=$(openssl x509 -in "$work/cert.pem" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | openssl base64 -A)
 git archive HEAD | sudo tar -xf - -C "$work/fs/opt/forum"
-if [[ ${CONTROLLED_ACCEPTANCE:-0} == 1 ]]; then sudo touch "$work/fs/opt/controlled-budget-test"; fi
+if [[ ${CONTROLLED_ACCEPTANCE:-0} == 1 ]]; then
+  sudo touch "$work/fs/opt/controlled-budget-test"
+  openssl rand -hex 24 >"$work/browser-password"
+  chmod 600 "$work/browser-password"
+  sudo install -m 600 "$work/browser-password" "$work/fs/opt/test-tls/browser-password"
+  export CONTROLLED_BROWSER_PASSWORD_FILE="$work/browser-password"
+fi
 if [[ -f "$distribution/image-manifest.json" ]]; then
   sudo cp "$distribution/image-manifest.json" "$work/fs/opt/image-manifest.json"
 fi

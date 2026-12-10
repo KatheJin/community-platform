@@ -3,6 +3,8 @@ import concurrent.futures
 import http.cookiejar
 import json
 import math
+import os
+import sys
 import subprocess
 from pathlib import Path
 import secrets
@@ -24,8 +26,9 @@ class Client:
             urllib.request.HTTPSHandler(context=TLS), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         self.csrf()
 
-    def call(self, path, method="GET", body=None, expect=200):
-        time.sleep(.22)
+    def call(self, path, method="GET", body=None, expect=200, paced=True):
+        if paced:
+            time.sleep(.22)
         headers = {}
         if method != "GET":
             headers[self.token["header"]] = self.token["token"]
@@ -53,12 +56,14 @@ class Client:
             self.csrf()
 
 
-def main():
+def prepare():
     a, b, guest = Client(), Client(), Client()
     prefix = "/api/communities"
     assert a.call("/api/site") == dict(controlled=True,demo=False,registration=True,writes=True)
     guest.call(prefix,"POST",dict(name="Disabled",restricted=False),401)
-    passwords = [secrets.token_urlsafe(24) for _ in range(2)]
+    passwords = [Path("/opt/test-tls/browser-password").read_text().strip(),secrets.token_urlsafe(24)]
+    fd=os.open("/run/controlled-test-passwords",os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+    with os.fdopen(fd,"w") as f: json.dump(passwords,f)
     handles = ["guest_first","guest_second"]
     # One invalid form and two independent real accounts exactly use the source window.
     guest.call("/api/auth/register","POST",dict(handle="unused_guest",password=passwords[0]),400)
@@ -66,8 +71,18 @@ def main():
     time.sleep(2.2)
     for i,client in enumerate((a,b)):
         client.call("/api/auth/register","POST",dict(handle=handles[i],password=passwords[i],ticket=tickets[i]),201)
-        client.login(handles[i],passwords[i])
     guest.call("/api/auth/register","POST",dict(handle="unused_guest",password=passwords[0]),429)
+
+
+def main():
+    a, b, guest = Client(), Client(), Client()
+    prefix = "/api/communities"
+    handles = ["guest_first","guest_second"]
+    path=Path("/run/controlled-test-passwords")
+    passwords=json.loads(path.read_text())
+    path.unlink()
+    for i,client in enumerate((a,b)):
+        client.login(handles[i],passwords[i])
     for _ in range(5):
         guest.login("unknown_guest","wrong",401)
     guest.login("unknown_guest","wrong",429)
@@ -95,9 +110,9 @@ def main():
         for i in range(5):
             start=time.monotonic()
             if i%2==0:
-                client.call(topic+"/replies","POST",dict(body="Persistent reply "+str(i)),200)
+                client.call(topic+"/replies","POST",dict(body="Persistent reply "+str(i)),200,paced=False)
             else:
-                client.call(topic)
+                client.call(topic,paced=False)
             samples.append((time.monotonic()-start)*1000)
             time.sleep(.45)
         return samples
@@ -108,7 +123,7 @@ def main():
     b.call(topic+"/replies","POST",dict(body="bounded reply"),429)
     subprocess.run(["bash","ops/controlled/ci/saturate.sh"],check=True)
     # At full storage capacity existing records remain editable; new inserts must fail.
-    denied=a.call(posts,"POST",dict(title="No remaining slot",body="full",tags=[]),409)
+    denied=b.call(shared+"/boards/"+str(b.call(shared+"/boards")[0]["id"])+"/posts","POST",dict(title="No remaining slot",body="full",tags=[]),409)
     assert denied["code"]=="QUOTA_EXHAUSTED"
     def at_capacity(item):
         client, writer = item
@@ -117,9 +132,9 @@ def main():
         while time.monotonic()<end:
             start=time.monotonic()
             if writer:
-                client.call("/api/profiles/me","PUT",dict(bio="Capacity sample "+str(len(samples)),visible=False),200)
+                client.call("/api/profiles/me","PUT",dict(bio="Capacity sample "+str(len(samples)),visible=False),200,paced=False)
             else:
-                client.call("/api/discussions")
+                client.call("/api/discussions",paced=False)
             samples.append(1000*(time.monotonic()-start))
             time.sleep(.7)
         return samples
@@ -128,6 +143,20 @@ def main():
         groups=list(pool.map(at_capacity,[(a,True),(b,True),(guest,False),(Client(),False)]))
     full=sorted(x for group in groups for x in group)
     assert all(len(group)>=5 for group in groups)
+    a.call("/api/profiles/me","PUT",dict(bio="x"*140000,visible=False),413)
+    def operator(action):
+        args=["docker","compose","-p","communityplatform-lowcost","--env-file",".lowcost/stack.env",
+              "-f","compose.lowcost.yaml","exec","-T","db","psql","-Xq","-U","postgres","-d","portfolio_demo",
+              "-v","handle=guest_second","-v","action="+action]
+        with open("ops/controlled/account-status.sql","rb") as script:
+            subprocess.run(args,stdin=script,check=True)
+    operator("suspend")
+    assert b.call("/api/auth/me",expect=403)["code"]=="ACCOUNT_SUSPENDED"
+    b.csrf()
+    b.login(handles[1],passwords[1],401)
+    operator("restore")
+    b.call("/api/auth/me",expect=401)
+    b.login(handles[1],passwords[1])
     for client in (a,b):
         client.call("/api/auth/logout","POST",{},204)
         client.call("/api/auth/me",expect=401)
@@ -136,4 +165,7 @@ def main():
     print("Authenticated concurrent HTTPS workload passed.", flush=True)
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["prepare"]:
+        prepare()
+    else:
+        main()
