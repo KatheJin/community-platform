@@ -1,0 +1,146 @@
+{
+  "source": "8a07f18047bf085fc41746c1ffa63f1c875c6a11",
+  "workflow_run": 48549452480,
+  "guests": [
+    {
+      "controlled": {
+        "min_available_mib": 388,
+        "container_peak_mib": {
+          "api": 194,
+          "db": 160,
+          "web": 4.9
+        },
+        "accounts": 10000,
+        "communities": 100,
+        "boards": 1000,
+        "posts": 10000,
+        "replies": 50000,
+        "last_slot_winners": 1,
+        "restored_tables": 22,
+        "http": {
+          "clients": 2,
+          "requests": 10,
+          "writes": 6,
+          "reads": 4,
+          "errors": 0,
+          "at_capacity": {
+            "seconds": 20,
+            "writes": 58,
+            "reads": 52,
+            "errors": 0,
+            "p50_ms": 21.77,
+            "p95_ms": 91.09
+          },
+          "p50_ms": 16.85,
+          "p95_ms": 21.47
+        }
+      },
+      "rehearsal": {
+        "budget_mib": 1024,
+        "vcpus": 1,
+        "kernel": "6.8.0-155-generic",
+        "mem_total_mib": 961,
+        "swap_mib": 0,
+        "min_available_mib": 388,
+        "load_seconds": 16,
+        "startup_seconds": 18,
+        "container_peak_mib": {
+          "api": 274.4,
+          "db": 135,
+          "web": 4.7
+        },
+        "http": {
+          "1": {
+            "seconds": 15,
+            "requests": 23,
+            "errors": 0,
+            "p50_ms": 13.31,
+            "p95_ms": 17.85,
+            "max_ms": 50.13
+          },
+          "4": {
+            "seconds": 90,
+            "requests": 548,
+            "errors": 0,
+            "p50_ms": 8.25,
+            "p95_ms": 22.57,
+            "max_ms": 71
+          }
+        },
+        "oom_kills": 0,
+        "restored_tables": 18,
+        "daemon_restart": true
+      }
+    },
+    {
+      "controlled": {
+        "min_available_mib": 1376,
+        "container_peak_mib": {
+          "api": 194.7,
+          "db": 160,
+          "web": 4.4
+        },
+        "accounts": 10000,
+        "communities": 100,
+        "boards": 1000,
+        "posts": 10000,
+        "replies": 50000,
+        "last_slot_winners": 1,
+        "restored_tables": 22,
+        "http": {
+          "clients": 2,
+          "requests": 10,
+          "writes": 6,
+          "reads": 4,
+          "errors": 0,
+          "at_capacity": {
+            "seconds": 20,
+            "writes": 58,
+            "reads": 52,
+            "errors": 0,
+            "p50_ms": 23.85,
+            "p95_ms": 87.13
+          },
+          "p50_ms": 16.38,
+          "p95_ms": 30.95
+        }
+      },
+      "rehearsal": {
+        "budget_mib": 2048,
+        "vcpus": 1,
+        "kernel": "6.8.0-155-generic",
+        "mem_total_mib": 1967,
+        "swap_mib": 0,
+        "min_available_mib": 1376,
+        "load_seconds": 16,
+        "startup_seconds": 17,
+        "container_peak_mib": {
+          "api": 198.9,
+          "db": 128.6,
+          "web": 4.4
+        },
+        "http": {
+          "1": {
+            "seconds": 15,
+            "requests": 23,
+            "errors": 0,
+            "p50_ms": 13.93,
+            "p95_ms": 31.37,
+            "max_ms": 55.4
+          },
+          "4": {
+            "seconds": 90,
+            "requests": 548,
+            "errors": 0,
+            "p50_ms": 7.52,
+            "p95_ms": 20.36,
+            "max_ms": 38.34
+          }
+        },
+        "oom_kills": 0,
+        "restored_tables": 18,
+        "daemon_restart": true
+      }
+    }
+  ]
+}

@@ -1,7 +1,48 @@
 # Phase 3 · 受限开放论坛验收
 
-从 `63b52b3` 开始的实现位于 [Draft PR #2](https://github.com/KatheJin/community-platform/pull/2)。公开站点继续保持原配置。应用模式、配额和数据保留规则见 [ADR 0012](adr/0012-controlled-public-forum.md)，镜像风险与运营边界见[安全复核](controlled-security.zh-CN.md)，切换和回滚见[操作手册](controlled-operations.md)。
+**隔离候选已构建。公网注册与业务写入保持关闭。** 基线为 `63b52b3`，应用与镜像对应 `8a07f18047bf085fc41746c1ffa63f1c875c6a11`。[Draft PR #2](https://github.com/KatheJin/community-platform/pull/2) 面向 main；本阶段没有操作现网、AWS 或其他项目。
 
-首次整机实验 [48544321171](https://github.com/KatheJin/community-platform/actions/runs/48544321171) 在两档无 swap 虚拟机中达到 10,000 个账号、100 个社区、1,000 个版块、10,000 篇帖子及 50,000 条回复。其请求时延包含测试客户端节流等待；最终候选单独测量实际 HTTP 请求耗时。
+## 实现与默认状态
 
-[后续六项常规 CI](https://github.com/KatheJin/community-platform/actions/runs/48547071062) 已通过。最终候选另行核验两档整机预算、扫描身份及上一版真实二进制回滚。公网写入放行仍待运营者审批。
+复用原有注册登录、社区加入、帖子回复、版块、角色、举报和申诉。受控配置保留访客公开浏览，正式账号和业务数据持续保存。帖子和回复各限 2,000 个 Unicode 码点。配额覆盖既有数据、隐藏和软删除记录；并发新增及所有权转移与计数在同一数据库事务提交。三个原有社区需要两名或以上受信任的所有者。遇到旧数据超额时迁移停止，由运营者处理。
+
+按账号或注册来源及全站实施操作限流，并单独限制累计写入。注册使用会话表单票据；平台运营者通过宿主机命令封禁账号或隐藏内容，社区角色没有平台授权入口。三种语言均显示开放状态、配额、限流提示及 GitHub 链接。部署默认 `read-only=true`、`registration=false`、`writes=false`。完整数值、权限边界、账号恢复和保留政策见 [ADR 0012](adr/0012-controlled-public-forum.md)。
+
+## 自动化验证
+
+| 层次 | 实际结果 |
+| --- | --- |
+| Java 与 PostgreSQL | JUnit 18 项、Failsafe 集成测试 16 项，失败、错误、跳过均为 0。覆盖所有权竞争、事务回滚、版块配额、独立开关及并发登录。 |
+| 常规前端与浏览器 | 类型检查、生产构建、20 项 Node 测试、10 项论坛浏览器用例及 2 项检索浏览器用例通过。常规 CI 六个作业全部通过。 |
+| 受控浏览器及 API | 每档虚拟机的 Chromium 核对英中日语言和注册入口，实际登录并创建社区、版块、帖子和回复。独立 HTTPS 客户端通过注册、登录、退出、三个原社区加入、私有资源拒绝、正文长度、注册与回复限流、账号封禁、旧会话失效和超大请求拒绝检查。 |
+| 准入参数 | 独立过滤器测试覆盖 7 类操作 × 2 个作用域。各阈值前的请求获准，下一次返回 429，Retry-After 与窗口一致。包含全站每小时 100 次注册及 1,200 次累计写入。此项使用模拟 servlet 请求。 |
+| 流量与 TLS | 原只读模式、真实 NGINX、HTTP 308、独立 HTTP-01 响应器以及 Docker 守护进程重启后的持久化回归通过。 |
+
+[常规 CI](https://github.com/KatheJin/community-platform/actions/runs/48549460857) · [镜像、整机与回滚作业](https://github.com/KatheJin/community-platform/actions/runs/48549452480) · [限流原始记录及重现方法](evidence/controlled/README.md)
+
+## 资源边界与并发能力
+
+每档虚拟机使用 1 vCPU、无 swap。通过 SQL 生成有外键关系的合成记录，分别达到 10,000 账号、100 社区、1,000 版块、10,000 帖子和 50,000 回复。每个社区均有 10 个版块，其中一个社区满 1,000 帖。最后一个回复名额由两个独立事务竞争，只有一个提交。已删除帖仍占额度，候选数据库 22 张表经独立恢复后逐表比对行数和内容摘要相符。
+
+| VM 预算 | Linux 可见 / 受控阶段最低可用 | API / DB / Web 峰值 | 满库 20 秒读 / 写 | 满库 HTTP p50 / p95 | 错误 / OOM |
+| --- | --- | --- | --- | --- | --- |
+| 1 GiB | 961 / 388 MiB | 194.0 / 160.0 / 4.9 MiB | 52 / 58 | 21.77 / 91.09 ms | 0 / 0 |
+| 2 GiB | 1,967 / 1,376 MiB | 194.7 / 160.0 / 4.4 MiB | 52 / 58 | 23.85 / 87.13 ms | 0 / 0 |
+
+满库阶段使用两个访客读取讨论列表、两个已登录用户修改个人资料。此前两位用户另执行了 6 次回复和 4 次读取，两档均无错误。延迟仅计实际 HTTPS 请求。1 GiB 和 2 GiB 的原只读四客户端阶段各执行 548 次请求、历时 90 秒，p95 分别为 22.57 和 20.36 ms。[完整实验数据](evidence/controlled/whole-guests.json)
+
+这些数值支持在当前配额下继续进行受控实机验收。容量样本包含短正文，未模拟所有正文均为 2,000 字、长期 WAL/索引膨胀或大规模同时登录。两档 DB 的 cgroup 峰值都达到 160 MiB 限额；峰值包含计入 cgroup 的缓存。真实 Lightsail 仅有 909 MiB 可见内存。上线前需要观察内存回收、连接池、磁盘和 p95。保留最初的限流参数。
+
+## 镜像与安全
+
+实际分发归档的 SHA-256 为 `3e0d7cce9839556d30a5cdf015e0aa26faf8c9fd20c38f5e461a2a94d323f2e5`。Trivy 对 DB 报告 4 Critical、107 High、235 Medium、202 Low、32 Unknown；Spring API 和 Web 各严重度均为 0。111 条 Critical/High 包级记录涉及 60 个漏洞标识，按镜像、严重度、标识、包、安装版本及可修复版本与历史清单比较无差异。写入路径已重新评估，详见[安全复核](controlled-security.zh-CN.md)。版本选择、测试和扫描结果不构成公网开放授权。
+
+[候选部署包](https://github.com/KatheJin/community-platform/actions/runs/48549452480/artifacts/16406559765) · [扫描 JSON 和预算制品](https://github.com/KatheJin/community-platform/actions/runs/48549452480/artifacts/16408560606) · [归档与镜像摘要](evidence/controlled/images.json)
+
+## 实验中的修正
+
+早期 CI 检出注册表单票据接口遗漏在 OpenAPI 生成器中；已补充并核对 62 个接口。一次中间分发在 Maven 镜像构建步骤失败，静默构建日志没有保留下游原因；已保留详细构建输出并为 wrapper 启动下载增加有界重试。独立审查还修正了多个并行登录中仅一次失败即可过早启动冷却的情形，新增回归用例。现有断言和原只读验收流程均保留。
+
+## 运维决策
+
+安装、紧急关闭、备份和保留新写入的回滚步骤见[操作手册](controlled-operations.md)。公网开放仍需独立异地备份与恢复验证、运维人员确认原社区的可信管理者、数据库告警风险处置、真实主机验收及人工内容审核安排。实验没有执行真实用户注册、生产数据迁移或公网切换。

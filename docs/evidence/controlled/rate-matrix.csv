@@ -1,0 +1,15 @@
+operation,scope,accepted,next_status,retry_after_seconds
+register,individual,3,429,600
+register,global,100,429,3600
+community,individual,2,429,3600
+community,global,5,429,60
+board,individual,3,429,300
+board,global,10,429,60
+post,individual,3,429,300
+post,global,30,429,300
+reply,individual,5,429,60
+reply,global,30,429,60
+login,individual,5,429,300
+login,global,120,429,300
+mutation,individual,180,429,3600
+mutation,global,1200,429,3600
