@@ -13,7 +13,7 @@ python3 -m unittest discover -s ops/distribution -p "test_*.py"
 bash ops/lowcost/build-images.sh "$dist"
 runtime=$GITHUB_SHA
 git archive --format=tar.gz -o "$dist/runtime.tar.gz" "$runtime" \
-  compose.controlled.yaml ops/controlled/custody.sql ops/controlled/account-status.sql ops/controlled/hide.sql ops/controlled/prepare-db.py ops/controlled/runtime-grants.sql compose.lowcost.yaml frontend/nginx.conf ops/lowcost/demo ops/lowcost/install-cert.sh ops/lowcost/http-redirect.py ops/lowcost/compose.http.yaml \
+  compose.controlled.yaml ops/controlled/custody.sql ops/controlled/account-status.sql ops/controlled/hide.sql ops/controlled/prepare-db.py ops/controlled/runtime-grants.sql ops/controlled/steward.py ops/controlled/encrypted-backup.sh ops/controlled/recover-backup.sh ops/controlled/freeze.sh compose.lowcost.yaml frontend/nginx.conf ops/lowcost/demo ops/lowcost/install-cert.sh ops/lowcost/http-redirect.py ops/lowcost/compose.http.yaml \
   ops/lowcost/systemd ops/portfolio/release.py ops/portfolio/demo.sql ops/portfolio/init-db.sh
 
 reports="$dist/scans"

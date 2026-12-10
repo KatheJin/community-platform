@@ -21,5 +21,5 @@ DO $$ BEGIN
 END $$;
 COMMIT;
 \else
-DO $ BEGIN RAISE EXCEPTION 'Expected three verified seed communities and two trusted accounts'; END $;
+DO $$ BEGIN RAISE EXCEPTION 'Expected three verified seed communities and two trusted accounts'; END $$;
 \endif

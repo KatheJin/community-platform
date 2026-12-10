@@ -64,6 +64,10 @@ def prepare():
     passwords = [Path("/opt/test-tls/browser-password").read_text().strip(),secrets.token_urlsafe(24)]
     fd=os.open("/run/controlled-test-passwords",os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     with os.fdopen(fd,"w") as f: json.dump(passwords,f)
+    steward = Client()
+    steward.login("ci_alpha", passwords[0])
+    assert sum(c["role"] == "OWNER" for c in steward.call(prefix)) == 2
+    steward.call("/api/auth/logout", "POST", {}, 204)
     handles = ["guest_first","guest_second"]
     # One invalid form and two independent real accounts exactly use the source window.
     guest.call("/api/auth/register","POST",dict(handle="unused_guest",password=passwords[0]),400)

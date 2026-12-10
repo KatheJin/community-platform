@@ -9,5 +9,5 @@ WITH changed AS (
 ) INSERT INTO platform_event(action,target) SELECT :'action',handle FROM changed;
 COMMIT;
 \else
-DO $ BEGIN RAISE EXCEPTION 'Expected an existing handle and action suspend or restore'; END $;
+DO $$ BEGIN RAISE EXCEPTION 'Expected an existing handle and action suspend or restore'; END $$;
 \endif

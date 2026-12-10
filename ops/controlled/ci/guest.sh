@@ -2,8 +2,14 @@
 test -e /opt/guest-budget-test && test -e /opt/controlled-budget-test
 ctl=("${c[@]}" -f compose.controlled.yaml -f ops/lowcost/compose.http.yaml)
 q(){ "${c[@]}" exec -T db psql -XqAt -v ON_ERROR_STOP=1 -U postgres -d portfolio_demo "$@"; }
-# Two non-login fixture accounts stand in for operator-verified stewards.
-q -c "insert into account(handle,password_hash) values ('ci_alpha','!'),('ci_beta','!')"
+# Exercise the offline account writer with guest-only credentials.
+PYTHONPATH=ops/controlled python3 - <<'PYOPS'
+from pathlib import Path
+from secrets import token_urlsafe
+from steward import create
+create("ci_alpha", Path("/opt/test-tls/browser-password").read_text().strip())
+create("ci_beta", token_urlsafe(24))
+PYOPS
 q -v steward_a=ci_alpha -v steward_b=ci_beta <ops/controlled/custody.sql
 python3 ops/controlled/prepare-db.py
 "${ctl[@]}" up --no-build --pull never -d --no-deps --wait api

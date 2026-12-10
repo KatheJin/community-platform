@@ -86,7 +86,33 @@ echo "Certificate hook rejected the wrong key, served the renewed pair and resto
 q portfolio_demo -c "insert into account(handle,password_hash) values ('retained_after_rollback','!')"
 bash ops/lowcost/demo backup "$base/post.dump"
 post=$(bash ops/lowcost/demo restore "$base/post.dump")
+# Exercise the persistent emergency gates and recover a workstation copy of the encrypted backup.
+printf '\nFORUM_READ_ONLY=false\nFORUM_REGISTRATION=true\nFORUM_WRITES=true\n' >>.lowcost/stack.env
+"${dc[@]}" -f compose.controlled.yaml up --no-build --pull never -d --no-deps --wait api
+check /api/site | python3 -c 'import json,sys;assert json.load(sys.stdin)["writes"]'
+bash ops/controlled/freeze.sh
+check /api/site | python3 -c 'import json,sys;assert json.load(sys.stdin)==dict(demo=True,controlled=True,registration=False,writes=False)'
+workstation="$base/workstation"
+mkdir -m 700 "$workstation" "$base/encrypted"
+age-keygen -o "$workstation/identity" 2>/dev/null
+age-keygen -y "$workstation/identity" >"$base/recipients"
+record=$(bash ops/controlled/encrypted-backup.sh "$base/encrypted" "$base/recipients")
+expected=${record%% *}
+cp -a "$base"/encrypted/forum-* "$workstation/archive"
+bash ops/controlled/recover-backup.sh "$workstation/archive" "$workstation/identity" "$expected" "$workstation/verified"
+test -e "$workstation/verified/RECOVERED"
+cmp .lowcost/stack.env "$workstation/verified/.lowcost/stack.env"
+cmp .lowcost/tls/current/key.pem "$workstation/verified/.lowcost/tls/current/key.pem"
+encrypted_copy=$(bash ops/lowcost/demo restore "$workstation/verified/database.dump")
+digest "$encrypted_copy" >"$base/encrypted-copy"
+age-keygen -o "$workstation/unrelated" 2>/dev/null
+if bash ops/controlled/recover-backup.sh "$workstation/archive" "$workstation/unrelated" "$expected" "$workstation/wrong-key"; then exit 1; fi
+printf x >>"$workstation/archive/database.dump.age"
+if bash ops/controlled/recover-backup.sh "$workstation/archive" "$workstation/identity" "$expected" "$workstation/damaged"; then exit 1; fi
+test ! -e "$workstation/damaged/RECOVERED"
 digest portfolio_demo >"$base/new-state"
+cmp "$base/new-state" "$base/encrypted-copy"
+echo "Encrypted recovery matched every table and protected configuration; damaged ciphertext and unrelated identity rejected."
 digest "$post" >"$base/new-copy"
 cmp "$base/new-state" "$base/new-copy"
 bash ops/lowcost/demo stop
