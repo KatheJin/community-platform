@@ -68,6 +68,7 @@ class WebSecurity {
                     return new org.springframework.security.authorization.AuthorizationDecision(ok);
                 })
                 .requestMatchers("/actuator","/actuator/**").denyAll()
+                .requestMatchers(HttpMethod.GET,"/api/auth/registration-ticket").permitAll()
                 .requestMatchers("/api/health", "/api/site", "/api/auth/csrf", "/api/auth/register").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/discussions", "/api/communities", "/api/communities/*",
                         "/api/communities/*/boards", "/api/communities/*/posts",

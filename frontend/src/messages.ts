@@ -1,4 +1,12 @@
 export const messages = {
+  "Reload the registration form and try again.":["请刷新注册页面后重试。","登録画面を読み込み直して、もう一度お試しください。"],
+  "Registration is closed.":["注册暂未开放。","現在、新規登録を受け付けていません。"],
+  "Posting is paused.":["发帖及其他写入已暂停。","現在、投稿や編集を一時停止しています。"],
+  "This resource has reached its limit.":["此资源已达到配额上限。","このリソースは上限に達しています。"],
+  "Posts and replies allow up to 2,000 characters.":["帖子和回复正文最多 2,000 个字符。","投稿と返信の本文は2,000文字までです。"],
+  "This account is suspended.":["此账号已被停用。","このアカウントは利用停止中です。"],
+  "Try again in {n} seconds.":["请在 {n} 秒后重试。","{n}秒後にもう一度お試しください。"],
+  "Join a community to post or reply. You can own up to two communities.":["加入社区后可发帖和回复。每人最多拥有两个社区。","コミュニティに参加すると投稿や返信ができます。所有できるコミュニティは2つまでです。"],
   "Community forum":["社区论坛","コミュニティフォーラム"],
   "Read-only demo · Sample communities and discussions":["只读演示 · 社区和帖子均为演示数据","閲覧専用デモ · コミュニティと投稿はサンプルです"],
   "For security and ease of maintenance, this public demo is read-only. The platform supports registration, authentication, role-based access control (RBAC), community management, and content editing. These features are disabled in the public demo.":["出于安全和运维考虑，公网演示版仅供浏览。平台已实现用户注册、身份认证、基于角色的访问控制（RBAC）、社区管理和内容编辑，这些功能未开放交互体验。", "セキュリティと運用上の理由から、公開デモは閲覧専用です。ユーザー登録、認証、ロールベースのアクセス制御（RBAC）、コミュニティ管理、投稿の編集は実装済みですが、公開デモではご利用いただけません。"],

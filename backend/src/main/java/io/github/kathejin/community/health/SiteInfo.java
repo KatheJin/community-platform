@@ -6,8 +6,11 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 class SiteInfo {
+    private final Environment env;
+    SiteInfo(Environment env) { this.env=env; }
+
     @GetMapping("/api/site")
-    Map<String,Boolean> site(Environment env) {
+    Map<String,Boolean> site() {
         boolean demo=env.getProperty("community.demo.read-only",Boolean.class,false);
         if (!env.matchesProfiles("controlled")) return Map.of("demo",demo);
         return Map.of("demo",demo,"controlled",true,

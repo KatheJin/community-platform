@@ -54,8 +54,20 @@ BEGIN
     END LOOP;
 END $$;
 
+-- Only the offline operator can designate trusted stewards; no web endpoint writes these tables.
+CREATE TABLE trusted_steward (handle varchar(32) PRIMARY KEY REFERENCES account);
+CREATE TABLE protected_community (id bigint PRIMARY KEY REFERENCES community);
+INSERT INTO protected_community
+    SELECT c.id FROM community c JOIN membership m ON m.community_id=c.id AND m.handle='demo_curator'
+    WHERE c.name IN ('Systems Workshop','Interface Studio','Field Notes');
+INSERT INTO trusted_steward SELECT DISTINCT c.owner_handle FROM community c JOIN protected_community p USING(id);
+
 CREATE FUNCTION transfer_usage() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+    IF EXISTS(SELECT 1 FROM protected_community WHERE id=NEW.id)
+        AND NOT EXISTS(SELECT 1 FROM trusted_steward WHERE handle=NEW.owner_handle) THEN
+        RAISE EXCEPTION 'Protected community requires a trusted steward' USING ERRCODE='P3002';
+    END IF;
     -- Lock both owner keys in a consistent order before moving the slot.
     INSERT INTO resource_usage SELECT 'owned',k,0 FROM unnest(ARRAY[OLD.owner_handle,NEW.owner_handle]) k
         ORDER BY k ON CONFLICT DO NOTHING;

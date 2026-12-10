@@ -20,13 +20,15 @@ class Accounts {
     private final JdbcTemplate db;
     private final PasswordEncoder encoder;
 
-    Accounts(JdbcTemplate db, PasswordEncoder encoder) {
+    private final org.springframework.core.env.Environment env;
+    Accounts(JdbcTemplate db, PasswordEncoder encoder, org.springframework.core.env.Environment env) {
+        this.env=env;
         this.db = db;
         this.encoder = encoder;
     }
 
     record Registration(@NotNull @Pattern(regexp="[a-z][a-z0-9_]{2,31}") String handle,
-                        @NotNull @Size(min=12, max=128) String password) {}
+                        @NotNull @Size(min=12, max=128) String password, @Size(max=64) String ticket, @Size(max=200) String website) {}
 
     @GetMapping("/csrf")
     Map<String,String> csrf(CsrfToken token) {
@@ -35,7 +37,9 @@ class Accounts {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    void register(@Valid @RequestBody Registration input) {
+    void register(@Valid @RequestBody Registration input,jakarta.servlet.http.HttpServletRequest request) {
+        if (env.matchesProfiles("controlled") && !RegistrationTicket.consume(request.getSession(false),input.ticket(),input.website()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"REGISTRATION_FORM_EXPIRED");
         try {
             db.update("insert into account(handle,password_hash) values (?,?)",
                     input.handle(), encoder.encode(input.password()));

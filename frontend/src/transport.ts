@@ -1,6 +1,7 @@
 export class ApiError extends Error {
   readonly status: number
-  constructor(status: number, message: string) { super(message); this.status = status }
+  readonly retryAfter: number
+  constructor(status: number, message: string, retryAfter = 0) { super(message); this.status = status; this.retryAfter = retryAfter }
 }
 
 type Token = { token: string; header: string }
@@ -30,7 +31,7 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
     const fallback: Record<number,string> = {400:'INVALID_REQUEST',401:'UNAUTHENTICATED',
       403:'FORBIDDEN',404:'NOT_FOUND',409:'CONFLICT',429:'AUTH_THROTTLED'}
     const problem = await response.json().catch(() => null)
-    throw new ApiError(response.status, typeof problem?.code === 'string' ? problem.code : fallback[response.status] ?? 'REQUEST_FAILED')
+    throw new ApiError(response.status, typeof problem?.code === 'string' ? problem.code : fallback[response.status] ?? 'REQUEST_FAILED', Number(response.headers.get('Retry-After')) || 0)
   }
   const text = await response.text()
   return text ? JSON.parse(text) as T : undefined as T

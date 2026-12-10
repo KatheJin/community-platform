@@ -9,11 +9,12 @@ export interface Thread { tags:string; reply_count:number; last_activity:string;
 export interface Reply { id:number; body:string; author:string; parent_id:number|null }
 export interface Detail extends Thread { saved:boolean; hasMoreReplies:boolean; body:string; version:number; writable:boolean; moderatable:boolean; replies:Reply[] }
 
-export function useLoad<T>(path: string, refresh = 0) {
+export function useLoad<T>(path: string | null, refresh = 0) {
   const [state,set] = useState<{data?:T; error?:Error}>({})
   useEffect(() => {
     let active = true
     set({})
+    if (path===null) return
     request<T>(path).then(data => { if (active) set({data}) })
       .catch(error => { if (active) set({error}) })
     return () => { active = false }

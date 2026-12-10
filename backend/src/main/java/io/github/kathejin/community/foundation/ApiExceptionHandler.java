@@ -23,7 +23,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 : "The request could not be completed.";
         var problem = ProblemDetail.forStatusAndDetail(status, detail);
         String code = switch (status.value()) {
-            case 400 -> "INVALID_REQUEST";
+            case 400 -> ex instanceof org.springframework.web.server.ResponseStatusException e
+                    && "REGISTRATION_FORM_EXPIRED".equals(e.getReason()) ? "REGISTRATION_FORM_EXPIRED" : "INVALID_REQUEST";
             case 401 -> "UNAUTHENTICATED";
             case 403 -> "FORBIDDEN";
             case 404 -> "NOT_FOUND";
@@ -40,6 +41,11 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ResponseEntity<ProblemDetail> unexpected(Exception ex) {
         for (Throwable cause=ex; cause!=null; cause=cause.getCause()) {
             if (cause instanceof java.sql.SQLException sql) {
+                if ("P3002".equals(sql.getSQLState())) {
+                    var problem=ProblemDetail.forStatus(HttpStatus.FORBIDDEN);
+                    problem.setProperty("code","FORBIDDEN");
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problem);
+                }
                 if ("P3001".equals(sql.getSQLState())) {
                     var problem=ProblemDetail.forStatus(HttpStatus.CONFLICT);
                     problem.setProperty("code","QUOTA_EXHAUSTED");
