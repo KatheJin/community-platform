@@ -79,3 +79,5 @@ Base 63b52b3. Work only on feature/controlled-public-forum. Reuse the existing s
 4. Record isolated evidence and residual risks. Leave production and main unchanged.
 
 The continuation preserves the seven original feature commits and the six recovered evidence files in 1b917ea. Candidate a40c556 adds registration retry, consistent admission keys, browser enrollment, member publication in all three seeded communities and hot certificate rotation during rollback rehearsal. The [Chinese acceptance report](docs/controlled-report.zh-CN.md) identifies the exact binaries, CI runs, resource measurements and outstanding operator decisions.
+
+The release-hardening continuation separates schema migration from the running web identity, rebuilds gosu and exercises steward login, encrypted recovery and persistent emergency closure. The [release decision](docs/controlled-hardening.zh-CN.md) and [operator procedure](docs/controlled-operations.md) govern the next acceptance window.

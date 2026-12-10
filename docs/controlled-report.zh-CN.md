@@ -1,5 +1,7 @@
 # Phase 3 受限开放论坛验收报告
 
+后续候选的镜像、数据库权限、剩余漏洞及放行决定见[最终安全加固报告](controlled-hardening.zh-CN.md)。以下保留原候选的验收记录。
+
 **候选 `a40c556` 已完成隔离验收。公网开放仍待实机验收和运营者决定。** 原有七个提交及其父提交 `63b52b3` 均已保留。接续时的六个文件经逐文件 SHA-256 核对后归入提交 `1b917ea`。旧候选的测量记录可用于对照。[Draft PR #2](https://github.com/KatheJin/community-platform/pull/2) · [上一轮报告](https://github.com/KatheJin/community-platform/blob/1b917ea638235474cf3049c6bf67bfe9634083a1/docs/controlled-report.zh-CN.md)
 
 ## 需求与结果

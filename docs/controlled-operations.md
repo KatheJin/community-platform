@@ -59,7 +59,8 @@ ctl=("${dc[@]}" -f compose.controlled.yaml)
 "${ctl[@]}" up --no-build --pull never -d --no-deps --force-recreate --wait api
 free -m
 df -h .
-docker stats --no-stream
+mapfile -t forum_services < <("${ctl[@]}" ps -q)
+(( ${#forum_services[@]} > 0 )) && docker stats --no-stream "${forum_services[@]}"
 "${ctl[@]}" ps
 "${ctl[@]}" exec -T db psql -X -U postgres -d portfolio_demo -c \
   "select pg_size_pretty(pg_database_size(current_database())), (select count(*) from pg_stat_activity)"
@@ -120,6 +121,8 @@ On a **new, isolated, empty Docker engine**, restore the recovered protected con
 
 ```bash
 dc=(docker compose -p communityplatform-lowcost --env-file .lowcost/stack.env -f compose.lowcost.yaml)
+# The database entrypoint reads this public initialization script as the postgres user.
+chmod 0644 ops/portfolio/init-db.sh
 python3 ops/controlled/prepare-db.py
 verification_db=$(bash ops/lowcost/demo restore "$NEW_PRIVATE_DIR/database.dump")
 [[ $verification_db =~ ^lowcost_verify_[0-9a-f]{16}$ ]] || exit 1
@@ -137,7 +140,7 @@ touch .lowcost/controlled
 bash ops/lowcost/demo start
 ```
 
-Preserve the placeholder until recovery acceptance. Check the dump inventory, every table's count and content digest against a closed reference snapshot where available, the three owners, quotas, login and protected grants. Record functional checks in addition to checksums. The rollback rehearsal exercises rejection of a different private key and damaged ciphertext. Exercise the same transfer to an actual second device before approving release.
+Preserve the placeholder until recovery acceptance. The recovery engine may have a different bridge gateway. Regenerate the HTTP overlay for its actual bridge before checking redirects or enabling HTTP-01. Check the dump inventory, every table's count and content digest against a closed reference snapshot where available, the three owners, quotas, login and protected grants. Record functional checks in addition to checksums. The rollback rehearsal exercises rejection of a different private key and damaged ciphertext. Exercise the same transfer to an actual second device before approving release.
 
 ## Rollback
 
