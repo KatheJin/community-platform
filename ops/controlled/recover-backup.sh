@@ -35,6 +35,7 @@ with tarfile.open(out / "config.tar") as tar:
 tls = out / ".lowcost/tls"
 (tls / "current").rename(tls / "pair.recovered")
 (tls / "current").symlink_to("pair.recovered", target_is_directory=True)
+(tls / ".rotation.lock").touch(mode=0o600, exist_ok=False)
 (out / "config.tar").unlink()
 (out / "RECOVERED").touch(exist_ok=False)
 PY

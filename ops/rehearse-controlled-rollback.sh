@@ -101,6 +101,7 @@ expected=${record%% *}
 cp -a "$base"/encrypted/forum-* "$workstation/archive"
 bash ops/controlled/recover-backup.sh "$workstation/archive" "$workstation/identity" "$expected" "$workstation/verified"
 test -e "$workstation/verified/RECOVERED"
+test -f "$workstation/verified/.lowcost/tls/.rotation.lock"
 cmp .lowcost/stack.env "$workstation/verified/.lowcost/stack.env"
 cmp .lowcost/tls/current/key.pem "$workstation/verified/.lowcost/tls/current/key.pem"
 encrypted_copy=$(bash ops/lowcost/demo restore "$workstation/verified/database.dump")

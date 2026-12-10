@@ -65,9 +65,14 @@ def prepare():
     fd=os.open("/run/controlled-test-passwords",os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     with os.fdopen(fd,"w") as f: json.dump(passwords,f)
     steward = Client()
-    steward.login("ci_alpha", passwords[0])
-    assert sum(c["role"] == "OWNER" for c in steward.call(prefix)) == 2
-    steward.call("/api/auth/logout", "POST", {}, 204)
+    beta = Path("/run/ci-steward-beta")
+    for handle, password, names in (("ci_alpha", passwords[0], {"Systems Workshop", "Interface Studio"}),
+                                    ("ci_beta", beta.read_text(), {"Field Notes"})):
+        steward.login(handle, password)
+        assert {c["name"] for c in steward.call(prefix) if c["role"] == "OWNER"} == names
+        steward.call("/api/auth/logout", "POST", {}, 204)
+        steward.csrf()
+    beta.unlink()
     handles = ["guest_first","guest_second"]
     # One invalid form and two independent real accounts exactly use the source window.
     guest.call("/api/auth/register","POST",dict(handle="unused_guest",password=passwords[0]),400)

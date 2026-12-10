@@ -5,10 +5,14 @@ q(){ "${c[@]}" exec -T db psql -XqAt -v ON_ERROR_STOP=1 -U postgres -d portfolio
 # Exercise the offline account writer with guest-only credentials.
 PYTHONPATH=ops/controlled python3 - <<'PYOPS'
 from pathlib import Path
+import os
 from secrets import token_urlsafe
 from steward import create
 create("ci_alpha", Path("/opt/test-tls/browser-password").read_text().strip())
-create("ci_beta", token_urlsafe(24))
+password = token_urlsafe(24)
+with os.fdopen(os.open("/run/ci-steward-beta",os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600), "w") as f:
+    f.write(password)
+create("ci_beta", password)
 PYOPS
 q -v steward_a=ci_alpha -v steward_b=ci_beta <ops/controlled/custody.sql
 python3 ops/controlled/prepare-db.py

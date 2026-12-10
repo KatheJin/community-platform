@@ -52,7 +52,8 @@ sys.path.insert(0,"ops/portfolio")
 from release import allocated, capture
 project="communityplatform-lowcost"
 network=project+"_default"
-config=dict(line.split("=",1) for line in pathlib.Path(".lowcost/stack.env").read_text().splitlines())
+config=dict(line.split("=",1) for line in pathlib.Path(".lowcost/stack.env").read_text().splitlines()
+            if line.strip() and not line.lstrip().startswith("#"))
 chosen=ipaddress.ip_network(config["DEMO_SUBNET"])
 found=capture("docker","network","ls","--filter","name=^"+network+"$","-q")
 if found:

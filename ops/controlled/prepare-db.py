@@ -49,6 +49,8 @@ def main():
         raise SystemExit("Set .lowcost/stack.env permissions to 0600")
     with Path(".lowcost/prepare.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        # Serialize schema changes with web traffic and keep the one-shot JVM within the host budget.
+        subprocess.run(COMPOSE + ["stop", "api"], check=True)
         password = runtime_password()
         subprocess.run(COMPOSE + ["up", "--no-build", "--pull", "never", "-d", "--wait", "db"], check=True)
         subprocess.run(COMPOSE + ["run", "--rm", "--no-deps", "-T", "api", "migrate-controlled"], check=True)
