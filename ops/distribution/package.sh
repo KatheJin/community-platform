@@ -53,11 +53,12 @@ python3 - "$out/scans/db.json" <<'PYSCAN'
 import json, sys
 matches = [r for r in json.load(open(sys.argv[1]))["Results"]
            if r.get("Type") == "gobinary" and r["Target"].lstrip("/") == "usr/local/bin/gosu"]
-if len(matches) != 1 or not any(p["Name"] == "stdlib" and p["Version"] == "v1.27.5"
-                                 for p in matches[0].get("Packages", [])):
-    raise SystemExit("Expected a complete gosu scan with the pinned Go standard library")
-if any(v["Severity"] in ("HIGH", "CRITICAL") for v in matches[0].get("Vulnerabilities") or []):
-    raise SystemExit("Review remaining gosu high/critical findings before packaging")
+pins = {("stdlib", "v1.27.5"), ("golang.org/x/sys", "v0.44.0")}
+if len(matches) != 1 or not pins <= {(p["Name"], p["Version"]) for p in matches[0].get("Packages", [])}:
+    raise SystemExit("Expected complete gosu inventory with the pinned Go standard library and syscall module")
+if any(v["Severity"] in ("HIGH", "CRITICAL") or v.get("FixedVersion")
+       for v in matches[0].get("Vulnerabilities") or []):
+    raise SystemExit("Review remaining severe or fixable gosu findings before packaging")
 PYSCAN
 bash ops/distribution/db-upgrade.sh
 bash ops/lowcost/ci/measure.sh "$dist"

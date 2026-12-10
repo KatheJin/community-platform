@@ -3,7 +3,10 @@ WORKDIR /src
 RUN git init -q && git fetch --depth=1 https://github.com/tianon/gosu.git 29b939aa5bd4dc588af765b8248f6e39150d2565 \
     && git checkout --detach FETCH_HEAD && test "$(git rev-parse HEAD)" = 29b939aa5bd4dc588af765b8248f6e39150d2565
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local
-RUN go mod download && go mod verify && go build -mod=readonly -trimpath -o /out/gosu . \
+# Preserve the upstream program and update its transitive syscall module.
+RUN go get golang.org/x/sys@v0.44.0 \
+    && grep -Fx 'golang.org/x/sys v0.44.0 h1:ildZl3J4uzeKP07r2F++Op7E9B29JRUy+a27EibtBTQ=' go.sum \
+    && go mod download && go mod verify && go build -mod=readonly -trimpath -o /out/gosu . \
     && go version -m /out/gosu && /out/gosu --version \
     && mkdir -p /out/licenses && cp LICENSE /out/licenses/gosu \
     && cp "$(go env GOROOT)/LICENSE" /out/licenses/go \
