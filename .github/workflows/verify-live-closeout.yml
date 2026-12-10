@@ -1,0 +1,51 @@
+name: Verify public demo closeout
+on:
+  push:
+    branches: [experiment/low-cost-demo]
+    paths: ['.github/workflows/verify-live-closeout.yml']
+permissions: {}
+jobs:
+  public-check:
+    if: github.event.after != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Check the public origin without credentials or deploy access
+        shell: python
+        run: |
+          import http.client
+          import http.cookiejar
+          import json
+          import urllib.error
+          import urllib.request
+
+          host = "forum.rongqianjin.com"
+          conn = http.client.HTTPConnection(host, timeout=8)
+          path = "/search?q=demo&lang=ja"
+          conn.request("HEAD", path)
+          res = conn.getresponse()
+          assert (res.status, res.getheader("Location")) == (308, "https://" + host + path), res.status
+          conn.close()
+          print("HTTP 308 preserved path and query")
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          client = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+          def request(path, expected, body=None, headers=None):
+              req = urllib.request.Request("https://" + host + path, data=body, headers=headers or {})
+              try:
+                  response = client.open(req, timeout=8)
+              except urllib.error.HTTPError as error:
+                  response = error
+              with response:
+                  assert response.status == expected, (path, response.status)
+                  return response.read(8192)
+
+          assert json.loads(request("/api/site", 200)) == {"demo": True}
+          csrf = json.loads(request("/api/auth/csrf", 200))
+          assert csrf["header"].lower() == "x-csrf-token" and csrf["token"]
+          request("/api/auth/register", 403, b"{}", {"Content-Type": "application/json", csrf["header"]: csrf["token"]})
+          request("/actuator/prometheus", 404)
+          print("TLS verified; demo=true; empty registration with session CSRF returned 403; metrics returned 404")
