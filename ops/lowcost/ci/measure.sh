@@ -59,9 +59,10 @@ for mib in 1024 2048; do
     kill -0 "$vm" 2>/dev/null || break
     sleep 2
   done
-  browser=failed
+  browser=not-started
   browser_log="$work/$mib-browser.log"
   if grep -q 'BROWSER_READY' "$log"; then
+    browser=failed
     if (
       set -o pipefail
       curl --ipv4 --noproxy '*' --cacert "$work/cert.pem" --retry 8 --retry-connrefused \
@@ -79,9 +80,12 @@ for mib in 1024 2048; do
     echo "Guest $mib MiB incomplete: browser=$browser vm_exit=$vmstatus" | tee "$out/$mib-failure.txt"
     diag="$out/$mib-diagnostics"
     mkdir -p "$diag"
-    if [[ -f $browser_log ]]; then cp "$browser_log" "$diag/browser.log"; fi
+    if [[ -f $browser_log ]]; then
+      cp "$browser_log" "$diag/browser.log"
+      grep -E ' HTTP (429|5[0-9]{2})$|lowcost-review\.mjs:[0-9]+' "$browser_log" | tail -12 || true
+    fi
     python3 ops/lowcost/ci/evidence.py "$disk" "$log" "$diag" || echo "Post-mortem collection incomplete" | tee "$diag/collector-status.txt"
-    grep -aE 'GUEST_FAILED|oom_kill|Out of memory|URLError|ERR_CONNECTION' "$diag/serial.log" 2>/dev/null | tail -12 || true
+    grep -aE 'GUEST_FAILED|oom_kill|Out of memory|HTTPError|URLError|ERR_CONNECTION' "$diag/serial.log" 2>/dev/null | tail -12 || true
     failed=1
   fi
   exec {ack}>&- {unused}>&-
