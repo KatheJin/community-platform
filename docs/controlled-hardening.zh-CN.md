@@ -1,5 +1,8 @@
 # Phase 3 发布前安全加固
 
+后续运营者实机验收、界面修复与 V15 Web 单服务更新见[实机验收记录](controlled-production.zh-CN.md)。以下保留原候选的隔离验收和剩余风险。
+
+
 以 `79fa6c7` 为基准，沿用 Draft PR #2、现有数据和配额。此前的业务验收保留在[原报告](controlled-report.zh-CN.md)。本次上线决定需同时核对制品身份、写入状态下的攻击面、恢复能力和目标主机资源。
 
 **建议进入运营者控制的封闭实机验收，暂缓公网注册与写入。** 候选 `91fb9d1` 的六项 PR CI、打包扫描及独立回滚演练全部通过。默认 `FORUM_READ_ONLY=true`、`FORUM_REGISTRATION=false`、`FORUM_WRITES=false`。真实主机、真实管理员和第二台备份设备仍需运营者亲自验收。
