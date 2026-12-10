@@ -64,6 +64,25 @@ q portfolio_demo -v steward_a=ci_alpha -v steward_b=ci_beta <ops/controlled/cust
 touch .lowcost/controlled
 bash ops/lowcost/demo start
 check /api/site | python3 -c 'import sys,json;assert json.load(sys.stdin)==dict(demo=True,controlled=True,registration=False,writes=False)'
+# Exercise the deployed certificate hook while the scanned web container is serving TLS.
+web_id=$("${dc[@]}" ps -q web)
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost -addext subjectAltName=DNS:localhost \
+  -keyout "$base/renewed-key.pem" -out "$base/renewed.pem" 2>/dev/null
+if bash ops/lowcost/install-cert.sh "$base/renewed.pem" "$base/key.pem"; then
+  echo "Certificate hook accepted a mismatched key" >&2; exit 1
+fi
+check /api/site >/dev/null
+bash ops/lowcost/install-cert.sh "$base/renewed.pem" "$base/renewed-key.pem"
+verify_pair(){
+  curl --noproxy '*' -4fsS --retry 8 --retry-all-errors --retry-delay 1 --max-time 5 \
+    --cacert "$1" https://localhost:18544/api/site |
+    python3 -c 'import json,sys;assert json.load(sys.stdin)==dict(demo=True,controlled=True,registration=False,writes=False)'
+}
+verify_pair "$base/renewed.pem"
+bash ops/lowcost/install-cert.sh "$base/cert.pem" "$base/key.pem"
+verify_pair "$base/cert.pem"
+test "$web_id" = "$("${dc[@]}" ps -q web)"
+echo "Certificate hook rejected the wrong key, served the renewed pair and restored the prior pair on the same web container."
 q portfolio_demo -c "insert into account(handle,password_hash) values ('retained_after_rollback','!')"
 bash ops/lowcost/demo backup "$base/post.dump"
 post=$(bash ops/lowcost/demo restore "$base/post.dump")

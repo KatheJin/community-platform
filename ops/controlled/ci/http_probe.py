@@ -100,11 +100,25 @@ def main():
     b.call(thread,expect=404)
     # Stable application quota/validation responses (and no durable partial writes).
     a.call(posts,"POST",dict(title="Too long",body="A"*2001,tags=[]),400)
-    # Public discussion in one of the original communities.
-    public=next(c for c in b.call(prefix) if c["name"]=="Systems Workshop")
-    shared=prefix+"/"+str(public["id"])
-    b.call(shared+"/join","POST",{},200)
-    topic=shared+"/posts/"+str(b.call(shared+"/posts")[0]["id"])
+    # Ordinary members can publish and reply in each original community.
+    responder = Client()
+    responder.login("browser_member", passwords[0])
+    seed_names = {"Systems Workshop", "Interface Studio", "Field Notes"}
+    seeds = [item for item in b.call(prefix) if item["name"] in seed_names]
+    assert len(seeds) == 3 and {item["name"] for item in seeds} == seed_names
+    discussions = []
+    for community in seeds:
+        shared = f"{prefix}/{community['id']}"
+        for member in (b, responder):
+            member.call(shared+"/join", "POST", {}, 200)
+        board = next(board for board in b.call(shared+"/boards") if board["writable"] and not board["private"])
+        published = b.call(f"{shared}/boards/{board['id']}/posts", "POST",
+                           dict(title="Ordinary member discussion", body="A public contribution.", tags=[]))
+        topic = f"{shared}/posts/{published['id']}"
+        responder.call(topic+"/replies", "POST", dict(body="A member reply."))
+        assert guest.call(topic)["replies"][0]["body"] == "A member reply."
+        discussions.append(topic)
+    topic = discussions[0]
     def workload(client):
         samples=[]
         for i in range(5):
@@ -123,7 +137,7 @@ def main():
     b.call(topic+"/replies","POST",dict(body="bounded reply"),429)
     subprocess.run(["bash","ops/controlled/ci/saturate.sh"],check=True)
     # At full storage capacity existing records remain editable; new inserts must fail.
-    denied=b.call(shared+"/boards/"+str(b.call(shared+"/boards")[0]["id"])+"/posts","POST",dict(title="No remaining slot",body="full",tags=[]),409)
+    denied=a.call(shared+"/boards/"+str(board["id"])+"/posts","POST",dict(title="No remaining slot",body="full",tags=[]),409)
     assert denied["code"]=="QUOTA_EXHAUSTED"
     def at_capacity(item):
         client, writer = item
