@@ -37,8 +37,10 @@ final class ControlledAccess extends OncePerRequestFilter {
             rules.add(new PublicLimits.Rule("reg/"+peer,3,600));
             rules.add(new PublicLimits.Rule("registrations",100,3600));
         } else if (login) {
-            String handle=req.getParameter("username");
-            loginKey="login/"+(handle!=null && handle.matches("[a-z][a-z0-9_]{2,31}") ? handle : "_invalid");
+            String submitted=req.getParameter("username");
+            // Use the same normalized identifier as Spring form login.
+            String handle=submitted == null ? "" : submitted.trim();
+            loginKey="login/"+(handle.matches("[a-z][a-z0-9_]{2,31}") ? handle : "_invalid");
             rules.add(new PublicLimits.Rule(loginKey,5,300));
             rules.add(new PublicLimits.Rule("login-source/"+peer,60,300));
             rules.add(new PublicLimits.Rule("logins",120,300));
@@ -49,9 +51,9 @@ final class ControlledAccess extends OncePerRequestFilter {
             rules.add(new PublicLimits.Rule("writes/"+user,180,3600));
             rules.add(new PublicLimits.Rule("writes",1200,3600));
             if (post && path.equals("/api/communities")) add(rules,"community",user,2,3600,5,60);
-            if (post && path.matches("/api/communities/[0-9]+/boards")) add(rules,"board",user,3,300,10,60);
-            if (post && path.matches("/api/communities/[0-9]+/boards/[0-9]+/posts")) add(rules,"post",user,3,300,30,300);
-            if (post && path.matches("/api/communities/[0-9]+/posts/[0-9]+/replies")) add(rules,"reply",user,5,60,30,60);
+            if (post && path.matches("/api/communities/[^/]+/boards")) add(rules,"board",user,3,300,10,60);
+            if (post && path.matches("/api/communities/[^/]+/boards/[^/]+/posts")) add(rules,"post",user,3,300,30,300);
+            if (post && path.matches("/api/communities/[^/]+/posts/[^/]+/replies")) add(rules,"reply",user,5,60,30,60);
         }
         var decision=limits.reserve(rules);
         if (decision.retryAfter()>0) {
