@@ -1,0 +1,84 @@
+{
+  "run_id": 48322612415,
+  "job_id": 148368960131,
+  "commit": "1b08a81f8fa7c5a872a0c936daeeeb50ee0eb14b",
+  "source": "JSON printed by guest-budgets",
+  "artifact_id": 16295996706,
+  "artifact_sha256": "cefcc00797e544f752c8f2d0cfa45440515197e50d2541bcdc08065f6a27377f",
+  "build_export_seconds": 56,
+  "acceleration": "kvm",
+  "cases": [
+    {
+      "budget_mib": 1024,
+      "vcpus": 1,
+      "kernel": "6.8.0-155-generic",
+      "mem_total_mib": 961,
+      "swap_mib": 0,
+      "min_available_mib": 423,
+      "load_seconds": 11,
+      "startup_seconds": 18,
+      "container_peak_mib": {
+        "api": 244.1,
+        "db": 135.3,
+        "web": 10.3
+      },
+      "http": {
+        "1": {
+          "seconds": 15,
+          "requests": 23,
+          "errors": 0,
+          "p50_ms": 17.43,
+          "p95_ms": 34.16,
+          "max_ms": 64.25
+        },
+        "4": {
+          "seconds": 90,
+          "requests": 542,
+          "errors": 0,
+          "p50_ms": 13.51,
+          "p95_ms": 29.03,
+          "max_ms": 108.46
+        }
+      },
+      "oom_kills": 0,
+      "restored_tables": 18,
+      "daemon_restart": true
+    },
+    {
+      "budget_mib": 2048,
+      "vcpus": 1,
+      "kernel": "6.8.0-155-generic",
+      "mem_total_mib": 1967,
+      "swap_mib": 0,
+      "min_available_mib": 1404,
+      "load_seconds": 12,
+      "startup_seconds": 18,
+      "container_peak_mib": {
+        "api": 198.2,
+        "db": 97.5,
+        "web": 4.3
+      },
+      "http": {
+        "1": {
+          "seconds": 15,
+          "requests": 23,
+          "errors": 0,
+          "p50_ms": 17.6,
+          "p95_ms": 33.44,
+          "max_ms": 104.46
+        },
+        "4": {
+          "seconds": 90,
+          "requests": 544,
+          "errors": 0,
+          "p50_ms": 12.25,
+          "p95_ms": 31.06,
+          "max_ms": 55.89
+        }
+      },
+      "oom_kills": 0,
+      "restored_tables": 18,
+      "daemon_restart": true
+    }
+  ]
+}

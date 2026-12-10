@@ -1,6 +1,8 @@
 export const messages = {
   "Community forum":["社区论坛","コミュニティフォーラム"],
   "Read-only demo · Sample communities and discussions":["只读演示 · 社区和帖子均为演示数据","閲覧専用デモ · コミュニティと投稿はサンプルです"],
+  "For security and ease of maintenance, this public demo is read-only. The platform supports registration, authentication, role-based access control (RBAC), community management, and content editing. These features are disabled in the public demo.":["出于安全和运维考虑，公网演示版仅供浏览。平台已实现用户注册、身份认证、基于角色的访问控制（RBAC）、社区管理和内容编辑，这些功能未开放交互体验。", "セキュリティと運用上の理由から、公開デモは閲覧専用です。ユーザー登録、認証、ロールベースのアクセス制御（RBAC）、コミュニティ管理、投稿の編集は実装済みですが、公開デモではご利用いただけません。"],
+  "View the source on GitHub":["在 GitHub 查看源代码", "GitHub でソースコードを見る"],
   "Change password":["修改密码","パスワードを変更"],
   "New password":["新密码","新しいパスワード"],
   "Current password":["当前密码","現在のパスワード"],

@@ -14,9 +14,6 @@
     <name>backend</name>
     <description>backend</description>
     <url/>
-    <licenses>
-        <license/>
-    </licenses>
     <developers>
         <developer/>
     </developers>
@@ -28,6 +25,7 @@
     </scm>
     <properties>
         <java.version>25</java.version>
+        <tomcat.version>11.0.30</tomcat.version>
     </properties>
     <dependencies>
 		<dependency><groupId>io.micrometer</groupId><artifactId>micrometer-registry-prometheus</artifactId></dependency>

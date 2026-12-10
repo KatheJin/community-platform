@@ -1,0 +1,39 @@
+name: Low-cost demo budget rehearsal
+on:
+  push:
+    branches: [experiment/low-cost-demo]
+    # Distribution runs both guest budgets on its exact saved image bytes.
+    paths: ['.github/workflows/low-cost-demo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: demo-budget-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  guest-budgets:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Install runner-only tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils
+          cd frontend
+          npm ci
+          npx --no-install playwright install --with-deps chromium
+      - run: bash ops/lowcost/ci/measure.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: budget-results
+          path: ${{ runner.temp }}/budget-results
+          retention-days: 3

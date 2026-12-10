@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up the read-only CommunityPlatform demo to a mounted backup disk
+Requires=docker.service
+After=docker.service
+ConditionPathIsMountPoint=/mnt/forum-backups
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/community-platform
+UMask=0077
+ExecStart=/bin/sh -ec 'exec bash ops/lowcost/demo backup "/mnt/forum-backups/forum-$(date -u +%%Y%%m%%dT%%H%%M%%SZ).dump"'

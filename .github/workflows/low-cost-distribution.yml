@@ -1,0 +1,75 @@
+name: Low-cost demo distribution
+on:
+  push:
+    branches: [experiment/low-cost-demo]
+    paths:
+      - '.github/workflows/low-cost-distribution.yml'
+      - 'ops/distribution/**'
+      - 'ops/lowcost/**'
+      - 'compose.lowcost.yaml'
+      - 'backend/**'
+      - 'frontend/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    if: github.repository == 'KatheJin/community-platform' && github.event.repository.private == false && github.ref == 'refs/heads/experiment/low-cost-demo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Install isolated VM and browser test tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils
+          cd frontend
+          npm ci
+          npx --no-install playwright install --with-deps chromium
+      - name: Install the pinned scanner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fLsS --retry 3 -o trivy.tgz https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tgz' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/scanner"
+          tar -xzf trivy.tgz -C "$RUNNER_TEMP/scanner" trivy
+          echo "$RUNNER_TEMP/scanner" >> "$GITHUB_PATH"
+      - name: Verify deployed server images for a frontend-only update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ops/distribution/prepare-baseline.sh
+      - name: Build, scan, verify and package
+        run: bash ops/distribution/package.sh
+      - name: Retain scan and whole-VM evidence even when acceptance fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: image-security-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/distribution/scans
+            ${{ runner.temp }}/distribution/image-manifest.json
+            ${{ runner.temp }}/budget-results
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload the actual distribution
+        id: bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: forum-demo-linux-amd64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/distribution/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+      - name: Record download and transport digest
+        run: |
+          echo 'Download: ${{ steps.bundle.outputs.artifact-url }}' | tee -a "$GITHUB_STEP_SUMMARY"
+          echo 'GitHub outer ZIP SHA-256: ${{ steps.bundle.outputs.artifact-digest }}' | tee -a "$GITHUB_STEP_SUMMARY"

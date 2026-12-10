@@ -1,0 +1,3 @@
+source=1b08a81f8fa7c5a872a0c936daeeeb50ee0eb14b
+acceleration=kvm
+guest_vcpu=1

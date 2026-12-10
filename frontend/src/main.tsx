@@ -101,7 +101,10 @@ function App() {
       const field = e.target as HTMLInputElement
       if (field.validity) field.setCustomValidity(t(field.validity.valueMissing?'Fill in this field.':'Enter a valid value.'))
     }} onInputCapture={e=>{const field=e.target as HTMLInputElement;field.setCustomValidity?.('')}} id="content" tabIndex={-1}>{session.error && !signedOut(session.error) && <p role="alert">{t("Unable to load your session.")} <a href={location.href}>{t("Retry")}</a></p>}
-      {site.data?.demo && <p className="experiment demo-label">{t('Read-only demo · Sample communities and discussions')}</p>}
+      {site.data?.demo && <p className="experiment demo-label">{t('Read-only demo · Sample communities and discussions')}
+        {route==='/' && <><br/>{t('For security and ease of maintenance, this public demo is read-only. The platform supports registration, authentication, role-based access control (RBAC), community management, and content editing. These features are disabled in the public demo.')}{' '}
+          <a href="https://github.com/KatheJin/community-platform">{t('View the source on GitHub')}</a></>}
+      </p>}
       {page??<h1>{t("Page not found")}</h1>}</main><footer><a href="/status">{t("View service status")}</a></footer>
   <Confirmation/></ConfigProvider>
 }
