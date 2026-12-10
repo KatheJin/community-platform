@@ -24,7 +24,9 @@ test('a scoped report removes a comment and an independent review restores it',a
     const reply = row.getByRole('button',{name:'Reply to #'+comment,exact:true})
     await expect(reply).toHaveText('Reply')
     await reply.click()
-    await reporter.getByRole('button',{name:'Cancel reply to #'+comment,exact:true}).click()
+    const cancel = reporter.getByRole('button',{name:'Cancel reply to #'+comment,exact:true})
+    await expect(cancel).toHaveText('Cancel reply')
+    await cancel.click()
     for (const [lang,label,action] of [['zh-CN','回复','举报评论'],['ja','返信','コメントを通報']] as const) {
       await reporter.locator('header select').selectOption(lang)
       const buttons=row.getByRole('button')

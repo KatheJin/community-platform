@@ -70,7 +70,7 @@ export function PostPage({id,post,user,controlled}:{id:string;post:string;user?:
       {commentPublished && <p role="status">{t("Comment published.")}</p>}
       {thread.writable && !thread.locked && <Action label={t("Publish comment")} run={async d=>{
         await request(path+'/replies','POST',{body:checkedBody(value(d,'body'),controlled),parentId:parent});setParent(null);setCommentPublished(true);update()
-      }}>{parent!==null && <button type="button" onClick={()=>setParent(null)}>{t('Cancel reply to #{n}',{n:parent})}</button>}
+      }}>{parent!==null && <button type="button" aria-label={t('Cancel reply to #{n}',{n:parent})} onClick={()=>setParent(null)}>{t('Cancel reply')}</button>}
         <Field label={t("Comment")} name="body" type="textarea" maxLength={4000}/>{controlled && <small>{t("Posts and replies allow up to 2,000 characters.")} {t("Up to five replies per minute and 50,000 across the forum.")}</small>}</Action>}
       {community.role!=='GUEST' && thread.author!==user && <button onClick={()=>setReport(null)}>{t("Report post")}</button>}
       {report!==undefined && <Action label={t("Submit report")} run={async d=>{
