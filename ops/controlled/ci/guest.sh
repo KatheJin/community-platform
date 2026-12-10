@@ -12,6 +12,9 @@ export FORUM_READ_ONLY=false FORUM_WRITES=true FORUM_REGISTRATION=true
 "${ctl[@]}" up --no-build --pull never -d --no-deps --wait api
 sample_start=$(wc -l </var/log/budget-available-kib)
 python3 ops/controlled/ci/http_probe.py prepare
+# The API client fully exhausted its registration window. Exercise independent browser
+# enrollment in a fresh process and keep the same database and production limits.
+"${ctl[@]}" up --no-build --pull never -d --no-deps --force-recreate --wait api
 browser_pending=1
 echo CONTROLLED_BROWSER_READY >/dev/ttyS0
 await_browser

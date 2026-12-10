@@ -28,12 +28,12 @@ export function Result<T>({state,children}:{state:{data?:T;error?:Error};childre
   return <>{children(state.data)}</>
 }
 
-export function Action({label,run,children}:{label:string;run:(data:FormData)=>Promise<void>;children?:ReactNode}) {
+export function Action({label,run,children,disabled=false}:{label:string;disabled?:boolean;run:(data:FormData)=>Promise<void>;children?:ReactNode}) {
   const [pending,setPending] = useState(false)
   const [error,setError] = useState<Error | null>(null)
   async function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (pending) return
+    if (pending || disabled) return
     const form=e.currentTarget
     setPending(true); setError(null)
     try { await run(new FormData(form)); form.reset() }
@@ -41,7 +41,7 @@ export function Action({label,run,children}:{label:string;run:(data:FormData)=>P
     finally { setPending(false) }
   }
   return <form onSubmit={submit} className="action">{children}
-    <Button htmlType="submit" loading={pending}>{label}</Button>
+    <Button htmlType="submit" disabled={disabled} loading={pending}>{label}</Button>
     {error && <span role="alert">{errorText(error)}</span>}</form>
 }
 

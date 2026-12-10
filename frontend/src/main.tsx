@@ -6,7 +6,7 @@ import { t, term, currentLocale, selectLocale, subscribe } from './locale'
 import enUS from 'antd/locale/en_US'
 import zhCN from 'antd/locale/zh_CN'
 import jaJP from 'antd/locale/ja_JP'
-import { StrictMode, useState, useSyncExternalStore, useLayoutEffect } from 'react'
+import { StrictMode, useEffect, useState, useSyncExternalStore, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ConfigProvider } from 'antd'
 import { HealthPanel } from './HealthPanel'
@@ -20,12 +20,32 @@ import { Confirmation } from './Confirmation'
 import './styles.css'
 
 function Account({register,controlled}:{register:boolean;controlled:boolean}) {
-  const ticket=useLoad<{ticket:string}>(register && controlled?'/api/auth/registration-ticket':null)
+  const needsTicket = register && controlled
+  const [attempt, setAttempt] = useState(0)
+  const ticket = useLoad<{ticket:string}>(needsTicket ? '/api/auth/registration-ticket' : null, attempt)
+  const [readyTicket, setReadyTicket] = useState<string>()
+  useEffect(() => {
+    if (!ticket.data) return
+    const token = ticket.data.ticket
+    // The server requires two seconds between issuing a ticket and submission.
+    const timer = window.setTimeout(() => setReadyTicket(token), 2000)
+    return () => window.clearTimeout(timer)
+  }, [ticket.data])
   return <><h1>{register?t("Create an account"):t("Sign in")}</h1>
-    <section className="panel"><Action label={register?t("Register"):t("Sign in")} run={async d=>{
+    <section className="panel">{needsTicket && ticket.error && <Result state={ticket}>{() => null}</Result>}
+    <Action disabled={needsTicket && (!readyTicket || readyTicket !== ticket.data?.ticket)} label={register?t("Register"):t("Sign in")} run={async d=>{
       const handle=value(d,'handle'), password=value(d,'password')
       if (register) {
-        await request('/api/auth/register','POST',{handle,password,ticket:ticket.data?.ticket,website:value(d,'website')}); location.assign('/login?registered=1')
+        try {
+          await request('/api/auth/register','POST',{handle,password,ticket:ticket.data?.ticket,website:value(d,'website')})
+        } catch (error) {
+          if (needsTicket) {
+            setReadyTicket(undefined)
+            setAttempt(previous => previous + 1)
+          }
+          throw error
+        }
+        location.assign('/login?registered=1')
       } else {
         try {await request('/api/auth/login','POST',new URLSearchParams({username:handle,password}))}
         catch(err){if(err instanceof ApiError && err.status===401)throw new Error('Check your handle and password.');throw err}
@@ -37,10 +57,9 @@ function Account({register,controlled}:{register:boolean;controlled:boolean}) {
       {location.search==='?changed=1' && <p role="status">{t('Password changed. Sign in again.')}</p>}
       {location.search==='?registered=1' && <p>{t("Account created. Sign in to continue.")}</p>}
       <label>{t("Handle")}<input name="handle" required pattern="[a-z][a-z0-9_]{2,31}" maxLength={32} autoComplete="username"/></label>
-      {register && controlled && <input type="hidden" name="website" value=""/>}
       {register && <small>{t("Use 3–32 lowercase letters, digits or underscores. Start with a letter.")}</small>}
       <label>{t("Password")}<input name="password" type="password" required minLength={register?12:1} maxLength={128} autoComplete={register?'new-password':'current-password'}/></label>
-      {register && controlled && <input type="hidden" name="website" value=""/>}
+      {needsTicket && <input hidden name="website" tabIndex={-1} autoComplete="off"/>}
       {register && <small>{t("Use at least 12 characters.")}</small>}
     </Action><a href={register?'/login':'/register'}>{register?t("Already registered? Sign in"):t("Create an account")}</a></section></>
 }
@@ -79,7 +98,10 @@ function App() {
   const path=route.split('/')
   let page
   if(route==='/status') page=<><h1>{t("Service status")}</h1><HealthPanel/></>
-  else if(route==='/login' || route==='/register') page=route==='/register' && site.data?.registration===false?<p>{t('Registration is closed.')}</p>:site.data?.demo?<a href="/">{t('Community forum')}</a>:<Account register={route==='/register'} controlled={site.data?.controlled===true}/>
+  else if(route==='/login' || route==='/register') page=<Result state={site}>{mode =>
+    route==='/register' && mode.registration===false ? <p>{t('Registration is closed.')}</p> :
+    mode.demo ? <a href="/">{t('Community forum')}</a> : <Account register={route==='/register'} controlled={mode.controlled===true}/>
+  }</Result>
   else if(route==='/search') page=<SearchPage/>
   else if(route==='/request-access' && signedOut(session.error)) page=<section className="panel"><h1>{t('Request access')}</h1><a href="/login" onClick={()=>{const id=new URLSearchParams(location.search).get('community');if(id && /^[1-9][0-9]{0,14}$/.test(id))sessionStorage.setItem('forum.request.community',id)}}>{t('Sign in')}</a></section>
   else if(route==='/notifications' || route==='/request-access') page=<Result state={session}>{()=> <ActivityPage/>}</Result>
