@@ -12,17 +12,18 @@ import org.springframework.web.filter.OncePerRequestFilter;
 final class SessionPolicy extends OncePerRequestFilter {
     private final ObjectProvider<JdbcTemplate> database;
     private final boolean demo;
-    SessionPolicy(ObjectProvider<JdbcTemplate> database, boolean demo){ this.database=database; this.demo=demo; }
+    private final boolean controlled;
+    SessionPolicy(ObjectProvider<JdbcTemplate> database, boolean demo, boolean controlled){ this.database=database; this.demo=demo; this.controlled=controlled; }
     @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)
             throws ServletException,IOException {
         var auth=SecurityContextHolder.getContext().getAuthentication();
         if(auth!=null && auth.getPrincipal() instanceof ForumUser user){
-            var current=database.getObject().queryForObject("select max(credential_version) from account where handle=?",Long.class,user.getUsername());
+            var current=database.getObject().queryForObject("select max(credential_version) from account where handle=?" + (controlled ? " and not suspended" : ""),Long.class,user.getUsername());
             if(!Objects.equals(current,user.version)){
                 var session=req.getSession(false);
                 if(session!=null)session.invalidate();
                 SecurityContextHolder.clearContext();
-                res.sendError(401);return;
+                ControlledAccess.deny(res,current==null && controlled ? 403 : 401,current==null && controlled ? "ACCOUNT_SUSPENDED" : "UNAUTHENTICATED");return;
             }
         }
         if(demo && !req.getMethod().equals("GET") && !req.getMethod().equals("HEAD") &&

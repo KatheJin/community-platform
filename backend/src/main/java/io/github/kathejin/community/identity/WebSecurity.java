@@ -29,11 +29,11 @@ class WebSecurity {
     }
 
     @Bean
-    UserDetailsService platformUsers(ObjectProvider<JdbcTemplate> jdbc) {
+    UserDetailsService platformUsers(ObjectProvider<JdbcTemplate> jdbc, org.springframework.core.env.Environment env) {
         return handle -> {
             var db = jdbc.getIfAvailable();
             if (db != null) {
-                var user = db.query("select handle, password_hash, credential_version from account where handle=?",
+                var user = db.query("select handle, password_hash, credential_version from account where handle=?" + (env.matchesProfiles("controlled") ? " and not suspended" : ""),
                         (rs, n) -> new ForumUser(rs.getString(1),rs.getString(2),rs.getLong(3)), handle);
                 if (!user.isEmpty()) return user.getFirst();
             }
@@ -47,7 +47,17 @@ class WebSecurity {
             @org.springframework.beans.factory.annotation.Value("${community.demo.read-only:false}") boolean demo,
             @org.springframework.beans.factory.annotation.Value("${community.metrics.token:}") String metricsToken,
             @org.springframework.beans.factory.annotation.Value("${community.auth.registrations-per-minute:12}") int registrations,
-            @org.springframework.beans.factory.annotation.Value("${community.auth.logins-per-minute:30}") int logins) throws Exception {
+            @org.springframework.beans.factory.annotation.Value("${community.auth.logins-per-minute:30}") int logins,
+            org.springframework.core.env.Environment env) throws Exception {
+        boolean controlled=env.matchesProfiles("controlled");
+        if (controlled) {
+            http.addFilterBefore(new ControlledAccess(env.getProperty("community.controlled.registration",Boolean.class,false),
+                    env.getProperty("community.controlled.writes",Boolean.class,false),
+                    env.getProperty("community.controlled.proxy",Boolean.class,false)),
+                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
+        } else {
+            http.addFilterBefore(new AuthThrottle(java.time.Clock.systemUTC(),registrations,logins), org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
+        }
         return http.authorizeHttpRequests(r -> r
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness", "/actuator/health/liveness").permitAll()
@@ -66,8 +76,7 @@ class WebSecurity {
                 .anyRequest().authenticated())
             .csrf(c -> c.ignoringRequestMatchers("/api/health"))
             .requestCache(c -> c.disable())
-            .addFilterAfter(new SessionPolicy(database,demo), org.springframework.security.web.context.SecurityContextHolderFilter.class)
-            .addFilterBefore(new AuthThrottle(java.time.Clock.systemUTC(),registrations,logins), org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(new SessionPolicy(database,demo,controlled), org.springframework.security.web.context.SecurityContextHolderFilter.class)
             .formLogin(c -> c.loginProcessingUrl("/api/auth/login")
                     .successHandler((request, response, auth) -> {metrics.counter("forum.auth.login","outcome","success").increment();response.setStatus(204);})
                     .failureHandler((request, response, failure) -> {metrics.counter("forum.auth.login","outcome","failure").increment();problem(response,401);}))

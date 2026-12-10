@@ -38,6 +38,21 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> unexpected(Exception ex) {
+        for (Throwable cause=ex; cause!=null; cause=cause.getCause()) {
+            if (cause instanceof java.sql.SQLException sql) {
+                if ("P3001".equals(sql.getSQLState())) {
+                    var problem=ProblemDetail.forStatus(HttpStatus.CONFLICT);
+                    problem.setProperty("code","QUOTA_EXHAUSTED");
+                    return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+                }
+                if ("23514".equals(sql.getSQLState()) && sql.getMessage()!=null
+                        && (sql.getMessage().contains("controlled_post_length") || sql.getMessage().contains("controlled_reply_length"))) {
+                    var problem=ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+                    problem.setProperty("code","BODY_TOO_LONG");
+                    return ResponseEntity.badRequest().body(problem);
+                }
+            }
+        }
         LOG.error("Unhandled request failure ({})", ex.getClass().getName());
         var problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "An internal error occurred.");
         problem.setProperty("code", "REQUEST_FAILED");
