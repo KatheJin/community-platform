@@ -64,3 +64,7 @@ Review: the database now protects an active owner membership, no-op role updates
 ## Functional acceptance
 
 All seven functional stages verified on 57afe4d in Actions run 48094353535. The backend completed 11 Surefire and 6 PostgreSQL integration tests, the frontend completed 15 client tests and a production build, and the real-stack job completed demo generation and 6 Playwright cases. The latest Chinese report is docs/forum-mvp-report.zh-CN.md. Human review items include private admission, administrator visibility, small-community appeals and production hardening. No additional implementation stage is open in this experiment.
+
+## Public read-only deployment
+
+The operator recorded the 2026-12-10 Lightsail acceptance in [the deployment record](docs/lightsail-acceptance.zh-CN.md). Off-host backups and ongoing monitoring remain open. Recheck the exact candidate artifact and config digests before any separate server update. [Import, web-only rollout and rollback](docs/ubuntu-demo.md)

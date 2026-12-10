@@ -8,6 +8,7 @@ work=$(mktemp -d "$RUNNER_TEMP/forum-package.XXXXXXXX")
 dist="$work/forum-demo"
 out="$RUNNER_TEMP/distribution"
 mkdir "$out"
+python3 -m unittest discover -s ops/distribution -p "test_*.py"
 bash ops/lowcost/build-images.sh "$dist"
 runtime=$GITHUB_SHA
 git archive --format=tar.gz -o "$dist/runtime.tar.gz" "$runtime" \
@@ -29,10 +30,21 @@ for pair in "db=$db" "api=$api" "web=$web"; do
     --timeout 8m --format json --output "$reports/${pair%%=*}.json" "${pair#*=}"
 done
 python3 ops/distribution/verify.py "$dist" "$work/inspect.json" "$GITHUB_SHA" "$runtime"
+python3 - "$reports/db.json" <<'PY'
+import json, sys
+for result in json.load(open(sys.argv[1]))["Results"]:
+    if result.get("Type") == "gobinary":
+        print("Scanned Go executable:", result["Target"])
+PY
 python3 ops/distribution/review_findings.py "$reports" "$dist/image-manifest.json" "$reports/findings.jsonl"
-(cd "$dist" && sha256sum images.tar.gz images.txt runtime.tar.gz image-manifest.json scans/* > SHA256SUMS && sha256sum -c SHA256SUMS)
+cp ops/distribution/image_identity.py "$dist/"
+printf 'Reused server images from run: %s\n' "${DEMO_REUSE_BASE:-none}" | tee "$dist/server-image-origin.txt"
+docker save "$web" | gzip -1 > "$dist/web-image.tar.gz"
+gzip -dc "$dist/web-image.tar.gz" | python3 "$dist/image_identity.py" "$dist/image-manifest.json" web
+(cd "$dist" && sha256sum image_identity.py server-image-origin.txt web-image.tar.gz images.tar.gz images.txt runtime.tar.gz image-manifest.json scans/* > SHA256SUMS && sha256sum -c SHA256SUMS)
 
 cp "$dist/image-manifest.json" "$out/"
+cat "$dist/image-manifest.json"
 cp -r "$reports" "$out/"
 cat "$reports/summary.md" | tee -a "$GITHUB_STEP_SUMMARY"
 bash ops/distribution/db-upgrade.sh

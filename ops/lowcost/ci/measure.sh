@@ -26,6 +26,9 @@ sudo install -m 644 "$work/cert.pem" "$work/fs/opt/test-tls/cert.pem"
 export DEMO_TEST_SPKI
 DEMO_TEST_SPKI=$(openssl x509 -in "$work/cert.pem" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | openssl base64 -A)
 git archive HEAD | sudo tar -xf - -C "$work/fs/opt/forum"
+if [[ -f "$distribution/image-manifest.json" ]]; then
+  sudo cp "$distribution/image-manifest.json" "$work/fs/opt/image-manifest.json"
+fi
 sudo cp "$distribution/images.tar.gz" "$work/fs/opt/images.tar.gz"
 sudo cp -L "$work"/fs/boot/vmlinuz-* "$work/kernel"
 sudo cp -L "$work"/fs/boot/initrd.img-* "$work/initrd"

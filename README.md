@@ -67,7 +67,7 @@ python ops/portfolio/release.py start
 
 開発時の RC では Java のテスト 29 件、フロントエンドのテスト 19 件、ブラウザー試験はモデル無効時 10 件・有効時 2 件が通過しました。バックアップから別のデータベースに復元し、18 テーブルの内容も照合しました。RC のホーム画面は所有者が手元で確認しています。開発には AI を利用しました。[検証記録](docs/portfolio/verification.md) · [このリポジトリの CI](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml?query=branch%3Amain)
 
-言語をまたぐ検索と関連記事の推薦は実験段階です。長い中国語の検索文で該当する投稿を取りこぼしたり、無関係な記事を推薦したりする場合があります。今後の課題は、複数言語の話者による関連度評価、ホーム画面以外の手動操作検証、配備先での証明書更新・復元手順の確認です。[検索実験と失敗例](docs/semantic-search-report.zh-CN.md) · [画面の比較](docs/portfolio/visual-review.md)
+言語をまたぐ検索と関連記事の推薦は実験段階です。長い中国語の検索文で該当する投稿を取りこぼしたり、無関係な記事を推薦したりする場合があります。今後の課題は、複数言語の話者による関連度評価、ホーム画面以外の手動操作検証、遠隔地へのバックアップと継続監視です。[公開デモの実機検証](docs/lightsail-acceptance.zh-CN.md) · [検索実験と失敗例](docs/semantic-search-report.zh-CN.md) · [画面の比較](docs/portfolio/visual-review.md)
 
 ## English
 
@@ -101,4 +101,4 @@ Open the [read-only demo](https://localhost:18541). It uses a self-signed local 
 
 The original RC passed 29 Java tests, 19 frontend tests, ten browser scenarios with the encoder off and two with real inference. The restore rehearsal compared all 18 tables against an isolated database. The owner manually accepted the RC homepage. Implementation was AI-assisted. [Verification record](docs/portfolio/verification.md) · [Current main CI](https://github.com/KatheJin/community-platform/actions/workflows/ci.yml?query=branch%3Amain)
 
-Long Chinese keyword queries can miss relevant posts, and cross-language ranking can favor results in the query language. Related-post suggestions sometimes return unrelated material. Next steps are independent multilingual relevance judgments, hands-on review of the remaining screens and a target-host certificate and recovery rehearsal before any public deployment. [Retrieval measurements and failure cases](docs/semantic-search-report.zh-CN.md) · [Release report](docs/portfolio/release.zh-CN.md)
+Long Chinese keyword queries can miss relevant posts, and cross-language ranking can favor results in the query language. Related-post suggestions sometimes return unrelated material. Next steps are independent multilingual relevance judgments, hands-on review of the remaining screens and off-host backups and continuous monitoring for the live demo. [Lightsail deployment evidence](docs/lightsail-acceptance.zh-CN.md) · [Retrieval measurements and failure cases](docs/semantic-search-report.zh-CN.md) · [Release report](docs/portfolio/release.zh-CN.md)

@@ -18,7 +18,16 @@ try {
     const source = page.getByRole('link', { name: sourceLink, exact: true })
     await expect(source).toBeVisible()
     await expect(source).toHaveAttribute('href', 'https://github.com/KatheJin/community-platform')
-    await expect(page.locator('.thread-list .topic')).toHaveCount(8)
+    await expect(page.locator('html')).toHaveAttribute('lang', locale)
+    await expect(page.locator('header a[href="/register"]')).toHaveCount(0)
+    const topic = page.locator('.thread-list .topic')
+    await expect(topic).toHaveCount(8)
+    await topic.first().click()
+    await expect(page).toHaveURL(/\/posts\/\d+$/)
+    await expect(page.locator('.demo-label')).toBeVisible()
+    await expect(page.locator('.demo-label a')).toHaveCount(0)
+    await page.locator('a.brand').click()
+    await expect(source).toBeVisible()
   }
 } finally {
   await browser.close()

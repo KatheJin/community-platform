@@ -12,6 +12,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   package:
     if: github.repository == 'KatheJin/community-platform' && github.event.repository.private == false && github.ref == 'refs/heads/experiment/low-cost-demo'
@@ -42,6 +43,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/scanner"
           tar -xzf trivy.tgz -C "$RUNNER_TEMP/scanner" trivy
           echo "$RUNNER_TEMP/scanner" >> "$GITHUB_PATH"
+      - name: Verify deployed server images for a frontend-only update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ops/distribution/prepare-baseline.sh
       - name: Build, scan, verify and package
         run: bash ops/distribution/package.sh
       - name: Retain scan and whole-VM evidence even when acceptance fails

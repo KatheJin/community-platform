@@ -65,6 +65,10 @@ sample(){
 load_start=$(date +%s)
 docker load -i /opt/images.tar.gz >/dev/null
 load_s=$(( $(date +%s) - load_start ))
+if [[ -f /opt/image-manifest.json ]]; then
+  docker save communityplatform-db:pg16-demo communityplatform-api:portfolio-v0.1.0 communityplatform-web:portfolio-v0.1.0 |
+    python3 ops/distribution/image_identity.py /opt/image-manifest.json
+fi
 bash ops/lowcost/demo init localhost
 sed -i 's/DEMO_BIND=127.0.0.1/DEMO_BIND=0.0.0.0/;s/DEMO_PORT=18544/DEMO_PORT=443/' .lowcost/stack.env
 bash ops/lowcost/install-cert.sh /opt/test-tls/cert.pem /opt/test-tls/key.pem
