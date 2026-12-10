@@ -19,6 +19,24 @@ bash ops/lowcost/demo start
 5. For host-only moderation, pass an existing handle and action (suspend or restore) to ops/controlled/account-status.sql via the same psql invocation. Suspending rejects new logins and invalidates active sessions. For emergency content removal, pass numeric tenant, post and reply (0 for the post) to ops/controlled/hide.sql. The regular report, appeal and review interfaces remain available to authorized participants. Review operator actions in platform_event. Keep credentials, database ports and the Docker socket private.
 6. Review resource_usage and free disk space during operations. Back up regularly and restore to a separate target. Verify every table's row count and content digest and verify login with a designated test account. Save the matching scanned runtime, protected configuration and the backup separately from the instance.
 
+## Handoff before a public opening
+
+While the site is closed, compare the protected community IDs and current owners with the three original communities in the pre-upgrade snapshot and the independently verified operator handles. Check that each owner can sign in to the isolated copy. Review administrators, moderator duties and delegated board grants for those communities. The following read-only inventory identifies the protected owners and whether each account is eligible.
+
+```sql
+SELECT c.id, c.name, c.owner_handle,
+       (t.handle IS NOT NULL AND NOT a.suspended) AS eligible_owner
+FROM protected_community p
+JOIN community c USING (id)
+JOIN account a ON a.handle = c.owner_handle
+LEFT JOIN trusted_steward t ON t.handle = a.handle
+ORDER BY c.id;
+```
+
+Keep the exact candidate archive, previous archive, both transport hashes and protected database/configuration backups on independent storage. Test recovery from that storage. Record the restore time, snapshot timestamp and the last accepted write. GitHub Actions artifacts expire on the dates listed in the evidence.
+
+The 1 GiB VM and the 909 MiB host have different available memory. On a separately authorized host acceptance, record available memory, OOM/restarts, database connections, disk space for WAL and a restore, request latency and error rates during representative sign-in and write traffic. Keep registration and writes closed pending the host results, a named moderation contact and an explicit decision on the outstanding DB findings.
+
 ## Rollback
 
 Close registration and writes first. Back up the current controlled database and verify a separate restore before changing anything. A read-only freeze using the same controlled schema retains all accepted writes. A binary/schema rollback uses the previous verified image set and a **separate restored pre-V15 database**; preserve the newer database and its subsequent writes for reconciliation. Never run an old writable application against V15 or roll back by deleting Flyway rows. Verify TLS, 308, read-only API, credential handling and content checksums before switching traffic. The whole-guest test exercises the compatibility profile. The separate rollback job imports both exact archived binaries, refuses a three-community owner during migration, compares the two restored databases, then serves the restored V14 snapshot with the prior release binary. Preserve the verified previous archive off-host: its short-lived Actions artifact can expire. If unavailable the rollback job fails closed.

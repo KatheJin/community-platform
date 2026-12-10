@@ -1,0 +1,249 @@
+{
+  "commit": "a40c55635f2c48fb43da95af6e04b8d86accc538",
+  "workflow_run": 48561657964,
+  "manifest": {
+    "application_commit": "a40c55635f2c48fb43da95af6e04b8d86accc538",
+    "runtime_commit": "a40c55635f2c48fb43da95af6e04b8d86accc538",
+    "packaging_commit": "a40c55635f2c48fb43da95af6e04b8d86accc538",
+    "reused_db_api_distribution": null,
+    "images": {
+      "db": {
+        "tag": "communityplatform-db:pg16-demo",
+        "inspect_id": "sha256:2749471ea79daa7bec8215b70b2031902b6ba96c916b02cfa1062f5bf2e7474a",
+        "image_id": "sha256:2749471ea79daa7bec8215b70b2031902b6ba96c916b02cfa1062f5bf2e7474a",
+        "platform": "linux/amd64",
+        "size_bytes": 505642933,
+        "registry_digests": []
+      },
+      "api": {
+        "tag": "communityplatform-api:portfolio-v0.1.0",
+        "inspect_id": "sha256:50d73ddf8a42357e7413c909cfa8d709a8986a6c77fc90af84d05bbd9d0d4381",
+        "image_id": "sha256:50d73ddf8a42357e7413c909cfa8d709a8986a6c77fc90af84d05bbd9d0d4381",
+        "platform": "linux/amd64",
+        "size_bytes": 275015737,
+        "registry_digests": []
+      },
+      "web": {
+        "tag": "communityplatform-web:portfolio-v0.1.0",
+        "inspect_id": "sha256:076ab0ad896bea211149ae8020f0ea846b6cc28e0e1a9d0db16a95284419c5f8",
+        "image_id": "sha256:076ab0ad896bea211149ae8020f0ea846b6cc28e0e1a9d0db16a95284419c5f8",
+        "platform": "linux/amd64",
+        "size_bytes": 26796120,
+        "registry_digests": []
+      }
+    }
+  },
+  "tar_sha256": "ef9b502132d46d45b8aef061e48ddbc40f939d3b25ba6d74836843439d3be091",
+  "scan_severity_order": [
+    "critical",
+    "high",
+    "medium",
+    "low",
+    "unknown"
+  ],
+  "scan": {
+    "db": [
+      4,
+      107,
+      235,
+      202,
+      32
+    ],
+    "api": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "web": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "high_critical_package_findings": 111,
+  "unique_high_critical_ids": 60,
+  "high_critical_ledger_matches_previous": true,
+  "guests": [
+    {
+      "controlled": {
+        "min_available_mib": 383,
+        "container_peak_mib": {
+          "api": 210.2,
+          "db": 160,
+          "web": 4.4
+        },
+        "accounts": 10000,
+        "communities": 100,
+        "boards": 1000,
+        "posts": 10000,
+        "replies": 50000,
+        "last_slot_winners": 1,
+        "restored_tables": 22,
+        "http": {
+          "clients": 2,
+          "requests": 10,
+          "writes": 6,
+          "reads": 4,
+          "errors": 0,
+          "at_capacity": {
+            "seconds": 20,
+            "writes": 56,
+            "reads": 52,
+            "errors": 0,
+            "p50_ms": 41.69,
+            "p95_ms": 90.79
+          },
+          "p50_ms": 25.22,
+          "p95_ms": 39.29
+        }
+      },
+      "rehearsal": {
+        "budget_mib": 1024,
+        "vcpus": 1,
+        "kernel": "6.8.0-155-generic",
+        "mem_total_mib": 961,
+        "swap_mib": 0,
+        "min_available_mib": 383,
+        "load_seconds": 12,
+        "startup_seconds": 18,
+        "container_peak_mib": {
+          "api": 274.8,
+          "db": 138.9,
+          "web": 4.6
+        },
+        "http": {
+          "1": {
+            "seconds": 15,
+            "requests": 23,
+            "errors": 0,
+            "p50_ms": 18.96,
+            "p95_ms": 50.83,
+            "max_ms": 66.76
+          },
+          "4": {
+            "seconds": 90,
+            "requests": 545,
+            "errors": 0,
+            "p50_ms": 11.79,
+            "p95_ms": 29.62,
+            "max_ms": 41.27
+          }
+        },
+        "oom_kills": 0,
+        "restored_tables": 18,
+        "daemon_restart": true
+      }
+    },
+    {
+      "controlled": {
+        "min_available_mib": 1381,
+        "container_peak_mib": {
+          "api": 195,
+          "db": 160,
+          "web": 4.3
+        },
+        "accounts": 10000,
+        "communities": 100,
+        "boards": 1000,
+        "posts": 10000,
+        "replies": 50000,
+        "last_slot_winners": 1,
+        "restored_tables": 22,
+        "http": {
+          "clients": 2,
+          "requests": 10,
+          "writes": 6,
+          "reads": 4,
+          "errors": 0,
+          "at_capacity": {
+            "seconds": 20,
+            "writes": 56,
+            "reads": 52,
+            "errors": 0,
+            "p50_ms": 39.24,
+            "p95_ms": 96.44
+          },
+          "p50_ms": 21.11,
+          "p95_ms": 30.34
+        }
+      },
+      "rehearsal": {
+        "budget_mib": 2048,
+        "vcpus": 1,
+        "kernel": "6.8.0-155-generic",
+        "mem_total_mib": 1967,
+        "swap_mib": 0,
+        "min_available_mib": 1381,
+        "load_seconds": 12,
+        "startup_seconds": 18,
+        "container_peak_mib": {
+          "api": 194.3,
+          "db": 123.9,
+          "web": 4.7
+        },
+        "http": {
+          "1": {
+            "seconds": 15,
+            "requests": 23,
+            "errors": 0,
+            "p50_ms": 17.28,
+            "p95_ms": 38.42,
+            "max_ms": 59.13
+          },
+          "4": {
+            "seconds": 90,
+            "requests": 544,
+            "errors": 0,
+            "p50_ms": 13.84,
+            "p95_ms": 24.05,
+            "max_ms": 95.16
+          }
+        },
+        "oom_kills": 0,
+        "restored_tables": 18,
+        "daemon_restart": true
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16414890457,
+      "name": "image-security-review-48561657964-1",
+      "digest": "sha256:6a2dd044030a5ed869a33cb0fa604b4360858a391aca6b05f43a2705314b48c4",
+      "expires_at": "2026-12-24T14:08:59Z"
+    },
+    {
+      "id": 16412464737,
+      "name": "forum-demo-linux-amd64-48561657964-1",
+      "digest": "sha256:ef4e9f1b24afdec7e247335f63c8a505ad1733720865c5b72394121e9412a3fd",
+      "expires_at": "2026-12-13T14:09:01Z"
+    }
+  ],
+  "rate_matrix": [
+    "register,individual,3,429,600",
+    "register,global,100,429,3600",
+    "community,individual,2,429,3600",
+    "community,global,5,429,60",
+    "board,individual,3,429,300",
+    "board,global,10,429,60",
+    "post,individual,3,429,300",
+    "post,global,30,429,300",
+    "reply,individual,5,429,60",
+    "reply,global,30,429,60",
+    "login,individual,5,429,300",
+    "login,global,120,429,300",
+    "mutation,individual,180,429,3600",
+    "mutation,global,1200,429,3600"
+  ],
+  "portfolio_ci_run": 48561669710,
+  "fixed_version_listed": {
+    "high_critical_with_fix": 26,
+    "packages": [
+      "stdlib"
+    ]
+  }
+}
