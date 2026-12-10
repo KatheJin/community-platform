@@ -1,12 +1,14 @@
 name: Low-cost demo distribution
 on:
   push:
-    branches: [experiment/low-cost-demo]
+    branches: [experiment/low-cost-demo, feature/controlled-public-forum]
     paths:
       - '.github/workflows/low-cost-distribution.yml'
       - 'ops/distribution/**'
       - 'ops/lowcost/**'
       - 'compose.lowcost.yaml'
+      - 'compose.controlled.yaml'
+      - 'ops/controlled/**'
       - 'backend/**'
       - 'frontend/**'
   workflow_dispatch:
@@ -15,7 +17,9 @@ permissions:
   actions: read
 jobs:
   package:
-    if: github.repository == 'KatheJin/community-platform' && github.event.repository.private == false && github.ref == 'refs/heads/experiment/low-cost-demo'
+    if: github.repository == 'KatheJin/community-platform' && github.event.repository.private == false && (github.ref == 'refs/heads/experiment/low-cost-demo' || github.ref == 'refs/heads/feature/controlled-public-forum')
+    env:
+      CONTROLLED_ACCEPTANCE: ${{ github.ref == 'refs/heads/feature/controlled-public-forum' && '1' || '0' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:

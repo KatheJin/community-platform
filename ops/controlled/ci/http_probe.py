@@ -1,0 +1,116 @@
+"""Real authenticated HTTPS clients, exclusively inside a disposable budget VM."""
+import concurrent.futures
+import http.cookiejar
+import json
+import os
+from pathlib import Path
+import secrets
+import ssl
+import statistics
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+assert Path("/opt/guest-budget-test").is_file()
+ORIGIN = "https://localhost"
+TLS = ssl.create_default_context(cafile="/opt/test-tls/cert.pem")
+
+
+class Client:
+    def __init__(self):
+        self.http = urllib.request.build_opener(urllib.request.ProxyHandler({}),
+            urllib.request.HTTPSHandler(context=TLS), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.csrf()
+
+    def call(self, path, method="GET", body=None, expect=200):
+        time.sleep(.22)
+        headers = {}
+        if method != "GET":
+            headers[self.token["header"]] = self.token["token"]
+        if isinstance(body, dict):
+            headers["Content-Type"] = "application/json"
+            body = json.dumps(body).encode()
+        req = urllib.request.Request(ORIGIN+path, method=method, data=body, headers=headers)
+        try:
+            response = self.http.open(req, timeout=10)
+        except urllib.error.HTTPError as exc:
+            response = exc
+        with response:
+            assert response.status == expect, (method, path, response.status, expect)
+            if expect == 429:
+                assert int(response.headers["Retry-After"]) > 0
+            data = response.read()
+            return json.loads(data) if data and response.headers.get_content_type() in ("application/json","application/problem+json") else None
+
+    def csrf(self):
+        self.token = self.call("/api/auth/csrf")
+
+    def login(self, handle, password, expect=204):
+        self.call("/api/auth/login","POST",urllib.parse.urlencode(dict(username=handle,password=password)).encode(),expect)
+        if expect == 204:
+            self.csrf()
+
+
+def main():
+    a, b, guest = Client(), Client(), Client()
+    prefix = "/api/communities"
+    assert a.call("/api/site") == dict(controlled=True,demo=False,registration=True,writes=True)
+    guest.call(prefix,"POST",dict(name="Disabled",restricted=False),401)
+    passwords = [secrets.token_urlsafe(24) for _ in range(2)]
+    handles = ["guest_first","guest_second"]
+    # One invalid form and two independent real accounts exactly use the source window.
+    guest.call("/api/auth/register","POST",dict(handle="unused_guest",password=passwords[0]),400)
+    tickets = [client.call("/api/auth/registration-ticket")["ticket"] for client in (a,b)]
+    time.sleep(2.2)
+    for i,client in enumerate((a,b)):
+        client.call("/api/auth/register","POST",dict(handle=handles[i],password=passwords[i],ticket=tickets[i]),201)
+        client.login(handles[i],passwords[i])
+    guest.call("/api/auth/register","POST",dict(handle="unused_guest",password=passwords[0]),429)
+    for _ in range(5):
+        guest.login("unknown_guest","wrong",401)
+    guest.login("unknown_guest","wrong",429)
+    for c in a.call(prefix):
+        if c["name"] in ("Systems Workshop","Interface Studio","Field Notes"):
+            assert c["role"] == "GUEST"
+            a.call(prefix+"/"+str(c["id"])+"/join","POST",{},200)
+    cid=a.call(prefix,"POST",dict(name="Controlled private",restricted=True),201)["id"]
+    base=prefix+"/"+str(cid)
+    board=a.call(base+"/boards","POST",dict(name="Private area",restricted=False),200)["id"]
+    posts=base+"/boards/"+str(board)+"/posts"
+    post=a.call(posts,"POST",dict(title="Persistent post",body="A"*2000,tags=[]),200)["id"]
+    thread=base+"/posts/"+str(post)
+    guest.call(thread,expect=404)
+    b.call(thread,expect=404)
+    # Stable application quota/validation responses (and no durable partial writes).
+    a.call(posts,"POST",dict(title="Too long",body="A"*2001,tags=[]),400)
+    # Public discussion in one of the original communities.
+    public=next(c for c in b.call(prefix) if c["name"]=="Systems Workshop")
+    shared=prefix+"/"+str(public["id"])
+    b.call(shared+"/join","POST",{},200)
+    topic=shared+"/posts/"+str(b.call(shared+"/posts")[0]["id"])
+    def workload(client):
+        samples=[]
+        for i in range(5):
+            start=time.monotonic()
+            if i%2==0:
+                client.call(topic+"/replies","POST",dict(body="Persistent reply "+str(i)),200)
+            else:
+                client.call(topic)
+            samples.append((time.monotonic()-start)*1000)
+            time.sleep(.45)
+        return samples
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        timings=sorted(x for group in pool.map(workload,(a,b)) for x in group)
+    for _ in range(2):
+        b.call(topic+"/replies","POST",dict(body="bounded reply"),200)
+    b.call(topic+"/replies","POST",dict(body="bounded reply"),429)
+    for client in (a,b):
+        client.call("/api/auth/logout","POST",{},204)
+        client.call("/api/auth/me",expect=401)
+    Path("/tmp/controlled-http.json").write_text(json.dumps(dict(clients=2,requests=len(timings),
+        writes=6,reads=4,errors=0,p50_ms=round(statistics.median(timings),2),p95_ms=round(timings[-1],2))))
+    print("Authenticated concurrent HTTPS workload passed.", flush=True)
+
+if __name__ == "__main__":
+    main()
