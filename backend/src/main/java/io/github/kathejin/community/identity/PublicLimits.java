@@ -11,7 +11,11 @@ final class PublicLimits {
     record Rule(String key, int maximum, int seconds) {}
     record Decision(long retryAfter, Entry entry) {}
     // Object identity lets concurrent successful logins release only their own reservation.
-    static final class Entry { final long time; Entry(long time) { this.time=time; } }
+    static final class Entry {
+        final long time;
+        boolean failedLogin;
+        Entry(long time) { this.time=time; }
+    }
     private static final class Window {
         final ArrayDeque<Entry> entries=new ArrayDeque<>();
         final int seconds;
@@ -57,6 +61,9 @@ final class PublicLimits {
         long now=clock.millis();
         w.expire(now);
         if (success) w.entries.remove(entry);
-        else if (w.entries.size()>=5) w.blockedUntil=now+300000;
+        else {
+            entry.failedLogin=true;
+            if (w.entries.stream().filter(attempt->attempt.failedLogin).count()>=5) w.blockedUntil=now+300000;
+        }
     }
 }

@@ -17,6 +17,13 @@ class PublicLimitsTests {
         assertThat(allowed).isEqualTo(30);
         assertThat(limits.reserve(List.of(global)).retryAfter()).isEqualTo(300);
     }
+    @Test void oneFailureWithFourPendingSuccessesDoesNotLockTheAccount() {
+        var rule=new PublicLimits.Rule("login/person",5,300);
+        var reservations=IntStream.range(0,5).mapToObj(i->limits.reserve(List.of(rule)).entry()).toList();
+        limits.loginResult(rule.key(),reservations.getFirst(),false);
+        for (var entry:reservations.subList(1,5)) limits.loginResult(rule.key(),entry,true);
+        assertThat(limits.reserve(List.of(rule)).retryAfter()).isZero();
+    }
     @Test void onlyFailedLoginsConsumeTheHandleBudget() {
         var rule=new PublicLimits.Rule("login/person",5,300);
         for(int i=0;i<7;i++) {

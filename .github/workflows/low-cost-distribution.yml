@@ -9,6 +9,7 @@ on:
       - 'compose.lowcost.yaml'
       - 'compose.controlled.yaml'
       - 'ops/controlled/**'
+      - 'ops/rehearse-controlled-rollback.sh'
       - 'backend/**'
       - 'frontend/**'
   workflow_dispatch:
@@ -20,6 +21,10 @@ jobs:
     if: github.repository == 'KatheJin/community-platform' && github.event.repository.private == false && (github.ref == 'refs/heads/experiment/low-cost-demo' || github.ref == 'refs/heads/feature/controlled-public-forum')
     env:
       CONTROLLED_ACCEPTANCE: ${{ github.ref == 'refs/heads/feature/controlled-public-forum' && '1' || '0' }}
+    outputs:
+      bundle_id: ${{ steps.bundle.outputs.artifact-id }}
+      zip_digest: ${{ steps.bundle.outputs.artifact-digest }}
+      tar_digest: ${{ steps.transport.outputs.tar_digest }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -74,6 +79,27 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Record download and transport digest
+        id: transport
         run: |
+          read -r digest archive < "$RUNNER_TEMP/distribution/forum-demo.tar.sha256"
+          echo "tar_digest=$digest" >> "$GITHUB_OUTPUT"
           echo 'Download: ${{ steps.bundle.outputs.artifact-url }}' | tee -a "$GITHUB_STEP_SUMMARY"
           echo 'GitHub outer ZIP SHA-256: ${{ steps.bundle.outputs.artifact-digest }}' | tee -a "$GITHUB_STEP_SUMMARY"
+
+  rollback:
+    if: github.ref == 'refs/heads/feature/controlled-public-forum'
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run archived candidate and prior release with independent restored databases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_ID: ${{ needs.package.outputs.bundle_id }}
+          CANDIDATE_ZIP_SHA256: ${{ needs.package.outputs.zip_digest }}
+          CANDIDATE_TAR_SHA256: ${{ needs.package.outputs.tar_digest }}
+          CANDIDATE_COMMIT: ${{ github.sha }}
+        run: bash ops/rehearse-controlled-rollback.sh
