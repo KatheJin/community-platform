@@ -103,7 +103,7 @@ for mib in 1024 2048; do
       grep -E ' HTTP (429|5[0-9]{2})$|lowcost-review\.mjs:[0-9]+' "$browser_log" | tail -12 || true
     fi
     python3 ops/lowcost/ci/evidence.py "$disk" "$log" "$diag" || echo "Post-mortem collection incomplete" | tee "$diag/collector-status.txt"
-    grep -aE 'GUEST_FAILED|oom_kill|Out of memory|HTTPError|URLError|ERR_CONNECTION' "$diag/serial.log" 2>/dev/null | tail -12 || true
+    grep -aE 'GUEST_FAILED|oom_kill|Out of memory|AssertionError|ERROR:|HTTPError|URLError|ERR_CONNECTION' "$diag/serial.log" 2>/dev/null | tail -12 || true
     failed=1
   fi
   exec {ack}>&- {unused}>&-

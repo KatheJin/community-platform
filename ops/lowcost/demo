@@ -34,6 +34,7 @@ esac
 unset DB_ADMIN_PASSWORD APP_PASSWORD DEMO_PORT DEMO_BIND DEMO_SUBNET
 export COMPOSE_DISABLE_ENV_FILE=1
 c=(docker compose -p communityplatform-lowcost --env-file "$state/stack.env" -f compose.lowcost.yaml)
+if [[ -f "$state/controlled" ]]; then c+=(-f compose.controlled.yaml); fi
 if [[ -f "$state/nginx-http.conf" ]]; then c+=(-f ops/lowcost/compose.http.yaml); fi
 sql(){ "${c[@]}" exec -T db psql -XqAt -v ON_ERROR_STOP=1 -U postgres "$@"; }
 case "${1:-}" in
@@ -57,7 +58,7 @@ elif any(chosen.overlaps(n) for n in allocated(project)):
     raise SystemExit("Saved subnet now overlaps an existing network or route")
 PY
     "${c[@]}" up --no-build --pull never -d --wait --wait-timeout 240
-    sql -d portfolio_demo <ops/portfolio/demo.sql ;;
+    if [[ ! -f "$state/controlled" ]]; then sql -d portfolio_demo <ops/portfolio/demo.sql; fi ;;
   status) "${c[@]}" ps ;;
   stop) "${c[@]}" stop ;;
   web-recreate) "${c[@]}" up -d --no-build --pull never --no-deps --force-recreate --wait web ;;

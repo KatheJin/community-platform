@@ -3,8 +3,10 @@
 BEGIN;
 SELECT (:'action' IN ('suspend','restore') AND EXISTS (SELECT FROM account WHERE handle=:'handle')) AS valid \gset
 \if :valid
-UPDATE account SET suspended=(:'action'='suspend'),credential_version=credential_version+1
-WHERE handle=:'handle' AND suspended IS DISTINCT FROM (:'action'='suspend');
+WITH changed AS (
+  UPDATE account SET suspended=(:'action'='suspend'),credential_version=credential_version+1
+  WHERE handle=:'handle' AND suspended IS DISTINCT FROM (:'action'='suspend') RETURNING handle
+) INSERT INTO platform_event(action,target) SELECT :'action',handle FROM changed;
 COMMIT;
 \else
 ROLLBACK;

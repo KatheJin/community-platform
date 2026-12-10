@@ -26,7 +26,8 @@ final class SessionPolicy extends OncePerRequestFilter {
                 ControlledAccess.deny(res,current==null && controlled ? 403 : 401,current==null && controlled ? "ACCOUNT_SUSPENDED" : "UNAUTHENTICATED");return;
             }
         }
-        if(demo && !req.getMethod().equals("GET") && !req.getMethod().equals("HEAD") &&
+        boolean logout=controlled && req.getMethod().equals("POST") && req.getServletPath().equals("/api/auth/logout");
+        if(demo && !logout && !req.getMethod().equals("GET") && !req.getMethod().equals("HEAD") &&
                 !(req.getMethod().equals("POST") && req.getServletPath().matches("/api/communities/[0-9]+/search(/related/[0-9]+)?"))){
             res.sendError(403);return;
         }

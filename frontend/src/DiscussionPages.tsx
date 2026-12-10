@@ -1,4 +1,4 @@
-import { Composer, Markdown } from './Composer'
+import { checkedBody, Composer, Markdown } from './Composer'
 import { Related } from './SearchPage'
 import { confirmAction } from './Confirmation'
 import { t, term, dateTime } from './locale'
@@ -7,7 +7,7 @@ import { Action, Field, Result, CommunityNav, api, home, useLoad, value } from '
 import type { Board, Community, Detail, Thread } from './shared'
 import { request } from './transport'
 
-export function CommunityPage({id,boardId,user,demo}:{id:string;boardId?:string;user?:string;demo:boolean}) {
+export function CommunityPage({id,boardId,user,demo,controlled}:{id:string;boardId?:string;user?:string;demo:boolean;controlled:boolean}) {
   const [rev,reload]=useState(0)
   const c=useLoad<Community>(api(id),rev), boards=useLoad<Board[]>(api(id)+'/boards',rev)
   const query=new URLSearchParams(location.search)
@@ -27,7 +27,7 @@ export function CommunityPage({id,boardId,user,demo}:{id:string;boardId?:string;
         <Result state={threads}>{rows=><>{rows.length?<ul className="rows">{rows.map(thread=><li key={thread.id}><a href={home(id)+'/posts/'+thread.id}>{thread.title}</a>
           <div className="tagline">{thread.tags?.split(',').filter(Boolean).map(tag=><a key={tag} className="tag" href={'?tag='+encodeURIComponent(tag)}>{tag}</a>)}</div><small>{thread.pinned?t("Pinned")+' · ':''}{thread.locked?t("Locked")+' · ':''}{thread.board_name} · {thread.author} · {t('Replies')} {thread.reply_count} · {dateTime(thread.last_activity)}</small></li>)}</ul>:<p className="empty">{t("No matching discussions.")}</p>}
           {(page>0 || rows.length===20) && <nav className="subnav">{page>0 && <a href={pageUrl(page-1)}>{t("Previous page")}</a>}{rows.length===20 && <a href={pageUrl(page+1)}>{t("Next page")}</a>}</nav>}</>}</Result>
-        {board?.writable && user && <Composer key={board.id} id={id} board={board.id} handle={user}/>}
+        {board?.writable && user && <Composer key={board.id} id={id} board={board.id} handle={user} controlled={controlled}/>}
       </section><aside className="panel" id="board-index"><h2>{t("Boards")}</h2>{list.length?<ul>{list.map(b=><li key={b.id}><a href={home(id)+'/boards/'+b.id}>{b.name}</a>{b.private?' · '+t("Private"):''}</li>)}</ul>:<p>{t("No visible boards.")}</p>}
         {['OWNER','ADMINISTRATOR'].includes(community.role) && <Action label={t("Create board")} run={async d=>{
           await request(api(id)+'/boards','POST',{name:value(d,'name'),restricted:d.has('restricted')});reload(rev+1)
@@ -38,7 +38,7 @@ export function CommunityPage({id,boardId,user,demo}:{id:string;boardId?:string;
     }}</Result></>}</Result>
 }
 
-export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
+export function PostPage({id,post,user,controlled}:{id:string;post:string;user?:string;controlled:boolean}) {
   const [rev,reload]=useState(0), [parent,setParent]=useState<number|null>(null)
   const [edit,setEdit]=useState(false), [report,setReport]=useState<number|null|undefined>(undefined)
   const [commentPublished,setCommentPublished]=useState(false)
@@ -55,8 +55,8 @@ export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
       {user && <Action label={t(thread.saved?'Remove bookmark':'Save post to bookmarks')} run={async()=>{await request(path+'/bookmark',thread.saved?'DELETE':'PUT');update()}}/>}
       {thread.writable && !thread.locked && thread.author===user && <div className="controls"><button onClick={()=>setEdit(!edit)}>{t("Edit post")}</button>
         <Action label={t("Delete post")} run={async()=>{if(await confirmAction("Delete this post?")) {await request(path+'?version='+thread.version,'DELETE');location.assign(home(id))}}}/></div>}
-      {edit && <Action label={t("Save post")} run={async d=>{await request(path,'PUT',{title:value(d,'title'),body:value(d,'body'),version:thread.version});setEdit(false);update()}}>
-        <Field label={t("Post title")} name="title" initial={thread.title} maxLength={160}/><Field label={t("Post body")} name="body" type="textarea" initial={thread.body} maxLength={16000}/></Action>}
+      {edit && <Action label={t("Save post")} run={async d=>{await request(path,'PUT',{title:value(d,'title'),body:checkedBody(value(d,'body'),controlled),version:thread.version});setEdit(false);update()}}>
+        <Field label={t("Post title")} name="title" initial={thread.title} maxLength={160}/><Field label={t("Post body")} name="body" type="textarea" initial={thread.body} maxLength={controlled?4000:16000}/></Action>}
       {thread.moderatable && <Action label={t("Save moderation settings")} run={async d=>{
         await request(path+'/flags','PUT',{locked:d.has('locked'),pinned:d.has('pinned'),version:thread.version});update()
       }}><div className="controls"><label><input type="checkbox" name="pinned" defaultChecked={thread.pinned}/>{t("Pin post")}</label>
@@ -69,7 +69,7 @@ export function PostPage({id,post,user}:{id:string;post:string;user?:string}) {
       {(replyPage>0 || thread.hasMoreReplies) && <nav className="controls" aria-label={t("Comments")}>{replyPage>0 && <a href={'?replyPage='+(replyPage-1)+'#replies'}>{t("Previous page")}</a>}{thread.hasMoreReplies && <a href={'?replyPage='+(replyPage+1)+'#replies'}>{t("Next page")}</a>}</nav>}
       {commentPublished && <p role="status">{t("Comment published.")}</p>}
       {thread.writable && !thread.locked && <Action label={t("Publish comment")} run={async d=>{
-        await request(path+'/replies','POST',{body:value(d,'body'),parentId:parent});setParent(null);setCommentPublished(true);update()
+        await request(path+'/replies','POST',{body:checkedBody(value(d,'body'),controlled),parentId:parent});setParent(null);setCommentPublished(true);update()
       }}>{parent!==null && <button type="button" onClick={()=>setParent(null)}>{t('Cancel reply to #{n}',{n:parent})}</button>}
         <Field label={t("Comment")} name="body" type="textarea" maxLength={4000}/></Action>}
       {community.role!=='GUEST' && thread.author!==user && <button onClick={()=>setReport(null)}>{t("Report post")}</button>}

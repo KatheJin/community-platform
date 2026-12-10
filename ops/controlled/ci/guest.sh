@@ -14,16 +14,6 @@ browser_pending=1
 echo CONTROLLED_BROWSER_READY >/dev/ttyS0
 await_browser
 python3 ops/controlled/ci/http_probe.py
-q <ops/controlled/ci/fill.sql
-last="insert into reply(community_id,post_id,author,body) select community_id,id,author,'Final slot' from post order by id limit 1"
-q -c "$last" >/tmp/race-a 2>&1 & first=$!
-q -c "$last" >/tmp/race-b 2>&1 & second=$!
-winners=0
-if wait "$first"; then ((winners+=1)); else grep -q 'Resource quota exceeded' /tmp/race-a; fi
-if wait "$second"; then ((winners+=1)); else grep -q 'Resource quota exceeded' /tmp/race-b; fi
-test "$winners" = 1
-test "$(q -c 'select (select count(*) from account),(select count(*) from community),(select count(*) from board),(select count(*) from post),(select count(*) from reply)')" = '10000|100|1000|10000|50000'
-q <ops/controlled/ci/boundaries.sql
 # Verify every row, including quota counters, after restoring into a separate database.
 bash ops/lowcost/demo backup /tmp/full-controlled.dump
 copy=$(bash ops/lowcost/demo restore /tmp/full-controlled.dump)

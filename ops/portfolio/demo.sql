@@ -4,6 +4,7 @@ DECLARE
     hub bigint; room bigint; thread bigint; row record; reply_text text;
 BEGIN
     IF current_database()<>'portfolio_demo' THEN RAISE EXCEPTION 'Demo database required'; END IF;
+    IF to_regclass('resource_usage') IS NOT NULL THEN RETURN; END IF;
     PERFORM pg_advisory_xact_lock(18412327);
     INSERT INTO account(handle,password_hash) VALUES
       ('demo_curator','{pbkdf2@SpringSecurity_v5_8}'||repeat('00',48)),

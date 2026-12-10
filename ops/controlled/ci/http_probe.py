@@ -2,7 +2,8 @@
 import concurrent.futures
 import http.cookiejar
 import json
-import os
+import math
+import subprocess
 from pathlib import Path
 import secrets
 import ssl
@@ -105,11 +106,33 @@ def main():
     for _ in range(2):
         b.call(topic+"/replies","POST",dict(body="bounded reply"),200)
     b.call(topic+"/replies","POST",dict(body="bounded reply"),429)
+    subprocess.run(["bash","ops/controlled/ci/saturate.sh"],check=True)
+    # At full storage capacity existing records remain editable; new inserts must fail.
+    denied=a.call(posts,"POST",dict(title="No remaining slot",body="full",tags=[]),409)
+    assert denied["code"]=="QUOTA_EXHAUSTED"
+    def at_capacity(item):
+        client, writer = item
+        samples=[]
+        end=time.monotonic()+20
+        while time.monotonic()<end:
+            start=time.monotonic()
+            if writer:
+                client.call("/api/profiles/me","PUT",dict(bio="Capacity sample "+str(len(samples)),visible=False),200)
+            else:
+                client.call("/api/discussions")
+            samples.append(1000*(time.monotonic()-start))
+            time.sleep(.7)
+        return samples
+    # Two independently authenticated writers and two anonymous reader sessions.
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        groups=list(pool.map(at_capacity,[(a,True),(b,True),(guest,False),(Client(),False)]))
+    full=sorted(x for group in groups for x in group)
+    assert all(len(group)>=5 for group in groups)
     for client in (a,b):
         client.call("/api/auth/logout","POST",{},204)
         client.call("/api/auth/me",expect=401)
     Path("/tmp/controlled-http.json").write_text(json.dumps(dict(clients=2,requests=len(timings),
-        writes=6,reads=4,errors=0,p50_ms=round(statistics.median(timings),2),p95_ms=round(timings[-1],2))))
+        writes=6,reads=4,errors=0,at_capacity=dict(seconds=20,writes=len(groups[0])+len(groups[1]),reads=len(groups[2])+len(groups[3]),errors=0,p50_ms=round(statistics.median(full),2),p95_ms=round(full[math.ceil(.95*len(full))-1],2)),p50_ms=round(statistics.median(timings),2),p95_ms=round(timings[-1],2))))
     print("Authenticated concurrent HTTPS workload passed.", flush=True)
 
 if __name__ == "__main__":

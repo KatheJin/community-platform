@@ -89,8 +89,8 @@ function App() {
   else if(route==='/discover') page=<Discover/>
   else if(path[1]==='c' && /^\d+$/.test(path[2]??'')) {
     const id=path[2]
-    if(!path[3] || path[3]==='boards') page=<CommunityPage demo={site.data?.demo===true} id={id} boardId={path[4]} user={who}/>
-    else if(path[3]==='posts' && path[4]) page=<PostPage id={id} post={path[4]} user={who}/>
+    if(!path[3] || path[3]==='boards') page=<CommunityPage controlled={site.data?.controlled===true} demo={site.data?.demo===true} id={id} boardId={path[4]} user={who}/>
+    else if(path[3]==='posts' && path[4]) page=<PostPage controlled={site.data?.controlled===true} id={id} post={path[4]} user={who}/>
     else if(path[3]==='manage') page=<ManagePage id={id}/>
     else if(path[3]==='cases') page=<CasesPage id={id} user={who}/>
   }

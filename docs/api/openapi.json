@@ -108,6 +108,35 @@
     }
    }
   },
+  "/api/auth/registration-ticket": {
+   "get": {
+    "tags": [
+     "Authentication"
+    ],
+    "description": "Public. Resource reads apply current community and board visibility.",
+    "security": [
+     {},
+     {
+      "session": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ticket"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   }
+  },
   "/api/auth/login": {
    "post": {
     "tags": [
@@ -3010,10 +3039,33 @@
     "properties": {
      "demo": {
       "type": "boolean"
+     },
+     "controlled": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "registration": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "writes": {
+      "type": "boolean",
+      "nullable": true
      }
     },
     "required": [
      "demo"
+    ]
+   },
+   "Ticket": {
+    "type": "object",
+    "properties": {
+     "ticket": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "ticket"
     ]
    },
    "Token": {
@@ -3050,6 +3102,14 @@
      },
      "password": {
       "type": "string"
+     },
+     "ticket": {
+      "type": "string",
+      "nullable": true
+     },
+     "website": {
+      "type": "string",
+      "nullable": true
      }
     },
     "required": [

@@ -93,6 +93,13 @@ CREATE TRIGGER fixed_role_tenant BEFORE UPDATE OF community_id ON community_role
 
 ALTER TABLE post ADD CONSTRAINT controlled_post_length CHECK (char_length(body)<=2000);
 ALTER TABLE reply ADD CONSTRAINT controlled_reply_length CHECK (char_length(body)<=2000);
+CREATE TABLE platform_event (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    action text NOT NULL CHECK (action IN ('suspend','restore','hide_post','hide_reply')),
+    target text NOT NULL, operator_name text NOT NULL DEFAULT session_user,
+    recorded_at timestamptz NOT NULL DEFAULT now()
+);
+-- Only host-side operator scripts append events; no registration or role grant crosses this boundary.
 ALTER TABLE account ADD COLUMN suspended boolean NOT NULL DEFAULT false;
 -- Preserve queued work and existing embeddings; future writes do not generate new jobs.
 UPDATE search_model SET enabled=false;

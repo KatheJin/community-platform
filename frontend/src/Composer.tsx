@@ -23,7 +23,12 @@ function readDraft(key:string){
   } catch { /* Storage can be disabled. */ }
   return blank
 }
-export function Composer({id,board,handle}:{id:string;board:number;handle:string}){
+export function checkedBody(text:string,controlled:boolean) {
+  if (controlled && Array.from(text).length>2000) throw new Error('BODY_TOO_LONG')
+  return text
+}
+
+export function Composer({id,board,handle,controlled}:{id:string;board:number;handle:string;controlled:boolean}){
   const key='forum.draft.'+handle+'.'+id+'.'+board
   const [draft,set]=useState(()=>readDraft(key)),[preview,toggle]=useState(false)
   const [storageFailed,failed]=useState(false)
@@ -32,12 +37,12 @@ export function Composer({id,board,handle}:{id:string;board:number;handle:string
     try {sessionStorage.setItem(key,JSON.stringify(next))}catch{failed(true)}
   }
   return <section className="panel composer"><h2>{t('New discussion')}</h2><Action label={t('Publish post')} run={async d=>{
-    const thread=await request<{id:number}>(api(id)+'/boards/'+board+'/posts','POST',{title:value(d,'title'),body:draft.body,tags:draft.tags.split(',').map(v=>v.trim()).filter(Boolean)})
+    const thread=await request<{id:number}>(api(id)+'/boards/'+board+'/posts','POST',{title:value(d,'title'),body:checkedBody(draft.body,controlled),tags:draft.tags.split(',').map(v=>v.trim()).filter(Boolean)})
     try{sessionStorage.removeItem(key)}catch{ /* optional browser storage */ }
     location.assign(home(id)+'/posts/'+thread.id+'?published=1')
   }}>
     <label>{t('Post title')}<input name="title" value={draft.title} onChange={e=>change('title',e.target.value)} required maxLength={160}/></label>
-    <label>{t('Post body')}<textarea name="body" value={draft.body} onChange={e=>change('body',e.target.value)} required maxLength={16000}/></label>
+    <label>{t('Post body')}<textarea name="body" value={draft.body} onChange={e=>change('body',e.target.value)} required maxLength={controlled?4000:16000}/></label>
     <button type="button" aria-expanded={preview} onClick={()=>toggle(!preview)}>{t('Markdown preview')}</button>
     {preview && <div className="preview"><Markdown source={draft.body}/></div>}
     <label>{t('Tags (comma-separated)')}<input name="tags" value={draft.tags} onChange={e=>change('tags',e.target.value)} maxLength={120}/></label>
