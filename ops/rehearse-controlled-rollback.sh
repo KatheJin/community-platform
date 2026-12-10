@@ -52,7 +52,7 @@ cp -a "$old/.lowcost" .lowcost
 sed -i '/proxy_set_header X-Forwarded-For "";/a\            proxy_set_header X-Real-IP $remote_addr;' .lowcost/nginx.conf
 "${dc[@]}" up --no-build --pull never -d --wait db
 # Existing demo owner has three tenants. Flyway must roll back without deleting any data.
-if timeout 90 "${dc[@]}" -f compose.controlled.yaml run --rm --no-deps api >"$base/preflight.log" 2>&1; then
+if timeout 90 "${dc[@]}" run --rm --no-deps api migrate-controlled >"$base/preflight.log" 2>&1; then
   echo "Invalid ownership unexpectedly migrated" >&2; exit 1
 fi
 grep -q 'Resource quota exceeded' "$base/preflight.log"

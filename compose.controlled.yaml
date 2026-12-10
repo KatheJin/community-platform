@@ -2,6 +2,9 @@
 services:
   api:
     environment:
+      SPRING_DATASOURCE_USERNAME: forum_runtime
+      COMMUNITY_DB_PASSWORD: ${FORUM_RUNTIME_PASSWORD:?prepare the controlled database first}
+      SPRING_FLYWAY_ENABLED: "false"
       SPRING_PROFILES_ACTIVE: postgres,controlled
       COMMUNITY_DEMO_READ_ONLY: ${FORUM_READ_ONLY:-true}
       COMMUNITY_CONTROLLED_REGISTRATION: ${FORUM_REGISTRATION:-false}

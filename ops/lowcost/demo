@@ -31,7 +31,7 @@ conf=conf.replace("limit_req zone=forum", "limit_conn connections 32;\n         
 PY
     exit ;;
 esac
-unset DB_ADMIN_PASSWORD APP_PASSWORD DEMO_PORT DEMO_BIND DEMO_SUBNET
+unset FORUM_RUNTIME_PASSWORD DB_ADMIN_PASSWORD APP_PASSWORD DEMO_PORT DEMO_BIND DEMO_SUBNET
 export COMPOSE_DISABLE_ENV_FILE=1
 c=(docker compose -p communityplatform-lowcost --env-file "$state/stack.env" -f compose.lowcost.yaml)
 if [[ -f "$state/controlled" ]]; then c+=(-f compose.controlled.yaml); fi
@@ -63,6 +63,7 @@ if found:
 elif any(chosen.overlaps(n) for n in allocated(project)):
     raise SystemExit("Saved subnet now overlaps an existing network or route")
 PY
+    if [[ -f "$state/controlled" ]]; then python3 ops/controlled/prepare-db.py; fi
     "${c[@]}" up --no-build --pull never -d --wait --wait-timeout 240
     if [[ ! -f "$state/controlled" ]]; then sql -d portfolio_demo <ops/portfolio/demo.sql; fi ;;
   status) "${c[@]}" ps ;;
@@ -80,6 +81,9 @@ PY
     target=lowcost_verify_$(python3 -c "import secrets;print(secrets.token_hex(8))")
     "${c[@]}" exec -T db createdb -U postgres -O forum_app "$target"
     "${c[@]}" exec -T db pg_restore -U postgres --single-transaction --exit-on-error -d "$target" <"$2"
+    if [[ $(sql -d "$target" -c "select to_regclass('public.protected_community') is not null") == t ]]; then
+      sql -d postgres -c "REVOKE CREATE,TEMPORARY ON DATABASE $target FROM PUBLIC"
+    fi
     echo "$target" ;;
   *) echo "Usage: demo init [domain] | start | status | stop | web-recreate | reload-tls | backup FILE | restore FILE" >&2; exit 2 ;;
 esac

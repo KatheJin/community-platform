@@ -5,6 +5,7 @@ q(){ "${c[@]}" exec -T db psql -XqAt -v ON_ERROR_STOP=1 -U postgres -d portfolio
 # Two non-login fixture accounts stand in for operator-verified stewards.
 q -c "insert into account(handle,password_hash) values ('ci_alpha','!'),('ci_beta','!')"
 q -v steward_a=ci_alpha -v steward_b=ci_beta <ops/controlled/custody.sql
+python3 ops/controlled/prepare-db.py
 "${ctl[@]}" up --no-build --pull never -d --no-deps --wait api
 site(){ curl --noproxy '*' --cacert /opt/test-tls/cert.pem -4fsS --max-time 8 https://localhost/api/site; }
 site | python3 -c 'import json,sys;assert json.load(sys.stdin)==dict(controlled=True,demo=True,writes=False,registration=False)'
@@ -12,6 +13,7 @@ export FORUM_READ_ONLY=false FORUM_WRITES=true FORUM_REGISTRATION=true
 "${ctl[@]}" up --no-build --pull never -d --no-deps --wait api
 sample_start=$(wc -l </var/log/budget-available-kib)
 python3 ops/controlled/ci/http_probe.py prepare
+q -f - <ops/controlled/ci/runtime-contract.sql
 # The API client fully exhausted its registration window. Exercise independent browser
 # enrollment in a fresh process and keep the same database and production limits.
 "${ctl[@]}" up --no-build --pull never -d --no-deps --force-recreate --wait api
