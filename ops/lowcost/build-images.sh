@@ -13,7 +13,7 @@ git archive "$base" backend frontend | tar -xf - -C "$src"
 api=communityplatform-api:portfolio-v0.1.0
 web=communityplatform-web:portfolio-v0.1.0
 db=communityplatform-db:pg16-demo
-if [[ ${DEMO_REUSE_BASE:-} != 48343993349 ]]; then
+if [[ ${DEMO_REUSE_BASE:-} != 48343993349 && ${DEMO_REUSE_BASE:-} != 48573173483 ]]; then
   docker build --pull --progress=plain -t "$api" "$src/backend"
   docker build --pull --progress=plain -t "$db" - < ops/distribution/db.Dockerfile
 fi
