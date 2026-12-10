@@ -1,3 +1,15 @@
+FROM golang:1.27.5-bookworm AS gosu
+WORKDIR /src
+RUN git init -q && git fetch --depth=1 https://github.com/tianon/gosu.git 29b939aa5bd4dc588af765b8248f6e39150d2565 \
+    && git checkout --detach FETCH_HEAD && test "$(git rev-parse HEAD)" = 29b939aa5bd4dc588af765b8248f6e39150d2565
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local
+RUN go mod download && go mod verify && go build -mod=readonly -trimpath -o /out/gosu . \
+    && go version -m /out/gosu && /out/gosu --version \
+    && mkdir -p /out/licenses && cp LICENSE /out/licenses/gosu \
+    && cp "$(go env GOROOT)/LICENSE" /out/licenses/go \
+    && cp "$(go list -m -f '{{.Dir}}' github.com/moby/sys/user)/LICENSE" /out/licenses/moby-sys-user \
+    && cp "$(go list -m -f '{{.Dir}}' golang.org/x/sys)/LICENSE" /out/licenses/x-sys
+
 # Same PostgreSQL major and Debian/glibc family as the previous demo.
 FROM postgres:16-bookworm
 RUN apt-get update \
@@ -6,3 +18,8 @@ RUN apt-get update \
     && test "$(pg_config --version | cut -d' ' -f2 | cut -d. -f1)" = 16 \
     && test -s /usr/share/postgresql/16/extension/vector.control \
     && rm -rf /var/lib/apt/lists/*
+COPY --from=gosu /out/gosu /usr/local/bin/gosu
+COPY --from=gosu /out/licenses/ /usr/local/share/doc/forum-gosu/
+RUN gosu --version | grep -F '1.20 (go1.27.5 ' \
+    && test "$(gosu postgres id -u)" = "$(id -u postgres)" \
+    && postgres --version && dpkg-query -W postgresql-16-pgvector libc6
