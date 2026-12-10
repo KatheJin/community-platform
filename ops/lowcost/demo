@@ -34,6 +34,7 @@ esac
 unset DB_ADMIN_PASSWORD APP_PASSWORD DEMO_PORT DEMO_BIND DEMO_SUBNET
 export COMPOSE_DISABLE_ENV_FILE=1
 c=(docker compose -p communityplatform-lowcost --env-file "$state/stack.env" -f compose.lowcost.yaml)
+if [[ -f "$state/nginx-http.conf" ]]; then c+=(-f ops/lowcost/compose.http.yaml); fi
 sql(){ "${c[@]}" exec -T db psql -XqAt -v ON_ERROR_STOP=1 -U postgres "$@"; }
 case "${1:-}" in
   start)
@@ -59,6 +60,7 @@ PY
     sql -d portfolio_demo <ops/portfolio/demo.sql ;;
   status) "${c[@]}" ps ;;
   stop) "${c[@]}" stop ;;
+  web-recreate) "${c[@]}" up -d --no-build --pull never --no-deps --force-recreate --wait web ;;
   reload-tls) "${c[@]}" exec -T web nginx -t && "${c[@]}" exec -T web nginx -s reload ;;
   backup)
     dest=${2:?supply a new backup filename}
@@ -72,5 +74,5 @@ PY
     "${c[@]}" exec -T db createdb -U postgres -O forum_app "$target"
     "${c[@]}" exec -T db pg_restore -U postgres --single-transaction --exit-on-error -d "$target" <"$2"
     echo "$target" ;;
-  *) echo "Usage: demo init [domain] | start | status | stop | reload-tls | backup FILE | restore FILE" >&2; exit 2 ;;
+  *) echo "Usage: demo init [domain] | start | status | stop | web-recreate | reload-tls | backup FILE | restore FILE" >&2; exit 2 ;;
 esac

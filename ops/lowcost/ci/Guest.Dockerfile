@@ -3,7 +3,7 @@ FROM ubuntu:24.04
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     linux-image-virtual initramfs-tools systemd-sysv udev kmod docker.io docker-compose-v2 \
-    iproute2 iptables curl python3 openssl ca-certificates && \
+    iproute2 iptables curl python3 python3-acme openssl ca-certificates && \
     printf 'virtio_pci\nvirtio_blk\next4\n' >> /etc/initramfs-tools/modules && \
     kernel=$(basename "$(ls /boot/vmlinuz-*)" | cut -d- -f2-) && \
     if test -s "/boot/initrd.img-$kernel"; then update-initramfs -u -k "$kernel"; else update-initramfs -c -k "$kernel"; fi && \

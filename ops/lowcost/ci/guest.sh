@@ -77,6 +77,10 @@ sample & sampler=$!
 bash ops/lowcost/demo start
 cold_s=$(( $(date +%s) - start ))
 curl --noproxy '*' --cacert /opt/test-tls/cert.pem -4fsS --max-time 6 https://localhost/api/site | python3 -c 'import json,sys; assert json.load(sys.stdin)=={"demo":True}'
+gateway=$(python3 ops/lowcost/http-redirect.py)
+bash ops/lowcost/demo web-recreate
+curl --noproxy '*' -fsS --retry 8 --retry-connrefused --max-time 5 --cacert /opt/test-tls/cert.pem https://localhost/api/site >/dev/null
+python3 ops/lowcost/ci/test_redirect_live.py "$gateway"
 snapshot
 browser_pending=1
 echo BROWSER_READY >/dev/ttyS0
@@ -113,6 +117,7 @@ done
 curl --noproxy '*' -4fsS --max-time 6 --cacert /opt/test-tls/cert.pem https://localhost/api/discussions | python3 -c 'import json,sys;assert len(json.load(sys.stdin))==8'
 fingerprint portfolio_demo >/tmp/restarted.rows
 cmp /tmp/live.rows /tmp/restarted.rows
+test "$(curl --noproxy '*' -sS -o /dev/null -w '%{http_code} %{redirect_url}' http://localhost/api/site)" = "308 https://localhost/api/site"
 kill "$sampler"; wait "$sampler" || true
 test "$(awk '$1=="oom_kill"{print $2}' /proc/vmstat)" = 0
 export budget load_s cold_s

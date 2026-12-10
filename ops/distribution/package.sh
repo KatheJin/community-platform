@@ -8,11 +8,12 @@ work=$(mktemp -d "$RUNNER_TEMP/forum-package.XXXXXXXX")
 dist="$work/forum-demo"
 out="$RUNNER_TEMP/distribution"
 mkdir "$out"
+python3 -m unittest discover -s ops/lowcost/ci -p test_redirect_config.py
 python3 -m unittest discover -s ops/distribution -p "test_*.py"
 bash ops/lowcost/build-images.sh "$dist"
 runtime=$GITHUB_SHA
 git archive --format=tar.gz -o "$dist/runtime.tar.gz" "$runtime" \
-  compose.lowcost.yaml frontend/nginx.conf ops/lowcost/demo ops/lowcost/install-cert.sh \
+  compose.lowcost.yaml frontend/nginx.conf ops/lowcost/demo ops/lowcost/install-cert.sh ops/lowcost/http-redirect.py ops/lowcost/compose.http.yaml \
   ops/lowcost/systemd ops/portfolio/release.py ops/portfolio/demo.sql ops/portfolio/init-db.sh
 
 reports="$dist/scans"

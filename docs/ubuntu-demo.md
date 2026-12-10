@@ -82,7 +82,7 @@ exec /bin/bash /srv/community-platform/ops/lowcost/install-cert.sh \
 
 ## 4. Acceptance, backup and rollback
 
-From a separate client, run `curl -fsS https://forum.rongqianjin.com/api/site` with normal TLS verification. Expect HTTP 200 and `{"demo":true}`. Browse a real post, refresh in each language, perform a keyword search, and verify a business write with a valid CSRF token is denied. Check that `/actuator/prometheus` returns 404. Only the HTTPS web service should have a published port. Observe actual available memory, disk, unexpected restarts and OOM events before increasing traffic. Public DNS, trusted TLS, ingress and sustained load require acceptance on the chosen server.
+From a separate client, run `curl -fsS https://forum.rongqianjin.com/api/site` with normal TLS verification. Expect HTTP 200 and `{"demo":true}`. Browse a real post, refresh in each language, perform a keyword search, and verify a business write with a valid CSRF token is denied. Check that `/actuator/prometheus` returns 404. Only the web service should publish ports. After initial HTTPS issuance, follow the [HTTP redirect and standalone renewal procedure](http-redirect.md) to enable port 80 on an existing host. Observe actual available memory, disk, unexpected restarts and OOM events before increasing traffic. Public DNS, trusted TLS, ingress and sustained load require acceptance on the chosen server.
 
 Mount private backup storage at `/mnt/forum-backups`. Install both templates from `ops/lowcost/systemd/` under `/etc/systemd/system/`, run `systemctl daemon-reload`, then `systemctl enable --now communityplatform-demo-backup.timer`. Check the latest service result **and the actual dump timestamp**; an unmounted destination skips the job. Set retention and protect an independent off-host copy and the configuration needed for recovery.
 
@@ -108,6 +108,7 @@ set -euo pipefail
 : "${OLD:?verified deployed bundle}" "${NEW:?verified candidate bundle}"
 cd /srv/community-platform
 dc=(docker compose -p communityplatform-lowcost --env-file .lowcost/stack.env -f compose.lowcost.yaml)
+if [[ -f .lowcost/nginx-http.conf ]]; then dc+=(-f ops/lowcost/compose.http.yaml); fi
 db=communityplatform-db:pg16-demo
 api=communityplatform-api:portfolio-v0.1.0
 web=communityplatform-web:portfolio-v0.1.0
