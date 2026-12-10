@@ -10,7 +10,12 @@ RUN grep -Fx 'distributionUrl=https://repo.maven.apache.org/maven2/org/apache/ma
     && ln -s /usr/share/maven "$MAVEN_USER_HOME/wrapper/dists/apache-maven-3.10.2/56124771" \
     && chmod +x mvnw && ./mvnw --version
 COPY src src
-RUN ./mvnw --batch-mode --no-transfer-progress -Dmaven.test.skip=true package
+# Shared runners can receive Central HTTP 429s. Retry that case through the
+# Google-hosted Central mirror, retaining TLS and strict artifact checksums.
+RUN if ./mvnw -C -B -ntp -Dmaven.test.skip=true package >/tmp/maven.log 2>&1; then cat /tmp/maven.log; \
+    else cat /tmp/maven.log; grep -Eq 'HTTP Status: 429|status code: 429' /tmp/maven.log || exit 1; \
+      printf '%s\n' '<settings><mirrors><mirror><id>google-central</id><mirrorOf>central</mirrorOf><url>https://maven-central.storage-download.googleapis.com/maven2/</url></mirror></mirrors></settings>' >/tmp/mirror.xml; \
+      ./mvnw -C -U -B -ntp -s /tmp/mirror.xml -Dmaven.test.skip=true package; fi
 
 FROM eclipse-temurin:25-jre-alpine
 RUN apk upgrade --no-cache && addgroup -S forum && adduser -S -G forum forum
