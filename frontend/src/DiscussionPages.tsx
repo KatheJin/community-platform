@@ -31,7 +31,7 @@ export function CommunityPage({id,boardId,user,demo,controlled}:{id:string;board
       </section><aside className="panel" id="board-index"><h2>{t("Boards")}</h2>{list.length?<ul>{list.map(b=><li key={b.id}><a href={home(id)+'/boards/'+b.id}>{b.name}</a>{b.private?' · '+t("Private"):''}</li>)}</ul>:<p>{t("No visible boards.")}</p>}
         {['OWNER','ADMINISTRATOR'].includes(community.role) && <Action label={t("Create board")} run={async d=>{
           await request(api(id)+'/boards','POST',{name:value(d,'name'),restricted:d.has('restricted')});reload(rev+1)
-        }}><Field label={t("Board name")} name="name" maxLength={80}/><label><input type="checkbox" name="restricted"/>{t("Private board")}</label></Action>}
+        }}>{controlled && <small>{t("Up to three boards per five minutes, 10 per community and 1,000 across the forum.")}</small>}<Field label={t("Board name")} name="name" maxLength={80}/><label><input type="checkbox" name="restricted"/>{t("Private board")}</label></Action>}
         {!demo && community.role==='GUEST' && (user?<Action label={t("Join community")} run={async()=>{await request(api(id)+'/join','POST');reload(rev+1)}}/>:<a href="/login">{t("Sign in to join")}</a>)}
         {!['OWNER','GUEST'].includes(community.role) && <Action label={t("Leave community")} run={async()=>{await request(api(id)+'/leave','POST');location.assign('/')}}/>}
       </aside></div></>
@@ -56,7 +56,7 @@ export function PostPage({id,post,user,controlled}:{id:string;post:string;user?:
       {thread.writable && !thread.locked && thread.author===user && <div className="controls"><button onClick={()=>setEdit(!edit)}>{t("Edit post")}</button>
         <Action label={t("Delete post")} run={async()=>{if(await confirmAction("Delete this post?")) {await request(path+'?version='+thread.version,'DELETE');location.assign(home(id))}}}/></div>}
       {edit && <Action label={t("Save post")} run={async d=>{await request(path,'PUT',{title:value(d,'title'),body:checkedBody(value(d,'body'),controlled),version:thread.version});setEdit(false);update()}}>
-        <Field label={t("Post title")} name="title" initial={thread.title} maxLength={160}/><Field label={t("Post body")} name="body" type="textarea" initial={thread.body} maxLength={controlled?4000:16000}/></Action>}
+        <Field label={t("Post title")} name="title" initial={thread.title} maxLength={160}/><Field label={t("Post body")} name="body" type="textarea" initial={thread.body} maxLength={controlled?4000:16000}/>{controlled && <small>{t("Posts and replies allow up to 2,000 characters.")}</small>}</Action>}
       {thread.moderatable && <Action label={t("Save moderation settings")} run={async d=>{
         await request(path+'/flags','PUT',{locked:d.has('locked'),pinned:d.has('pinned'),version:thread.version});update()
       }}><div className="controls"><label><input type="checkbox" name="pinned" defaultChecked={thread.pinned}/>{t("Pin post")}</label>
@@ -64,14 +64,14 @@ export function PostPage({id,post,user,controlled}:{id:string;post:string;user?:
       <Related id={id} post={post} revision={rev}/><h2>{t("Comments")}</h2>{!thread.replies.length && <p className="empty">{t("No comments yet.")}</p>}
       <ol id="replies" className="rows comments">{thread.replies.map(r=><li key={r.id} id={'reply-'+r.id}>
         <strong>{r.author}</strong>{r.parent_id && <small>{thread.replies.some(parent=>parent.id===r.parent_id)?<a href={'#reply-'+r.parent_id}>{t('Reply to comment #{n}',{n:r.parent_id})}</a>:t('Reply to comment #{n}',{n:r.parent_id})}</small>}<Markdown source={r.body}/>
-        <div className="controls">{thread.writable && !thread.locked && <button onClick={()=>setParent(r.id)}>{t('Reply to #{n}',{n:r.id})}</button>}
-        {community.role!=='GUEST' && r.author!==user && <button onClick={()=>setReport(r.id)}>{t('Report comment #{n}',{n:r.id})}</button>}</div></li>)}</ol>
+        <div className="controls">{thread.writable && !thread.locked && <button aria-label={t('Reply to #{n}',{n:r.id})} onClick={()=>setParent(r.id)}>{t('Reply')}</button>}
+        {community.role!=='GUEST' && r.author!==user && <button aria-label={t('Report comment #{n}',{n:r.id})} onClick={()=>setReport(r.id)}>{t('Report comment')}</button>}</div></li>)}</ol>
       {(replyPage>0 || thread.hasMoreReplies) && <nav className="controls" aria-label={t("Comments")}>{replyPage>0 && <a href={'?replyPage='+(replyPage-1)+'#replies'}>{t("Previous page")}</a>}{thread.hasMoreReplies && <a href={'?replyPage='+(replyPage+1)+'#replies'}>{t("Next page")}</a>}</nav>}
       {commentPublished && <p role="status">{t("Comment published.")}</p>}
       {thread.writable && !thread.locked && <Action label={t("Publish comment")} run={async d=>{
         await request(path+'/replies','POST',{body:checkedBody(value(d,'body'),controlled),parentId:parent});setParent(null);setCommentPublished(true);update()
       }}>{parent!==null && <button type="button" onClick={()=>setParent(null)}>{t('Cancel reply to #{n}',{n:parent})}</button>}
-        <Field label={t("Comment")} name="body" type="textarea" maxLength={4000}/></Action>}
+        <Field label={t("Comment")} name="body" type="textarea" maxLength={4000}/>{controlled && <small>{t("Posts and replies allow up to 2,000 characters.")} {t("Up to five replies per minute and 50,000 across the forum.")}</small>}</Action>}
       {community.role!=='GUEST' && thread.author!==user && <button onClick={()=>setReport(null)}>{t("Report post")}</button>}
       {report!==undefined && <Action label={t("Submit report")} run={async d=>{
         await request(api(id)+'/reports','POST',{postId:thread.id,replyId:report,reason:value(d,'reason')});location.assign(home(id)+'/cases')

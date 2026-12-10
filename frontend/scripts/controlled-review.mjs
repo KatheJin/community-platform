@@ -8,19 +8,20 @@ try {
   const page = await browser.newPage()
   await page.goto('https://127.0.0.1:19443')
   for (const [code,notice] of [
-    ['en','You can own up to two communities.'],
-    ['zh-CN','每人最多拥有两个社区。'],
-    ['ja','所有できるコミュニティは2つまでです。'],
+    ['en','Registration is open.'],
+    ['zh-CN','注册已开放。'],
+    ['ja','新規登録を受け付けています。'],
   ]) {
     await page.locator('header select').selectOption(code)
     await page.reload()
-    await expect(page.locator('main')).toContainText(notice)
+    await expect(page.locator('footer')).toContainText(notice)
+    await expect(page.locator('main')).not.toContainText('2,000')
     await expect(page.locator('html')).toHaveAttribute('lang',code)
-    await expect(page.locator('main a[href="https://github.com/KatheJin/community-platform"]')).toBeVisible()
+    await expect(page.locator('footer a[href="https://github.com/KatheJin/community-platform"]')).toBeVisible()
     await page.locator('header a[href="/register"]').click()
     await expect(page.locator('input[name="password"]')).toBeVisible()
     await page.locator('header a.brand').click()
-    await expect(page.locator('main')).toContainText(notice)
+    await expect(page.locator('footer')).toContainText(notice)
     await new Promise(resolve=>setTimeout(resolve,2000))
   }
   await page.locator('header select').selectOption('en')
@@ -28,8 +29,18 @@ try {
   const handle = page.getByLabel('Handle', {exact:true})
   const password = readFileSync(process.env.CONTROLLED_BROWSER_PASSWORD_FILE,'utf8').trim()
   const submit = page.getByRole('button', {name:'Register',exact:true})
+  const trap = page.locator('input[name="website"]')
+  await expect(trap).toHaveCount(1)
+  await expect(trap).toBeHidden()
+  await expect(trap).toHaveCSS('display','none')
+  await expect(trap).toHaveAttribute('autocomplete','off')
+  await expect(trap).toHaveValue('')
   await handle.fill('guest_first')
   await page.locator('input[name="password"]').fill(password)
+  await trap.evaluate(field => { field.value = 'filled' })
+  await submit.click()
+  await expect(page.getByRole('alert')).toHaveText('Reload the registration form and try again.')
+  await trap.evaluate(field => { field.value = '' })
   await submit.click()
   await expect(page.getByRole('alert')).toHaveText('Handle unavailable')
   await handle.fill('browser_member')
@@ -39,6 +50,7 @@ try {
   await page.locator('input[name="password"]').fill(password)
   await page.getByRole('button',{name:'Sign in'}).click()
   await page.getByRole('button',{name:'New community'}).click()
+  await expect(page.getByText('You can own up to two communities', {exact:false})).toBeVisible()
   await page.getByLabel('Community name').fill('Browser workshop')
   await page.getByRole('button',{name:'Create community'}).click()
   await page.getByLabel('Board name').fill('Workshop board')
@@ -46,10 +58,12 @@ try {
   await page.getByRole('button',{name:'Create board'}).click()
   await page.getByRole('link',{name:'Workshop board',exact:true}).click()
   await page.getByLabel('Post title').fill('Browser discussion')
+  await expect(page.getByText('Posts and replies allow up to 2,000 characters.', {exact:false})).toBeVisible()
   await page.getByLabel('Post body').fill('A persistent browser post.')
   await pause(1200)
   await page.getByRole('button',{name:'Publish post'}).click()
   await expect(page.getByRole('heading',{name:'Browser discussion'})).toBeVisible()
+  await expect(page.getByText('Posts and replies allow up to 2,000 characters.', {exact:false})).toBeVisible()
   await page.getByLabel('Comment',{exact:true}).fill('A persistent browser reply.')
   await pause(1200)
   await page.getByRole('button',{name:'Publish comment'}).click()

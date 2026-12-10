@@ -43,6 +43,7 @@ export function Composer({id,board,handle,controlled}:{id:string;board:number;ha
   }}>
     <label>{t('Post title')}<input name="title" value={draft.title} onChange={e=>change('title',e.target.value)} required maxLength={160}/></label>
     <label>{t('Post body')}<textarea name="body" value={draft.body} onChange={e=>change('body',e.target.value)} required maxLength={controlled?4000:16000}/></label>
+    {controlled && <small>{t('Posts and replies allow up to 2,000 characters.')} {t('Up to three posts per five minutes, 1,000 posts per community and 10,000 across the forum.')}</small>}
     <button type="button" aria-expanded={preview} onClick={()=>toggle(!preview)}>{t('Markdown preview')}</button>
     {preview && <div className="preview"><Markdown source={draft.body}/></div>}
     <label>{t('Tags (comma-separated)')}<input name="tags" value={draft.tags} onChange={e=>change('tags',e.target.value)} maxLength={120}/></label>

@@ -39,7 +39,7 @@ small{display:block;color:var(--muted)}.rows>li,article{padding:1rem 1.25rem}
 .subnav{padding:.75rem 1rem;background:#edf2e9;border-radius:var(--radius);margin-bottom:1.2rem}
 .action{display:grid;gap:.6rem;justify-items:start;margin:1rem 0}.action label{width:100%}
 label{font-weight:600;font-size:.92rem}input,select,textarea,button{font:inherit}
-input:not([type=checkbox]),select,textarea{width:100%;display:block;border:1px solid #899d92;border-radius:7px;padding:.55rem .7rem;background:white;color:var(--ink);min-width:0}
+input:not([type=checkbox]):not([hidden]),select,textarea{width:100%;display:block;border:1px solid #899d92;border-radius:7px;padding:.55rem .7rem;background:white;color:var(--ink);min-width:0}
 textarea{min-height:7rem;resize:vertical}
 button,summary{cursor:pointer}
 button:not(.ant-btn){padding:.5rem .9rem;border-radius:7px;border:1px solid #82998c;background:#fff;color:var(--pine);font-weight:600}
